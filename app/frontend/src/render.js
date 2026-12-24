@@ -16,10 +16,10 @@ export const source = l => l.slug ? `<a href="${G}q/${l.slug}">“${esc(l.text)}
 // 추천 순위와 겨울 거리 순서를 선으로 잇는다. 선이 엇갈릴수록 추천과 겨울이 따로 논다
 const byCold = d => [...d.cars].sort((a, b) => b.cold[1] - a.cold[1])
 const slope = d => {
-  const w = byCold(d), n = d.cars.length, y = i => 36 + i * 25, top = d.cars[0], far = w[0]
+  const w = byCold(d), n = d.cars.length, y = i => 36 + i * 23, top = d.cars[0], far = w[0]
   const cls = c => c === top ? 'top' : c === far ? 'far' : ''
   return `<svg class="slope" viewBox="0 0 400 ${y(n - 1) + 10}" role="group" aria-label="AI 추천 순위와 겨울 거리 순서 비교"><text class="h" x="0" y="12">종합 추천 순</text><text class="h" x="400" y="12" text-anchor="end">겨울 거리 순</text>`
-    + [...d.cars].sort((a, b) => !!cls(a) - !!cls(b)).map(c => { const i = d.cars.indexOf(c), j = w.indexOf(c); return `<g class="${cls(c)}"><path d="M128 ${y(i) - 5}L252 ${y(j) - 5}"/><a href="${G}e/${encodeURIComponent(c.slug)}"><title>GenRank.com에서 ${esc(c.full)} 보기</title><rect x="0" y="${y(i) - 18}" width="126" height="25"/><text x="0" y="${y(i)}">${c.rank} ${esc(c.name)}</text></a><text x="400" y="${y(j)}" text-anchor="end">${esc(c.name)} ${Math.round(c.cold[1])}km</text></g>` }).join('') + '</svg>'
+    + [...d.cars].sort((a, b) => !!cls(a) - !!cls(b)).map(c => { const i = d.cars.indexOf(c), j = w.indexOf(c); return `<g class="${cls(c)}"><path d="M128 ${y(i) - 5}L252 ${y(j) - 5}"/><a href="${G}e/${encodeURIComponent(c.slug)}"><title>GenRank.com에서 ${esc(c.full)} 보기</title><rect x="0" y="${y(i) - 16}" width="126" height="23"/><text x="0" y="${y(i)}">${c.rank} ${esc(c.name)}</text></a><text x="400" y="${y(j)}" text-anchor="end">${esc(c.name)} ${Math.round(c.cold[1])}km</text></g>` }).join('') + '</svg>'
 }
 const found = d => {
   const w = byCold(d), top = d.cars[0], k = w.indexOf(top) + 1, n = d.cars.length
