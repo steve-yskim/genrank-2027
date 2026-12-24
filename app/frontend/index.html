@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI가 추천한 전기차, 나의 출근길에도 맞을까?</title>
-<meta name="description" content="집과 직장을 넣으면 AI 6곳이 추천한 전기차 <!--n-->대가 내 출퇴근길을 달립니다. 겨울 인증 거리로 어디서 멈추는지, 한 달에 얼마가 드는지, 기차가 더 싼지 봅니다.">
+<meta name="description" content="집과 직장을 넣으면 AI 6곳이 추천한 전기차들이 내 출퇴근길을 달립니다. 겨울 인증 거리로 어디서 멈추는지, 한 달에 얼마가 드는지, 기차가 더 싼지 봅니다.">
 <link rel="canonical" href="<!--site-->/">
-<meta property="og:type" content="website"><meta property="og:title" content="AI가 추천한 전기차, 나의 출근길에도 맞을까?"><meta property="og:description" content="집과 직장을 넣으면 추천 차 <!--n-->대가 내 출근길을 달립니다."><meta property="og:url" content="<!--site-->/"><meta property="og:image" content="<!--site-->/og/home.png"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:title" content="AI가 추천한 전기차, 나의 출근길에도 맞을까?"><meta property="og:description" content="집과 직장을 넣으면 추천 차들이 내 출근길을 달립니다."><meta property="og:url" content="<!--site-->/"><meta property="og:image" content="<!--site-->/og/home.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
@@ -14,7 +14,7 @@
 <header class="sign">
   <h1>AI가 추천한 전기차, 나의 출근길에도 맞을까?</h1>
   <div class="opts">
-    <label class="ask">AI에게 한 질문 <select id="ask"><option value="">자동</option><option value="all">전기차 종합 순위</option><!--options--></select></label>
+    <label class="ask">AI에게 한 질문 <select id="ask"><option value="">자동: 편도 100km부터 장거리 질문</option><option value="all">전기차 종합 순위</option><!--options--></select></label>
     <fieldset><legend>계절</legend><label><input type="radio" name="season" value="cold" checked><span>겨울</span></label><label><input type="radio" name="season" value="warm"><span>상온</span></label><label><input type="radio" name="season" value="temp"><span id="temp">내일 기온</span></label></fieldset>
     <label class="tick"><input type="checkbox" id="workCharge"><span>직장에서도 충전</span></label>
   </div>
@@ -33,7 +33,7 @@
   <div class="panel" id="p-stop" role="tabpanel" aria-labelledby="t-stop">
   <figure id="map" class="idle"><div id="found"><h2><!--found--></h2>
 <!--slope-->
-  <p class="src">겨울 거리는 가장 멀리 가는 트림의 저온 인증 거리. 이번 주 바뀐 순위: <!--moves-->. <a class="ext" href="https://www.genrank.com/ko-kr/c/products-vehicles-ev">GenRank에서 보기</a></p></div><svg role="img" aria-label="출퇴근길과 차가 멈춘 자리"><g id="ink"></g></svg><figcaption id="odo"></figcaption></figure>
+  <p class="src">편도 100km 이상은 장거리 질문 추천 차로 달립니다. 겨울 거리는 가장 멀리 가는 트림의 저온 인증 거리. 종합 순위에서 이번 주 바뀐 순위: <!--moves-->. <a class="ext" href="https://www.genrank.com/ko-kr/c/products-vehicles-ev">GenRank에서 보기</a></p></div><svg role="img" aria-label="출퇴근길과 차가 멈춘 자리"><g id="ink"></g></svg><figcaption id="odo"></figcaption></figure>
   <section class="cars" aria-label="차마다 어디까지 가나">
     <div class="ends" id="ends"><span>집</span><span>직장</span><span>집</span></div>
     <ol id="lanes">

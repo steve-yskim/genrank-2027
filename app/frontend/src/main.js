@@ -1,9 +1,9 @@
 import data from './data/cars.json'
 import { best, COLD, driveCost, farOrder, judge, legText, man, posAt, trainCost } from './logic.js'
-import { esc, FAR, LONG, G, lanesHtml, moves, range, rankText, source } from './render.js'
+import { esc, FAR, G, lanesHtml, longList, moves, range, rankText, source } from './render.js'
 
 const $ = s => document.querySelector(s), svg = $('#map>svg'), ink = $('#ink')
-let cars = data.cars, lanes = [...document.querySelectorAll('.lane')]
+let first = longList(data), cars = first.cars, lanes = [...document.querySelectorAll('.lane')]
 const calm = matchMedia('(prefers-reduced-motion: reduce)')
 const place = { home: null, work: null }
 // 저장한 내 길. 이 브라우저에만 있고 좌표는 넣지 않는다
@@ -69,12 +69,12 @@ $('#f').onsubmit = async e => {
   finally { clearTimeout(slow); btn.disabled = false }
 }
 // 달릴 차의 순위: 고른 질문, 고르지 않았으면 거리에 맞춰 종합이나 장거리
-let list = data
+let list = first
 const ask = $('#ask')
 function lineup() {
-  const long = route?.go.km >= FAR && data.lists.find(l => l.slug === LONG), v = ask.value
-  ask.options[0].textContent = route ? `자동: ${long ? long.text : '전기차 종합 순위'}` : '자동'
-  const next = v === 'all' ? data : v ? data.lists.find(l => l.slug === v) : long || data
+  const auto = !route ? first : route.go.km >= FAR ? longList(data) : data, v = ask.value
+  ask.options[0].textContent = route ? `자동: ${auto.text ?? '전기차 종합 순위'}` : `자동: 편도 ${FAR}km부터 장거리 질문`
+  const next = v === 'all' ? data : v ? data.lists.find(l => l.slug === v) : auto
   if (next === list) return
   list = next; cars = next.cars
   $('#lanes').innerHTML = lanesHtml(next); $('#from').innerHTML = source(next)
@@ -139,7 +139,7 @@ function finish() {
   pickd = best(js, need())
   const far = farOrder(js)[0], end = i => `${legText(js[i].at, route.go.km)}에서 멈춤`
   const head = stop ? `${n}대 중 ${stop}대는 못 돌아옵니다` : trim ? `${trim}대는 트림에 따라 멈춥니다` : `${n}대 모두 돌아옵니다`
-  const why = pickd == null ? `가장 멀리 가는 ${esc(cars[far].name)}도 ${legText(js[far].at, route.go.km)}에서 ${js[far].state === 'stop' ? '멈춥니다' : '멈출 수 있습니다'}.` : `AI 추천 ${cars[pickd].rank}위, ${Math.floor(js[pickd].lo - need())}km 남기고 왕복.${js[0].state === 'stop' ? ` 1위 ${esc(cars[0].name)}: ${end(0)}.` : ''}`
+  const why = pickd == null ? `가장 멀리 가는 ${esc(cars[far].name)}도 ${legText(js[far].at, route.go.km)}에서 ${js[far].state === 'stop' ? '멈춥니다' : '멈출 수 있습니다'}.` : `${list.slug ? '이 질문' : '종합'} 추천 ${cars[pickd].rank}위, ${Math.floor(js[pickd].lo - need())}km 남기고 왕복.${js[0].state === 'stop' ? ` 1위 ${esc(cars[0].name)}: ${end(0)}.` : ''}`
   status(`${pickd != null ? `이 길에는 ${esc(cars[pickd].name)}. ${head}` : stop === n ? `${n}대 모두 충전 없이는 못 돌아옵니다` : '확실히 돌아오는 차가 없습니다'}<small>${why} ${$('#workCharge').checked ? '집과 직장에서 충전' : '집에서만 충전'}${opt().season === 'temp' && temp.temp < COLD ? ', 영하 7도 아래라 더 짧을 수 있음' : ''}.${stale()}</small>`)
   $('#next').textContent = pickd == null ? '가는 길 충전소 찾기' : '한 달 비용 보기'
   $('#after').hidden = false
@@ -270,6 +270,8 @@ if (kept?.home?.name && kept.work?.name) {
   $('#home').value = kept.home.name; $('#work').value = kept.work.name; $('#workCharge').checked = !!kept.workCharge
   if ([...ask.options].some(o => o.value === kept.ask)) ask.value = kept.ask
   document.querySelector('[value=temp]').checked = true
+  if (!kept.ask) first = current(kept.list)
+  lineup()
   const l = current(kept.list), old = kept.week !== data.week
   const m = moves(old ? l.cars.map(c => ({ ...c, prev: kept.ranks?.[c.key] })) : l.cars)
   status(`저장한 내 출근길입니다. 출발을 누르면 다음 출근날 기온으로 달립니다.<small>${old ? `${esc(kept.week)}에 저장한 뒤` : '지난주보다'} ${m.length ? `바뀐 순위: ${m.slice(0, 4).join(', ')}` : '순위는 그대로입니다'}.</small>`)

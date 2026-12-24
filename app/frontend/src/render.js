@@ -18,18 +18,20 @@ const byCold = d => [...d.cars].sort((a, b) => b.cold[1] - a.cold[1])
 const slope = d => {
   const w = byCold(d), n = d.cars.length, y = i => 34 + i * 22, top = d.cars[0], far = w[0]
   const cls = c => c === top ? 'top' : c === far ? 'far' : ''
-  return `<svg class="slope" viewBox="0 0 400 ${y(n - 1) + 10}" role="img" aria-label="AI 추천 순위와 겨울 거리 순서 비교"><text class="h" x="0" y="12">AI 추천 순</text><text class="h" x="400" y="12" text-anchor="end">겨울 거리 순</text>`
+  return `<svg class="slope" viewBox="0 0 400 ${y(n - 1) + 10}" role="img" aria-label="AI 추천 순위와 겨울 거리 순서 비교"><text class="h" x="0" y="12">종합 추천 순</text><text class="h" x="400" y="12" text-anchor="end">겨울 거리 순</text>`
     + [...d.cars].sort((a, b) => !!cls(a) - !!cls(b)).map(c => { const i = d.cars.indexOf(c), j = w.indexOf(c); return `<g class="${cls(c)}"><path d="M128 ${y(i) - 5}L252 ${y(j) - 5}"/><text x="0" y="${y(i)}">${c.rank} ${esc(c.name)}</text><text x="400" y="${y(j)}" text-anchor="end">${esc(c.name)} ${Math.round(c.cold[1])}km</text></g>` }).join('') + '</svg>'
 }
 const found = d => {
   const w = byCold(d), top = d.cars[0], k = w.indexOf(top) + 1, n = d.cars.length
-  return k > 3 ? `AI 추천 1위 ${esc(top.name)}, 겨울 거리는 ${n}대 중 ${k}등` : `AI 답 ${d.answers}개 가운데 겨울 이야기는 ${d.winter}개뿐`
+  return k > 3 ? `종합 1위 ${esc(top.name)}, 겨울 거리는 ${n}대 중 ${k}등` : `AI 답 ${d.answers}개 가운데 겨울 이야기는 ${d.winter}개뿐`
 }
 // 지난주와 순위가 달라진 차
 export const moves = cars => cars.filter(c => c.prev && c.prev !== c.rank).map(c => `${esc(c.name)} ${c.prev}→${c.rank}위`)
+// 예시 길(서울시청~대전광역시청)이 편도 100km를 넘으므로 첫 화면도 장거리 질문의 차로 시작한다
+export const longList = d => d.lists.find(l => l.slug === LONG) ?? d
 // 첫 HTML에 들어가는 조각
 export const shell = d => ({
-  lanes: lanesHtml(d), source: source(d),
+  lanes: lanesHtml(longList(d)), source: source(longList(d)),
   options: d.lists.map(l => `<option value="${l.slug}">${esc(l.text)}</option>`).join(''),
   lists: `<p>위에서 질문을 고르면 그 질문에 AI가 추천한 차들이 달립니다. 고르지 않으면 편도 ${FAR}km 미만은 전기차 종합 순위, 그 이상은 “${esc(d.lists.find(l => l.slug === LONG)?.text ?? '')}” 순위를 씁니다. 질문마다 앞 20위 안에서 같은 차의 트림을 한 줄로 합쳐 많아야 10대까지 놓고, 인증 거리나 연비 자료가 없는 이름은 뺐습니다. 질문별 순위는 GenRank.com이 공개한 답과 점수 식으로 옮겨 계산했고, ${FAR}km 기준은 이 사이트가 정했습니다.</p>`,
   found: found(d), slope: slope(d), moves: moves(d.cars).slice(0, 4).join(', ') || '지난주와 같습니다',
