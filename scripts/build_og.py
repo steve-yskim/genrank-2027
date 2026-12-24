@@ -23,9 +23,10 @@ def card(name, head, rows, foot):
     d.text((60, 575), foot, font=F(25), fill="#56635c"); im.save(OUT / f"{name}.png", optimize=True)
 
 
-by = {c["key"]: c for c in D["cars"]}; foot = f"출처: GenRank.com {D['week']} · 막대는 겨울(저온) 인증 거리"
-card("home", ["AI가 추천한 전기차,", "겨울 출근길 어디서 멈추나"], [(c["name"], c) for c in D["cars"][:5]], foot)
-for c in D["cars"]:
+every = D["cars"] + list({c["key"]: c for l in D["lists"] for c in l["cars"] if c["key"] not in {x["key"] for x in D["cars"]}}.values())
+by = {c["key"]: c for c in every}; foot = f"출처: GenRank.com {D['week']} · 막대는 겨울(저온) 인증 거리"
+card("home", ["AI가 추천한 전기차,", "나의 출근길에도 맞을까?"], [(c["name"], c) for c in D["cars"][:5]], foot)
+for c in every:
     others = [o for o in D["cars"] if o is not c][:3]
     card(c["key"], [c["name"], f"겨울에 {km(c['cold'])} 갑니다"], [(o["name"], o) for o in [c, *others]], foot)
 for q in D["questions"]: card(q["slug"], [f"“{q['text']}”", "AI 답에 겨울 거리를 붙이면"], [(by[c["key"]]["name"], by[c["key"]]) for c in q["cars"][:5]], foot)

@@ -1,22 +1,25 @@
 """화면에 쓸 자료(app/frontend/src/data/cars.json)를 만든다. 주 1회 실행.
 GenRank 전기차 순위 앞쪽 몇 대에 인증 거리와 표시연비를 붙인다. 순위와 점수는 GenRank 값을 그대로 둔다."""
-import collections, datetime, json, re, statistics, sys, urllib.request
+import collections, datetime, json, math, re, statistics, sys, urllib.request
 from fetch_genrank import RAW, ROOT, env, get
 from fetch_public import ev_all, fuel_all
 
 sys.stdout.reconfigure(encoding="utf-8")
 SHOW = 10
+DEEP = 20  # 질문마다 순위의 앞 20위까지만 본다
 # 화면 이름, 순위·답변의 이름을 찾는 규칙, 인증·연비 자료의 모델명을 찾는 규칙
 EV = [("캐스퍼 일렉트릭", r"캐스퍼|casper", r"캐스퍼|casper"), ("EV3", r"ev3", r"\bev3|ev3\b"), ("레이 EV", r"(?<![가-힣])레이|\bray\b", r"(?<![가-힣])레이|\bray\b"),
       ("돌핀", r"dolphin|돌핀", r"dolphin"), ("모델 Y", r"model\s*y|모델\s*y", r"model\s*y"), ("모델 3", r"model\s*3|모델\s*3", r"model\s*3"),
       ("아이오닉 5", r"(아이오닉|ioniq)\s*5", r"(아이오닉|ioniq)\s*5"), ("아이오닉 6", r"(아이오닉|ioniq)\s*6", r"(아이오닉|ioniq)\s*6"), ("아이오닉 9", r"(아이오닉|ioniq)\s*9", r"(아이오닉|ioniq)\s*9"),
       ("EX30", r"ex\s?30", r"ex\s?30"), ("EV6", r"ev6", r"\bev6|ev6\b"), ("EV5", r"ev5", r"\bev5|ev5\b"), ("EV9", r"ev9", r"\bev9|ev9\b"), ("EV4", r"\bev4", r"\bev4\b|\bev4\("),
-      ("iX3", r"ix3", r"ix3"), ("코나 일렉트릭", r"코나|kona", r"코나|kona"), ("니로 EV", r"니로|niro", r"니로|niro"), ("토레스 EVX", r"토레스|torres", r"토레스|torres"), ("씨라이언 7", r"(sealion|씨라이언)\s*7", r"sealion\s*7"), ("아토 3", r"(atto|아토)\s*3", r"atto\s*3")]
-KEY = {'캐스퍼 일렉트릭': 'casper-electric', 'EV3': 'ev3', '레이 EV': 'ray-ev', '돌핀': 'dolphin', '모델 Y': 'model-y', '모델 3': 'model-3', '아이오닉 5': 'ioniq-5', '아이오닉 6': 'ioniq-6', '아이오닉 9': 'ioniq-9', 'EX30': 'ex30', 'EV6': 'ev6', 'EV5': 'ev5', 'EV9': 'ev9', 'EV4': 'ev4', 'iX3': 'ix3', '코나 일렉트릭': 'kona-electric', '니로 EV': 'niro-ev', '토레스 EVX': 'torres-evx', '씨라이언 7': 'sealion-7', '아토 3': 'atto-3'}
+      ("iX3", r"ix3", r"ix3"), ("코나 일렉트릭", r"코나|kona", r"코나|kona"), ("니로 EV", r"니로|niro", r"니로|niro"), ("토레스 EVX", r"토레스|torres", r"토레스|torres"), ("씨라이언 7", r"(sealion|씨라이언)\s*7", r"sealion\s*7"), ("아토 3", r"(atto|아토)\s*3", r"atto\s*3"),
+      ("폴스타 4", r"(polestar|폴스타)\s*4", r"polestar\s*4"), ("폴스타 2", r"(polestar|폴스타)\s*2", r"polestar\s*2"), ("모델 X", r"model\s*x|모델\s*x", r"model\s*x"), ("i5", r"\bi5\b", r"\bi5\b"), ("i4", r"\bi4\b", r"\bi4\b"), ("iX", r"\bix\b", r"\bix\b"), ("ID.4", r"\bid\.?\s*4", r"\bid\.?\s*4"), ("ID.5", r"\bid\.?\s*5", r"\bid\.?\s*5"), ("Q4 e-트론", r"\bq4\b", r"\bq4\b"), ("GV60", r"gv60", r"gv60"), ("EQB", r"eqb", r"eqb")]
+KEY = {'캐스퍼 일렉트릭': 'casper-electric', 'EV3': 'ev3', '레이 EV': 'ray-ev', '돌핀': 'dolphin', '모델 Y': 'model-y', '모델 3': 'model-3', '아이오닉 5': 'ioniq-5', '아이오닉 6': 'ioniq-6', '아이오닉 9': 'ioniq-9', 'EX30': 'ex30', 'EV6': 'ev6', 'EV5': 'ev5', 'EV9': 'ev9', 'EV4': 'ev4', 'iX3': 'ix3', '코나 일렉트릭': 'kona-electric', '니로 EV': 'niro-ev', '토레스 EVX': 'torres-evx', '씨라이언 7': 'sealion-7', '아토 3': 'atto-3',
+       '폴스타 4': 'polestar-4', '폴스타 2': 'polestar-2', '모델 X': 'model-x', 'i5': 'bmw-i5', 'i4': 'bmw-i4', 'iX': 'bmw-ix', 'ID.4': 'id-4', 'ID.5': 'id-5', 'Q4 e-트론': 'q4-e-tron', 'GV60': 'gv60', 'EQB': 'eqb'}
 num = lambda v: float(v) if re.fullmatch(r"\d+(\.\d+)?", v or "") else None
 OUT = ROOT / "app/frontend/src/data/cars.json"
 SPEC = ROOT / "data/specs.json"
-FUELS = [("products-vehicles-cars", "아반떼 휘발유", r"아반떼", r"아반떼", "내연기관"), ("products-vehicles-cars", "아반떼 하이브리드", r"아반떼 하이브리드", r"아반떼", "하이브리드"), ("products-vehicles-suvs", "쏘렌토 하이브리드", r"쏘렌토", r"쏘렌토", "하이브리드")]
+FUELS = [("products-vehicles-cars", "쏘나타 휘발유", r"쏘나타(?! *(하이브리드|디 엣지 하이브리드))", r"쏘나타", "내연기관"), ("products-vehicles-cars", "쏘나타 하이브리드", r"쏘나타.*하이브리드", r"쏘나타", "하이브리드"), ("products-vehicles-suvs", "쏘렌토 하이브리드", r"쏘렌토", r"쏘렌토", "하이브리드")]
 
 
 def ranges(p):
@@ -31,7 +34,8 @@ def ranges(p):
 def eff(p, kind):
     h = [r for r in FUEL if r["CAR_KIND"] != "화물차" and r["CAR_TYPE"] == kind and re.search(p, r["MODEL_NM"], re.I) and (kind == "전기" or "휘발유" in r["FUEL_NM"])]
     if not h: return None
-    y = max(r["YEAR"] for r in h)
+    n = collections.Counter(r["YEAR"] for r in h)
+    y = max([y for y in n if kind != "전기" and n[y] >= 3] or n)  # 휘발유차는 최신 연도에 한두 트림만 있으면 치우치므로 3개 이상인 해를 쓴다
     return {"year": y, "value": round(statistics.mean(float(r["DISPLAY_EFF"]) for r in h if r["YEAR"] == y), 1)}
 
 
@@ -74,13 +78,38 @@ for e in rank["rankings"]:
     by = seen[m[0]]; best = max(by, key=lambda s: len(by[s]), default=None)
     cars.append({"key": KEY[m[0]], "name": m[0], "full": e["name"], "slug": e["slug"], "rank": e["rank"], **g, "eff": f["value"], "effYear": f["year"],
                  "ais": sorted({a for s in by.values() for a in s}), "q": best and {"slug": best, "text": text[best], "ais": sorted(by[best])}})
+# 질문 하나의 순위는 API에 없어 GenRank 방법론 3.2의 식으로 계산한다: 가중치 / (1 + log10(순위))의 4주 평균.
+# 질문 점수를 모두 더하면 전기차 순위의 점수가 되므로 그 값과 맞춰 본다
+lists, total = [], collections.Counter()
+for r in res:
+    slug, W, score, ent = r["question"]["slug"], {m["model_id"]: m["weight"] for m in r["models"]}, collections.Counter(), {}
+    for i in range(4):
+        w = str(datetime.date.fromisoformat(r["week_start"]) - datetime.timedelta(7 * i))
+        for x in get(f"q_{slug}_{w}", f"questions/{slug}/results", week=w)["responses"]:
+            for e in x["entities"] or []:
+                ent[e["id"]] = e
+                if e["rank"]: score[e["id"]] += W.get(x["model_id"], 0) * 25 / (1 + math.log10(e["rank"]))
+    total.update(score); lc, lg = [], []
+    for k, (id, _) in enumerate(score.most_common(DEEP), 1):
+        e = ent[id]; m = next((m for m in EV if re.search(m[1], e["name"], re.I)), None)
+        if re.search(r"슈퍼차저|supercharger", e["name"], re.I): continue  # 차가 아님
+        if not m or not all(spec["ev"][m[0]]): lg.append({"rank": k, "full": e["name"]}); continue
+        same = next((c for c in lc if c["name"] == m[0]), None)
+        if same: lg.append({"rank": k, "full": e["name"], "same": same["rank"]}); continue
+        if len(lc) < SHOW: lc.append({"key": KEY[m[0]], "name": m[0], "full": e["name"], "slug": e["slug"], "rank": k, **spec["ev"][m[0]][0], "eff": spec["ev"][m[0]][1]["value"]})
+    lists.append({"slug": slug, "text": text[slug], "cars": lc, "gaps": lg})
+    print(text[slug], [(c["rank"], c["name"]) for c in lc], "| 자료 없음", [(g["rank"], g["full"]) for g in lg if "same" not in g])
+off = [(e["name"], e["score"], round(total[e["id"]], 1)) for e in rank["rankings"][:30] if abs(e["score"] - total[e["id"]]) > .2]
+print("전기차 순위 앞 30개 가운데 점수가 다른 이름", off)
+every = list({c["key"]: c for l in [{"cars": cars}, *lists] for c in reversed(l["cars"])}.values())
+every = cars + [c for c in every if c["key"] not in {x["key"] for x in cars}]
 fuel = []
 for cat, label, a, p, kind in FUELS:
     e = next((e for e in get(f"rank_{cat}", f"categories/{cat}/rankings", limit=100)["rankings"] if re.search(a, e["name"])), None)
     v = spec["fuel"][label]
     if e and v: fuel.append({"name": label, "full": e["name"], "slug": e["slug"], "cat": cat, "rank": e["rank"], "eff": v["value"]})
 for q in Q:
-    q["cars"] = sorted(({"key": c["key"], "ais": sorted(seen[c["name"]][q["slug"]])} for c in cars if seen[c["name"]].get(q["slug"])), key=lambda c: -len(c["ais"]))
+    q["cars"] = sorted(({"key": c["key"], "ais": sorted(seen[c["name"]][q["slug"]])} for c in every if seen[c["name"]].get(q["slug"])), key=lambda c: -len(c["ais"]))
 try:
     oil = json.loads(urllib.request.urlopen("https://www.opinet.co.kr/api/avgAllPrice.do?out=json&code=" + env("OPINET_KEY"), timeout=20).read())["RESULT"]["OIL"]
     gas = next(o for o in oil if o["PRODCD"] == "B027"); price = {"gas": float(gas["PRICE"]), "gasDate": gas["TRADE_DT"]}
@@ -88,7 +117,7 @@ except Exception as e:
     print("기름값을 못 받아 지난 값을 씀:", type(e).__name__); old = json.loads(OUT.read_text(encoding="utf-8"))["price"]; price = {k: old[k] for k in ("gas", "gasDate")}
 if len(cars) < SHOW or not n: sys.exit(f"자료가 모자라 고치지 않음: 차 {len(cars)}대, 답변 {n}개")
 out = {"week": rank["week_start"], "built": datetime.date.today().isoformat(), "total": rank["total"], "answers": n, "winter": winter, "questions": Q,
-       "price": {**price, "slow": 295, "fast": 393.1}, "cars": cars, "gaps": gaps, "fuel": fuel}
+       "price": {**price, "slow": 295, "fast": 393.1}, "cars": cars, "gaps": gaps, "lists": lists, "fuel": fuel}
 OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 print(out["week"], "답변", n, "겨울 언급", winter, "| 앞쪽에서 빠진 이름", skipped[:8])
 for c in cars: print(c["rank"], c["name"], c["year"], c["cold"], c["warm"], c["eff"], len(c["ais"]), c["q"])

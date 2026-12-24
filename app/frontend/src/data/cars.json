@@ -63,9 +63,47 @@
      ]
     },
     {
+     "key": "torres-evx",
+     "ais": [
+      "Claude Haiku 5.5",
+      "Gemini 3.5 Flash-Lite",
+      "Google AI Overviews"
+     ]
+    },
+    {
      "key": "ev5",
      "ais": [
       "Google AI Overviews"
+     ]
+    },
+    {
+     "key": "ev4",
+     "ais": [
+      "Gemini 3.5 Flash-Lite"
+     ]
+    },
+    {
+     "key": "ioniq-6",
+     "ais": [
+      "Claude Haiku 5.5"
+     ]
+    },
+    {
+     "key": "model-3",
+     "ais": [
+      "Gemini 3.5 Flash-Lite"
+     ]
+    },
+    {
+     "key": "niro-ev",
+     "ais": [
+      "Naver AI Briefing"
+     ]
+    },
+    {
+     "key": "kona-electric",
+     "ais": [
+      "Naver AI Briefing"
      ]
     }
    ]
@@ -87,6 +125,16 @@
      ]
     },
     {
+     "key": "ioniq-6",
+     "ais": [
+      "Claude Haiku 5.5",
+      "GPT-6 Luna",
+      "Gemini 3.5 Flash-Lite",
+      "Google AI Overviews",
+      "Naver AI Briefing"
+     ]
+    },
+    {
      "key": "ev6",
      "ais": [
       "Claude Haiku 5.5",
@@ -95,9 +143,32 @@
      ]
     },
     {
+     "key": "ev4",
+     "ais": [
+      "Claude Haiku 5.5",
+      "GPT-6 Luna",
+      "Google AI Overviews"
+     ]
+    },
+    {
+     "key": "model-3",
+     "ais": [
+      "Claude Haiku 5.5",
+      "GPT-6 Luna",
+      "Gemini 3.5 Flash-Lite"
+     ]
+    },
+    {
      "key": "ix3",
      "ais": [
       "Gemini 3.5 Flash-Lite",
+      "Naver AI Briefing"
+     ]
+    },
+    {
+     "key": "ioniq-9",
+     "ais": [
+      "Claude Haiku 5.5",
       "Naver AI Briefing"
      ]
     },
@@ -117,6 +188,18 @@
      "key": "ioniq-5",
      "ais": [
       "Gemini 3.5 Flash-Lite"
+     ]
+    },
+    {
+     "key": "ev9",
+     "ais": [
+      "Claude Haiku 5.5"
+     ]
+    },
+    {
+     "key": "kona-electric",
+     "ais": [
+      "Naver AI Tab"
      ]
     }
    ]
@@ -184,6 +267,14 @@
      ]
     },
     {
+     "key": "ioniq-6",
+     "ais": [
+      "Claude Haiku 5.5",
+      "Google AI Overviews",
+      "Naver AI Briefing"
+     ]
+    },
+    {
      "key": "dolphin",
      "ais": [
       "Claude Haiku 5.5",
@@ -198,7 +289,38 @@
      ]
     },
     {
+     "key": "ev9",
+     "ais": [
+      "Claude Haiku 5.5",
+      "Naver AI Briefing"
+     ]
+    },
+    {
      "key": "ex30",
+     "ais": [
+      "Claude Haiku 5.5"
+     ]
+    },
+    {
+     "key": "ev4",
+     "ais": [
+      "Naver AI Briefing"
+     ]
+    },
+    {
+     "key": "gv60",
+     "ais": [
+      "Claude Haiku 5.5"
+     ]
+    },
+    {
+     "key": "sealion-7",
+     "ais": [
+      "Claude Haiku 5.5"
+     ]
+    },
+    {
+     "key": "kona-electric",
      "ais": [
       "Claude Haiku 5.5"
      ]
@@ -261,6 +383,15 @@
      ]
     },
     {
+     "key": "ioniq-9",
+     "ais": [
+      "Claude Haiku 5.5",
+      "Gemini 3.5 Flash-Lite",
+      "Google AI Overviews",
+      "Naver AI Tab"
+     ]
+    },
+    {
      "key": "ex30",
      "ais": [
       "Claude Haiku 5.5",
@@ -269,7 +400,46 @@
      ]
     },
     {
+     "key": "ev9",
+     "ais": [
+      "Claude Haiku 5.5",
+      "Gemini 3.5 Flash-Lite",
+      "Naver AI Briefing"
+     ]
+    },
+    {
+     "key": "sealion-7",
+     "ais": [
+      "Claude Haiku 5.5",
+      "Google AI Overviews"
+     ]
+    },
+    {
      "key": "ix3",
+     "ais": [
+      "Naver AI Briefing"
+     ]
+    },
+    {
+     "key": "gv60",
+     "ais": [
+      "Claude Haiku 5.5"
+     ]
+    },
+    {
+     "key": "model-x",
+     "ais": [
+      "Naver AI Briefing"
+     ]
+    },
+    {
+     "key": "niro-ev",
+     "ais": [
+      "Claude Haiku 5.5"
+     ]
+    },
+    {
+     "key": "kona-electric",
      "ais": [
       "Naver AI Briefing"
      ]
@@ -312,10 +482,53 @@
      ]
     },
     {
+     "key": "model-3",
+     "ais": [
+      "Claude Haiku 5.5",
+      "GPT-6 Luna",
+      "Gemini 3.5 Flash-Lite",
+      "Google AI Overviews"
+     ]
+    },
+    {
+     "key": "polestar-4",
+     "ais": [
+      "Claude Haiku 5.5",
+      "Gemini 3.5 Flash-Lite",
+      "Google AI Overviews"
+     ]
+    },
+    {
      "key": "dolphin",
      "ais": [
       "Claude Haiku 5.5",
       "Google AI Overviews"
+     ]
+    },
+    {
+     "key": "id-4",
+     "ais": [
+      "Claude Haiku 5.5",
+      "GPT-6 Luna"
+     ]
+    },
+    {
+     "key": "bmw-i5",
+     "ais": [
+      "Claude Haiku 5.5",
+      "Naver AI Tab"
+     ]
+    },
+    {
+     "key": "sealion-7",
+     "ais": [
+      "Claude Haiku 5.5"
+     ]
+    },
+    {
+     "key": "model-x",
+     "ais": [
+      "Naver AI Briefing"
      ]
     }
    ]
@@ -366,6 +579,18 @@
     },
     {
      "key": "ex30",
+     "ais": [
+      "Claude Haiku 5.5"
+     ]
+    },
+    {
+     "key": "niro-ev",
+     "ais": [
+      "Claude Haiku 5.5"
+     ]
+    },
+    {
+     "key": "kona-electric",
      "ais": [
       "Claude Haiku 5.5"
      ]
@@ -754,22 +979,1193 @@
    "same": 5
   }
  ],
- "fuel": [
+ "lists": [
   {
-   "name": "아반떼 휘발유",
-   "full": "현대 아반떼",
-   "slug": "현대-아반떼",
-   "cat": "products-vehicles-cars",
-   "rank": 1,
-   "eff": 13.7
+   "slug": "electric-cars-offer-value-money-ko",
+   "text": "가성비 좋은 전기차는?",
+   "cars": [
+    {
+     "key": "casper-electric",
+     "name": "캐스퍼 일렉트릭",
+     "full": "현대 캐스퍼 일렉트릭",
+     "slug": "현대-캐스퍼-일렉트릭",
+     "rank": 1,
+     "year": "2024",
+     "cold": [
+      227.0,
+      254.0
+     ],
+     "warm": [
+      248.0,
+      318.0
+     ],
+     "eff": 4.8
+    },
+    {
+     "key": "ev3",
+     "name": "EV3",
+     "full": "기아 EV3",
+     "slug": "기아-ev3",
+     "rank": 2,
+     "year": "2026",
+     "cold": [
+      354.0,
+      372.0
+     ],
+     "warm": [
+      414.0,
+      457.0
+     ],
+     "eff": 4.5
+    },
+    {
+     "key": "dolphin",
+     "name": "돌핀",
+     "full": "BYD Dolphin",
+     "slug": "byd-dolphin",
+     "rank": 3,
+     "year": "2026",
+     "cold": [
+      255.0,
+      282.0
+     ],
+     "warm": [
+      307.0,
+      354.0
+     ],
+     "eff": 5.3
+    },
+    {
+     "key": "ray-ev",
+     "name": "레이 EV",
+     "full": "기아 레이 EV",
+     "slug": "기아-레이-ev",
+     "rank": 4,
+     "year": "2025",
+     "cold": [
+      176.0,
+      176.0
+     ],
+     "warm": [
+      211.0,
+      211.0
+     ],
+     "eff": 5.1
+    },
+    {
+     "key": "model-y",
+     "name": "모델 Y",
+     "full": "Tesla Model Y RWD",
+     "slug": "tesla-model-y-rwd",
+     "rank": 5,
+     "year": "2026",
+     "cold": [
+      443.0,
+      478.0
+     ],
+     "warm": [
+      514.0,
+      560.0
+     ],
+     "eff": 5.5
+    },
+    {
+     "key": "ev5",
+     "name": "EV5",
+     "full": "기아 EV5",
+     "slug": "기아-ev5",
+     "rank": 6,
+     "year": "2026",
+     "cold": [
+      272.0,
+      330.0
+     ],
+     "warm": [
+      342.0,
+      420.0
+     ],
+     "eff": 4.7
+    },
+    {
+     "key": "torres-evx",
+     "name": "토레스 EVX",
+     "full": "KGM 토레스 EVX",
+     "slug": "kgm-토레스-evx",
+     "rank": 7,
+     "year": "2025",
+     "cold": [
+      354.0,
+      407.0
+     ],
+     "warm": [
+      421.0,
+      448.0
+     ],
+     "eff": 4.7
+    },
+    {
+     "key": "ioniq-6",
+     "name": "아이오닉 6",
+     "full": "현대 아이오닉 6",
+     "slug": "현대-아이오닉-6",
+     "rank": 8,
+     "year": "2025",
+     "cold": [
+      351.0,
+      453.0
+     ],
+     "warm": [
+      401.0,
+      568.0
+     ],
+     "eff": 5.2
+    },
+    {
+     "key": "ev4",
+     "name": "EV4",
+     "full": "기아 EV4",
+     "slug": "기아-ev4",
+     "rank": 9,
+     "year": "2026",
+     "cold": [
+      349.0,
+      376.0
+     ],
+     "warm": [
+      431.0,
+      484.0
+     ],
+     "eff": 4.8
+    },
+    {
+     "key": "ex30",
+     "name": "EX30",
+     "full": "볼보 EX30",
+     "slug": "볼보-ex30",
+     "rank": 10,
+     "year": "2026",
+     "cold": [
+      286.0,
+      309.0
+     ],
+     "warm": [
+      318.0,
+      372.0
+     ],
+     "eff": 4.9
+    }
+   ],
+   "gaps": [
+    {
+     "rank": 11,
+     "full": "KGM 무쏘EV"
+    },
+    {
+     "rank": 12,
+     "full": "EV3 스탠다드",
+     "same": 2
+    },
+    {
+     "rank": 13,
+     "full": "테슬라 Model Y",
+     "same": 5
+    },
+    {
+     "rank": 16,
+     "full": "기아 EV3 스탠다드 에어",
+     "same": 2
+    },
+    {
+     "rank": 19,
+     "full": "아이오닉 (전기차)"
+    }
+   ]
   },
   {
-   "name": "아반떼 하이브리드",
-   "full": "현대 아반떼 하이브리드",
-   "slug": "현대-아반떼-하이브리드",
+   "slug": "electric-cars-long-distance-driving-ko",
+   "text": "장거리 주행에 좋은 전기차는?",
+   "cars": [
+    {
+     "key": "ioniq-6",
+     "name": "아이오닉 6",
+     "full": "현대 더 뉴 아이오닉6 롱레인지",
+     "slug": "현대-더-뉴-아이오닉6-롱레인지",
+     "rank": 1,
+     "year": "2025",
+     "cold": [
+      351.0,
+      453.0
+     ],
+     "warm": [
+      401.0,
+      568.0
+     ],
+     "eff": 5.2
+    },
+    {
+     "key": "ix3",
+     "name": "iX3",
+     "full": "BMW iX3",
+     "slug": "bmw-ix3-2",
+     "rank": 2,
+     "year": "2026",
+     "cold": [
+      444.0,
+      606.0
+     ],
+     "warm": [
+      472.0,
+      653.0
+     ],
+     "eff": 4.8
+    },
+    {
+     "key": "model-y",
+     "name": "모델 Y",
+     "full": "테슬라 모델 Y L",
+     "slug": "테슬라-모델-y-l",
+     "rank": 4,
+     "year": "2026",
+     "cold": [
+      443.0,
+      478.0
+     ],
+     "warm": [
+      514.0,
+      560.0
+     ],
+     "eff": 5.5
+    },
+    {
+     "key": "model-3",
+     "name": "모델 3",
+     "full": "Tesla Model 3 Premium Long Range RWD",
+     "slug": "tesla-model-3-premium-long-range-rwd",
+     "rank": 5,
+     "year": "2026",
+     "cold": [
+      365.0,
+      413.0
+     ],
+     "warm": [
+      431.0,
+      477.0
+     ],
+     "eff": 5.6
+    },
+    {
+     "key": "ev6",
+     "name": "EV6",
+     "full": "기아 EV6",
+     "slug": "기아-ev6",
+     "rank": 8,
+     "year": "2026",
+     "cold": [
+      316.0,
+      381.0
+     ],
+     "warm": [
+      361.0,
+      459.0
+     ],
+     "eff": 4.8
+    },
+    {
+     "key": "ev4",
+     "name": "EV4",
+     "full": "Kia EV4 Long Range",
+     "slug": "kia-ev4-long-range",
+     "rank": 11,
+     "year": "2026",
+     "cold": [
+      349.0,
+      376.0
+     ],
+     "warm": [
+      431.0,
+      484.0
+     ],
+     "eff": 4.8
+    },
+    {
+     "key": "ioniq-9",
+     "name": "아이오닉 9",
+     "full": "현대 아이오닉 9",
+     "slug": "현대-아이오닉-9",
+     "rank": 15,
+     "year": "2024",
+     "cold": [
+      402.0,
+      420.0
+     ],
+     "warm": [
+      503.0,
+      542.0
+     ],
+     "eff": 4.2
+    },
+    {
+     "key": "ioniq-5",
+     "name": "아이오닉 5",
+     "full": "현대 아이오닉 5",
+     "slug": "현대-아이오닉-5",
+     "rank": 19,
+     "year": "2024",
+     "cold": [
+      297.0,
+      379.0
+     ],
+     "warm": [
+      368.0,
+      467.0
+     ],
+     "eff": 4.9
+    }
+   ],
+   "gaps": [
+    {
+     "rank": 3,
+     "full": "캐딜락 에스컬레이드 IQ"
+    },
+    {
+     "rank": 6,
+     "full": "현대 아이오닉 6 롱레인지",
+     "same": 1
+    },
+    {
+     "rank": 7,
+     "full": "현대 아이오닉 6",
+     "same": 1
+    },
+    {
+     "rank": 9,
+     "full": "기아 EV6 롱레인지",
+     "same": 8
+    },
+    {
+     "rank": 10,
+     "full": "테슬라 모델3 롱레인지",
+     "same": 5
+    },
+    {
+     "rank": 12,
+     "full": "현대 아이오닉 6 롱레인지 2WD",
+     "same": 1
+    },
+    {
+     "rank": 13,
+     "full": "루시드 에어 그랜드 투어링"
+    },
+    {
+     "rank": 14,
+     "full": "기아 EV6 롱레인지 2WD",
+     "same": 8
+    },
+    {
+     "rank": 16,
+     "full": "현대 더 뉴 아이오닉 6 롱레인지 2WD·18인치",
+     "same": 1
+    },
+    {
+     "rank": 17,
+     "full": "테슬라 모델 Y Long Range",
+     "same": 4
+    },
+    {
+     "rank": 20,
+     "full": "기아 EV4 롱레인지 2WD",
+     "same": 11
+    }
+   ]
+  },
+  {
+   "slug": "vehicles-ev-best-general",
+   "text": "요즘 살 만한 전기차 추천해 줘",
+   "cars": [
+    {
+     "key": "ev3",
+     "name": "EV3",
+     "full": "기아 EV3",
+     "slug": "기아-ev3",
+     "rank": 1,
+     "year": "2026",
+     "cold": [
+      354.0,
+      372.0
+     ],
+     "warm": [
+      414.0,
+      457.0
+     ],
+     "eff": 4.5
+    },
+    {
+     "key": "casper-electric",
+     "name": "캐스퍼 일렉트릭",
+     "full": "현대 캐스퍼 일렉트릭",
+     "slug": "현대-캐스퍼-일렉트릭",
+     "rank": 2,
+     "year": "2024",
+     "cold": [
+      227.0,
+      254.0
+     ],
+     "warm": [
+      248.0,
+      318.0
+     ],
+     "eff": 4.8
+    },
+    {
+     "key": "ioniq-5",
+     "name": "아이오닉 5",
+     "full": "현대 아이오닉 5",
+     "slug": "현대-아이오닉-5",
+     "rank": 3,
+     "year": "2024",
+     "cold": [
+      297.0,
+      379.0
+     ],
+     "warm": [
+      368.0,
+      467.0
+     ],
+     "eff": 4.9
+    },
+    {
+     "key": "ev6",
+     "name": "EV6",
+     "full": "기아 EV6",
+     "slug": "기아-ev6",
+     "rank": 4,
+     "year": "2026",
+     "cold": [
+      316.0,
+      381.0
+     ],
+     "warm": [
+      361.0,
+      459.0
+     ],
+     "eff": 4.8
+    },
+    {
+     "key": "model-y",
+     "name": "모델 Y",
+     "full": "Tesla Model Y RWD",
+     "slug": "tesla-model-y-rwd",
+     "rank": 5,
+     "year": "2026",
+     "cold": [
+      443.0,
+      478.0
+     ],
+     "warm": [
+      514.0,
+      560.0
+     ],
+     "eff": 5.5
+    },
+    {
+     "key": "ev5",
+     "name": "EV5",
+     "full": "기아 EV5",
+     "slug": "기아-ev5",
+     "rank": 6,
+     "year": "2026",
+     "cold": [
+      272.0,
+      330.0
+     ],
+     "warm": [
+      342.0,
+      420.0
+     ],
+     "eff": 4.7
+    },
+    {
+     "key": "ray-ev",
+     "name": "레이 EV",
+     "full": "기아 레이 EV",
+     "slug": "기아-레이-ev",
+     "rank": 7,
+     "year": "2025",
+     "cold": [
+      176.0,
+      176.0
+     ],
+     "warm": [
+      211.0,
+      211.0
+     ],
+     "eff": 5.1
+    },
+    {
+     "key": "dolphin",
+     "name": "돌핀",
+     "full": "BYD Dolphin",
+     "slug": "byd-dolphin",
+     "rank": 9,
+     "year": "2026",
+     "cold": [
+      255.0,
+      282.0
+     ],
+     "warm": [
+      307.0,
+      354.0
+     ],
+     "eff": 5.3
+    },
+    {
+     "key": "ioniq-6",
+     "name": "아이오닉 6",
+     "full": "현대 아이오닉 6",
+     "slug": "현대-아이오닉-6",
+     "rank": 10,
+     "year": "2025",
+     "cold": [
+      351.0,
+      453.0
+     ],
+     "warm": [
+      401.0,
+      568.0
+     ],
+     "eff": 5.2
+    },
+    {
+     "key": "gv60",
+     "name": "GV60",
+     "full": "Genesis GV60",
+     "slug": "genesis-gv60-2",
+     "rank": 11,
+     "year": "2025",
+     "cold": [
+      285.0,
+      401.0
+     ],
+     "warm": [
+      346.0,
+      491.0
+     ],
+     "eff": 3.7
+    }
+   ],
+   "gaps": [
+    {
+     "rank": 8,
+     "full": "테슬라 Model Y",
+     "same": 5
+    },
+    {
+     "rank": 15,
+     "full": "Kia EV3 Long Range",
+     "same": 1
+    },
+    {
+     "rank": 16,
+     "full": "현대 아이오닉 6 롱레인지",
+     "same": 10
+    },
+    {
+     "rank": 20,
+     "full": "테슬라 모델 Y (RWD / 롱레인지)",
+     "same": 5
+    }
+   ]
+  },
+  {
+   "slug": "vehicles-ev-best-general-2",
+   "text": "전기 SUV 추천해 줘",
+   "cars": [
+    {
+     "key": "ioniq-5",
+     "name": "아이오닉 5",
+     "full": "현대 아이오닉 5",
+     "slug": "현대-아이오닉-5",
+     "rank": 1,
+     "year": "2024",
+     "cold": [
+      297.0,
+      379.0
+     ],
+     "warm": [
+      368.0,
+      467.0
+     ],
+     "eff": 4.9
+    },
+    {
+     "key": "ev3",
+     "name": "EV3",
+     "full": "기아 EV3",
+     "slug": "기아-ev3",
+     "rank": 2,
+     "year": "2026",
+     "cold": [
+      354.0,
+      372.0
+     ],
+     "warm": [
+      414.0,
+      457.0
+     ],
+     "eff": 4.5
+    },
+    {
+     "key": "model-y",
+     "name": "모델 Y",
+     "full": "테슬라 Model Y",
+     "slug": "테슬라-model-y",
+     "rank": 3,
+     "year": "2026",
+     "cold": [
+      443.0,
+      478.0
+     ],
+     "warm": [
+      514.0,
+      560.0
+     ],
+     "eff": 5.5
+    },
+    {
+     "key": "ev5",
+     "name": "EV5",
+     "full": "기아 EV5",
+     "slug": "기아-ev5",
+     "rank": 4,
+     "year": "2026",
+     "cold": [
+      272.0,
+      330.0
+     ],
+     "warm": [
+      342.0,
+      420.0
+     ],
+     "eff": 4.7
+    },
+    {
+     "key": "ev6",
+     "name": "EV6",
+     "full": "기아 EV6",
+     "slug": "기아-ev6",
+     "rank": 5,
+     "year": "2026",
+     "cold": [
+      316.0,
+      381.0
+     ],
+     "warm": [
+      361.0,
+      459.0
+     ],
+     "eff": 4.8
+    },
+    {
+     "key": "ev9",
+     "name": "EV9",
+     "full": "Kia EV9",
+     "slug": "kia-ev9-2",
+     "rank": 6,
+     "year": "2024",
+     "cold": [
+      307.0,
+      359.0
+     ],
+     "warm": [
+      385.0,
+      421.0
+     ],
+     "eff": 4.0
+    },
+    {
+     "key": "ex30",
+     "name": "EX30",
+     "full": "볼보 EX30",
+     "slug": "볼보-ex30",
+     "rank": 7,
+     "year": "2026",
+     "cold": [
+      286.0,
+      309.0
+     ],
+     "warm": [
+      318.0,
+      372.0
+     ],
+     "eff": 4.9
+    },
+    {
+     "key": "ioniq-9",
+     "name": "아이오닉 9",
+     "full": "현대 아이오닉 9",
+     "slug": "현대-아이오닉-9",
+     "rank": 9,
+     "year": "2024",
+     "cold": [
+      402.0,
+      420.0
+     ],
+     "warm": [
+      503.0,
+      542.0
+     ],
+     "eff": 4.2
+    },
+    {
+     "key": "sealion-7",
+     "name": "씨라이언 7",
+     "full": "BYD 씨라이언 7",
+     "slug": "byd-씨라이언-7",
+     "rank": 10,
+     "year": "2026",
+     "cold": [
+      357.0,
+      385.0
+     ],
+     "warm": [
+      384.0,
+      398.0
+     ],
+     "eff": 4.0
+    },
+    {
+     "key": "ix3",
+     "name": "iX3",
+     "full": "BMW iX3",
+     "slug": "bmw-ix3-2",
+     "rank": 11,
+     "year": "2026",
+     "cold": [
+      444.0,
+      606.0
+     ],
+     "warm": [
+      472.0,
+      653.0
+     ],
+     "eff": 4.8
+    }
+   ],
+   "gaps": [
+    {
+     "rank": 8,
+     "full": "Tesla Model Y RWD",
+     "same": 3
+    }
+   ]
+  },
+  {
+   "slug": "vehicles-ev-best-general-3",
+   "text": "수입 전기차 추천해 줘",
+   "cars": [
+    {
+     "key": "model-y",
+     "name": "모델 Y",
+     "full": "테슬라 Model Y",
+     "slug": "테슬라-model-y",
+     "rank": 1,
+     "year": "2026",
+     "cold": [
+      443.0,
+      478.0
+     ],
+     "warm": [
+      514.0,
+      560.0
+     ],
+     "eff": 5.5
+    },
+    {
+     "key": "ex30",
+     "name": "EX30",
+     "full": "볼보 EX30",
+     "slug": "볼보-ex30",
+     "rank": 2,
+     "year": "2026",
+     "cold": [
+      286.0,
+      309.0
+     ],
+     "warm": [
+      318.0,
+      372.0
+     ],
+     "eff": 4.9
+    },
+    {
+     "key": "model-3",
+     "name": "모델 3",
+     "full": "Tesla Model 3",
+     "slug": "tesla-model-3-2",
+     "rank": 3,
+     "year": "2026",
+     "cold": [
+      365.0,
+      413.0
+     ],
+     "warm": [
+      431.0,
+      477.0
+     ],
+     "eff": 5.6
+    },
+    {
+     "key": "polestar-4",
+     "name": "폴스타 4",
+     "full": "폴스타 4",
+     "slug": "폴스타-4",
+     "rank": 4,
+     "year": "2026",
+     "cold": [
+      359.0,
+      427.0
+     ],
+     "warm": [
+      430.0,
+      511.0
+     ],
+     "eff": 4.2
+    },
+    {
+     "key": "ix3",
+     "name": "iX3",
+     "full": "BMW iX3",
+     "slug": "bmw-ix3-2",
+     "rank": 5,
+     "year": "2026",
+     "cold": [
+      444.0,
+      606.0
+     ],
+     "warm": [
+      472.0,
+      653.0
+     ],
+     "eff": 4.8
+    },
+    {
+     "key": "model-x",
+     "name": "모델 X",
+     "full": "테슬라 모델X 플레이드",
+     "slug": "테슬라-모델x-플레이드",
+     "rank": 7,
+     "year": "2023",
+     "cold": [
+      320.0,
+      357.0
+     ],
+     "warm": [
+      439.0,
+      478.0
+     ],
+     "eff": 4.0
+    },
+    {
+     "key": "dolphin",
+     "name": "돌핀",
+     "full": "BYD Dolphin",
+     "slug": "byd-dolphin",
+     "rank": 8,
+     "year": "2026",
+     "cold": [
+      255.0,
+      282.0
+     ],
+     "warm": [
+      307.0,
+      354.0
+     ],
+     "eff": 5.3
+    },
+    {
+     "key": "sealion-7",
+     "name": "씨라이언 7",
+     "full": "BYD 씨라이언 7",
+     "slug": "byd-씨라이언-7",
+     "rank": 9,
+     "year": "2026",
+     "cold": [
+      357.0,
+      385.0
+     ],
+     "warm": [
+      384.0,
+      398.0
+     ],
+     "eff": 4.0
+    },
+    {
+     "key": "bmw-i5",
+     "name": "i5",
+     "full": "BMW i5",
+     "slug": "bmw-i5-2",
+     "rank": 11,
+     "year": "2025",
+     "cold": [
+      325.0,
+      356.0
+     ],
+     "warm": [
+      405.0,
+      497.0
+     ],
+     "eff": 4.2
+    },
+    {
+     "key": "id-4",
+     "name": "ID.4",
+     "full": "폭스바겐 ID.4",
+     "slug": "폭스바겐-id-4",
+     "rank": 12,
+     "year": "2026",
+     "cold": [
+      348.0,
+      348.0
+     ],
+     "warm": [
+      446.0,
+      446.0
+     ],
+     "eff": 4.9
+    }
+   ],
+   "gaps": [
+    {
+     "rank": 6,
+     "full": "테슬라 모델 Y 프리미엄 RWD",
+     "same": 1
+    },
+    {
+     "rank": 10,
+     "full": "테슬라 Model 3 RWD",
+     "same": 3
+    },
+    {
+     "rank": 14,
+     "full": "Tesla Model Y RWD",
+     "same": 1
+    },
+    {
+     "rank": 15,
+     "full": "테슬라 모델 Y L",
+     "same": 1
+    }
+   ]
+  },
+  {
+   "slug": "vehicles-ev-best-general-4",
+   "text": "도심용 소형 전기차 추천해 줘",
+   "cars": [
+    {
+     "key": "casper-electric",
+     "name": "캐스퍼 일렉트릭",
+     "full": "현대 캐스퍼 일렉트릭",
+     "slug": "현대-캐스퍼-일렉트릭",
+     "rank": 1,
+     "year": "2024",
+     "cold": [
+      227.0,
+      254.0
+     ],
+     "warm": [
+      248.0,
+      318.0
+     ],
+     "eff": 4.8
+    },
+    {
+     "key": "ray-ev",
+     "name": "레이 EV",
+     "full": "기아 레이 EV",
+     "slug": "기아-레이-ev",
+     "rank": 2,
+     "year": "2025",
+     "cold": [
+      176.0,
+      176.0
+     ],
+     "warm": [
+      211.0,
+      211.0
+     ],
+     "eff": 5.1
+    },
+    {
+     "key": "dolphin",
+     "name": "돌핀",
+     "full": "BYD Dolphin",
+     "slug": "byd-dolphin",
+     "rank": 3,
+     "year": "2026",
+     "cold": [
+      255.0,
+      282.0
+     ],
+     "warm": [
+      307.0,
+      354.0
+     ],
+     "eff": 5.3
+    },
+    {
+     "key": "ev3",
+     "name": "EV3",
+     "full": "기아 EV3",
+     "slug": "기아-ev3",
+     "rank": 4,
+     "year": "2026",
+     "cold": [
+      354.0,
+      372.0
+     ],
+     "warm": [
+      414.0,
+      457.0
+     ],
+     "eff": 4.5
+    },
+    {
+     "key": "kona-electric",
+     "name": "코나 일렉트릭",
+     "full": "현대 코나 일렉트릭",
+     "slug": "현대-코나-일렉트릭",
+     "rank": 5,
+     "year": "2023",
+     "cold": [
+      269.0,
+      342.0
+     ],
+     "warm": [
+      313.0,
+      419.0
+     ],
+     "eff": 5.1
+    },
+    {
+     "key": "ex30",
+     "name": "EX30",
+     "full": "볼보 EX30",
+     "slug": "볼보-ex30",
+     "rank": 6,
+     "year": "2026",
+     "cold": [
+      286.0,
+      309.0
+     ],
+     "warm": [
+      318.0,
+      372.0
+     ],
+     "eff": 4.9
+    },
+    {
+     "key": "niro-ev",
+     "name": "니로 EV",
+     "full": "기아 니로 EV",
+     "slug": "기아-니로-ev",
+     "rank": 8,
+     "year": "2022",
+     "cold": [
+      303.0,
+      353.0
+     ],
+     "warm": [
+      393.0,
+      404.0
+     ],
+     "eff": 5.3
+    },
+    {
+     "key": "ev5",
+     "name": "EV5",
+     "full": "기아 EV5",
+     "slug": "기아-ev5",
+     "rank": 13,
+     "year": "2026",
+     "cold": [
+      272.0,
+      330.0
+     ],
+     "warm": [
+      342.0,
+      420.0
+     ],
+     "eff": 4.7
+    }
+   ],
+   "gaps": [
+    {
+     "rank": 7,
+     "full": "베가 T510D"
+    },
+    {
+     "rank": 9,
+     "full": "Citroën ë-C3"
+    },
+    {
+     "rank": 10,
+     "full": "현대 아이오닉 3"
+    },
+    {
+     "rank": 11,
+     "full": "든든카 사륜 전동스쿠터"
+    },
+    {
+     "rank": 12,
+     "full": "나르고1500"
+    },
+    {
+     "rank": 14,
+     "full": "Fiat 500e"
+    },
+    {
+     "rank": 15,
+     "full": "기아 EV2"
+    },
+    {
+     "rank": 16,
+     "full": "MG4"
+    },
+    {
+     "rank": 17,
+     "full": "MINI Cooper SE"
+    },
+    {
+     "rank": 18,
+     "full": "전기사륜차 XD"
+    },
+    {
+     "rank": 19,
+     "full": "Dacia Spring"
+    },
+    {
+     "rank": 20,
+     "full": "베가 T570S"
+    }
+   ]
+  }
+ ],
+ "fuel": [
+  {
+   "name": "쏘나타 휘발유",
+   "full": "현대 쏘나타",
+   "slug": "현대-쏘나타",
    "cat": "products-vehicles-cars",
-   "rank": 5,
-   "eff": 20.4
+   "rank": 10,
+   "eff": 12.4
+  },
+  {
+   "name": "쏘나타 하이브리드",
+   "full": "현대 쏘나타 하이브리드",
+   "slug": "현대-쏘나타-하이브리드",
+   "cat": "products-vehicles-cars",
+   "rank": 12,
+   "eff": 18.2
   },
   {
    "name": "쏘렌토 하이브리드",
