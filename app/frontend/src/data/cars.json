@@ -1,0 +1,776 @@
+{
+ "week": "2026-12-20",
+ "built": "2026-12-24",
+ "total": 167,
+ "answers": 36,
+ "winter": 5,
+ "questions": [
+  {
+   "slug": "electric-cars-offer-value-money-ko",
+   "text": "가성비 좋은 전기차는?",
+   "answers": 6,
+   "winter": 0,
+   "cars": [
+    {
+     "key": "casper-electric",
+     "ais": [
+      "Claude Haiku 5.5",
+      "GPT-6 Luna",
+      "Gemini 3.5 Flash-Lite",
+      "Google AI Overviews",
+      "Naver AI Briefing",
+      "Naver AI Tab"
+     ]
+    },
+    {
+     "key": "ev3",
+     "ais": [
+      "Claude Haiku 5.5",
+      "GPT-6 Luna",
+      "Gemini 3.5 Flash-Lite",
+      "Google AI Overviews",
+      "Naver AI Briefing",
+      "Naver AI Tab"
+     ]
+    },
+    {
+     "key": "dolphin",
+     "ais": [
+      "Claude Haiku 5.5",
+      "GPT-6 Luna",
+      "Gemini 3.5 Flash-Lite",
+      "Naver AI Briefing",
+      "Naver AI Tab"
+     ]
+    },
+    {
+     "key": "model-y",
+     "ais": [
+      "Claude Haiku 5.5",
+      "Gemini 3.5 Flash-Lite",
+      "Google AI Overviews",
+      "Naver AI Briefing",
+      "Naver AI Tab"
+     ]
+    },
+    {
+     "key": "ray-ev",
+     "ais": [
+      "Claude Haiku 5.5",
+      "Gemini 3.5 Flash-Lite",
+      "Google AI Overviews",
+      "Naver AI Tab"
+     ]
+    },
+    {
+     "key": "ev5",
+     "ais": [
+      "Google AI Overviews"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "electric-cars-long-distance-driving-ko",
+   "text": "장거리 주행에 좋은 전기차는?",
+   "answers": 6,
+   "winter": 3,
+   "cars": [
+    {
+     "key": "model-y",
+     "ais": [
+      "Claude Haiku 5.5",
+      "GPT-6 Luna",
+      "Gemini 3.5 Flash-Lite",
+      "Google AI Overviews",
+      "Naver AI Briefing"
+     ]
+    },
+    {
+     "key": "ev6",
+     "ais": [
+      "Claude Haiku 5.5",
+      "Gemini 3.5 Flash-Lite",
+      "Google AI Overviews"
+     ]
+    },
+    {
+     "key": "ix3",
+     "ais": [
+      "Gemini 3.5 Flash-Lite",
+      "Naver AI Briefing"
+     ]
+    },
+    {
+     "key": "ev3",
+     "ais": [
+      "Claude Haiku 5.5"
+     ]
+    },
+    {
+     "key": "ray-ev",
+     "ais": [
+      "Naver AI Tab"
+     ]
+    },
+    {
+     "key": "ioniq-5",
+     "ais": [
+      "Gemini 3.5 Flash-Lite"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "vehicles-ev-best-general",
+   "text": "요즘 살 만한 전기차 추천해 줘",
+   "answers": 6,
+   "winter": 2,
+   "cars": [
+    {
+     "key": "model-y",
+     "ais": [
+      "Claude Haiku 5.5",
+      "GPT-6 Luna",
+      "Gemini 3.5 Flash-Lite",
+      "Google AI Overviews",
+      "Naver AI Briefing",
+      "Naver AI Tab"
+     ]
+    },
+    {
+     "key": "ev3",
+     "ais": [
+      "GPT-6 Luna",
+      "Gemini 3.5 Flash-Lite",
+      "Google AI Overviews",
+      "Naver AI Briefing",
+      "Naver AI Tab"
+     ]
+    },
+    {
+     "key": "ioniq-5",
+     "ais": [
+      "Claude Haiku 5.5",
+      "GPT-6 Luna",
+      "Gemini 3.5 Flash-Lite",
+      "Naver AI Briefing",
+      "Naver AI Tab"
+     ]
+    },
+    {
+     "key": "casper-electric",
+     "ais": [
+      "Claude Haiku 5.5",
+      "Gemini 3.5 Flash-Lite",
+      "Google AI Overviews",
+      "Naver AI Briefing"
+     ]
+    },
+    {
+     "key": "ray-ev",
+     "ais": [
+      "GPT-6 Luna",
+      "Gemini 3.5 Flash-Lite",
+      "Naver AI Briefing"
+     ]
+    },
+    {
+     "key": "ev6",
+     "ais": [
+      "Claude Haiku 5.5",
+      "Gemini 3.5 Flash-Lite",
+      "Naver AI Briefing"
+     ]
+    },
+    {
+     "key": "dolphin",
+     "ais": [
+      "Claude Haiku 5.5",
+      "Google AI Overviews"
+     ]
+    },
+    {
+     "key": "ev5",
+     "ais": [
+      "Claude Haiku 5.5",
+      "Google AI Overviews"
+     ]
+    },
+    {
+     "key": "ex30",
+     "ais": [
+      "Claude Haiku 5.5"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "vehicles-ev-best-general-2",
+   "text": "전기 SUV 추천해 줘",
+   "answers": 6,
+   "winter": 0,
+   "cars": [
+    {
+     "key": "ioniq-5",
+     "ais": [
+      "Claude Haiku 5.5",
+      "GPT-6 Luna",
+      "Gemini 3.5 Flash-Lite",
+      "Google AI Overviews",
+      "Naver AI Briefing",
+      "Naver AI Tab"
+     ]
+    },
+    {
+     "key": "model-y",
+     "ais": [
+      "Claude Haiku 5.5",
+      "GPT-6 Luna",
+      "Gemini 3.5 Flash-Lite",
+      "Google AI Overviews",
+      "Naver AI Briefing"
+     ]
+    },
+    {
+     "key": "ev6",
+     "ais": [
+      "Claude Haiku 5.5",
+      "Gemini 3.5 Flash-Lite",
+      "Google AI Overviews",
+      "Naver AI Briefing",
+      "Naver AI Tab"
+     ]
+    },
+    {
+     "key": "ev3",
+     "ais": [
+      "GPT-6 Luna",
+      "Gemini 3.5 Flash-Lite",
+      "Google AI Overviews",
+      "Naver AI Briefing"
+     ]
+    },
+    {
+     "key": "ev5",
+     "ais": [
+      "Claude Haiku 5.5",
+      "GPT-6 Luna",
+      "Naver AI Briefing",
+      "Naver AI Tab"
+     ]
+    },
+    {
+     "key": "ex30",
+     "ais": [
+      "Claude Haiku 5.5",
+      "Gemini 3.5 Flash-Lite",
+      "Google AI Overviews"
+     ]
+    },
+    {
+     "key": "ix3",
+     "ais": [
+      "Naver AI Briefing"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "vehicles-ev-best-general-3",
+   "text": "수입 전기차 추천해 줘",
+   "answers": 6,
+   "winter": 0,
+   "cars": [
+    {
+     "key": "model-y",
+     "ais": [
+      "Claude Haiku 5.5",
+      "GPT-6 Luna",
+      "Gemini 3.5 Flash-Lite",
+      "Google AI Overviews",
+      "Naver AI Briefing",
+      "Naver AI Tab"
+     ]
+    },
+    {
+     "key": "ex30",
+     "ais": [
+      "Claude Haiku 5.5",
+      "Gemini 3.5 Flash-Lite",
+      "Google AI Overviews",
+      "Naver AI Briefing"
+     ]
+    },
+    {
+     "key": "ix3",
+     "ais": [
+      "Claude Haiku 5.5",
+      "Gemini 3.5 Flash-Lite",
+      "Google AI Overviews",
+      "Naver AI Tab"
+     ]
+    },
+    {
+     "key": "dolphin",
+     "ais": [
+      "Claude Haiku 5.5",
+      "Google AI Overviews"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "vehicles-ev-best-general-4",
+   "text": "도심용 소형 전기차 추천해 줘",
+   "answers": 6,
+   "winter": 0,
+   "cars": [
+    {
+     "key": "casper-electric",
+     "ais": [
+      "Claude Haiku 5.5",
+      "GPT-6 Luna",
+      "Gemini 3.5 Flash-Lite",
+      "Google AI Overviews",
+      "Naver AI Briefing"
+     ]
+    },
+    {
+     "key": "ray-ev",
+     "ais": [
+      "Claude Haiku 5.5",
+      "GPT-6 Luna",
+      "Gemini 3.5 Flash-Lite",
+      "Google AI Overviews",
+      "Naver AI Briefing"
+     ]
+    },
+    {
+     "key": "ev3",
+     "ais": [
+      "Claude Haiku 5.5",
+      "Gemini 3.5 Flash-Lite",
+      "Google AI Overviews",
+      "Naver AI Briefing"
+     ]
+    },
+    {
+     "key": "dolphin",
+     "ais": [
+      "Claude Haiku 5.5",
+      "GPT-6 Luna",
+      "Gemini 3.5 Flash-Lite",
+      "Naver AI Briefing"
+     ]
+    },
+    {
+     "key": "ex30",
+     "ais": [
+      "Claude Haiku 5.5"
+     ]
+    }
+   ]
+  }
+ ],
+ "price": {
+  "gas": 1807.83,
+  "gasDate": "20261224",
+  "slow": 295,
+  "fast": 393.1
+ },
+ "cars": [
+  {
+   "key": "casper-electric",
+   "name": "캐스퍼 일렉트릭",
+   "full": "현대 캐스퍼 일렉트릭",
+   "slug": "현대-캐스퍼-일렉트릭",
+   "rank": 1,
+   "year": "2024",
+   "cold": [
+    227.0,
+    254.0
+   ],
+   "warm": [
+    248.0,
+    318.0
+   ],
+   "eff": 4.8,
+   "effYear": "2025",
+   "ais": [
+    "Claude Haiku 5.5",
+    "GPT-6 Luna",
+    "Gemini 3.5 Flash-Lite",
+    "Google AI Overviews",
+    "Naver AI Briefing",
+    "Naver AI Tab"
+   ],
+   "q": {
+    "slug": "electric-cars-offer-value-money-ko",
+    "text": "가성비 좋은 전기차는?",
+    "ais": [
+     "Claude Haiku 5.5",
+     "GPT-6 Luna",
+     "Gemini 3.5 Flash-Lite",
+     "Google AI Overviews",
+     "Naver AI Briefing",
+     "Naver AI Tab"
+    ]
+   }
+  },
+  {
+   "key": "ev3",
+   "name": "EV3",
+   "full": "기아 EV3",
+   "slug": "기아-ev3",
+   "rank": 2,
+   "year": "2026",
+   "cold": [
+    354.0,
+    372.0
+   ],
+   "warm": [
+    414.0,
+    457.0
+   ],
+   "eff": 4.5,
+   "effYear": "2026",
+   "ais": [
+    "Claude Haiku 5.5",
+    "GPT-6 Luna",
+    "Gemini 3.5 Flash-Lite",
+    "Google AI Overviews",
+    "Naver AI Briefing",
+    "Naver AI Tab"
+   ],
+   "q": {
+    "slug": "electric-cars-offer-value-money-ko",
+    "text": "가성비 좋은 전기차는?",
+    "ais": [
+     "Claude Haiku 5.5",
+     "GPT-6 Luna",
+     "Gemini 3.5 Flash-Lite",
+     "Google AI Overviews",
+     "Naver AI Briefing",
+     "Naver AI Tab"
+    ]
+   }
+  },
+  {
+   "key": "ray-ev",
+   "name": "레이 EV",
+   "full": "기아 레이 EV",
+   "slug": "기아-레이-ev",
+   "rank": 3,
+   "year": "2025",
+   "cold": [
+    176.0,
+    176.0
+   ],
+   "warm": [
+    211.0,
+    211.0
+   ],
+   "eff": 5.1,
+   "effYear": "2023",
+   "ais": [
+    "Claude Haiku 5.5",
+    "GPT-6 Luna",
+    "Gemini 3.5 Flash-Lite",
+    "Google AI Overviews",
+    "Naver AI Briefing",
+    "Naver AI Tab"
+   ],
+   "q": {
+    "slug": "vehicles-ev-best-general-4",
+    "text": "도심용 소형 전기차 추천해 줘",
+    "ais": [
+     "Claude Haiku 5.5",
+     "GPT-6 Luna",
+     "Gemini 3.5 Flash-Lite",
+     "Google AI Overviews",
+     "Naver AI Briefing"
+    ]
+   }
+  },
+  {
+   "key": "dolphin",
+   "name": "돌핀",
+   "full": "BYD Dolphin",
+   "slug": "byd-dolphin",
+   "rank": 4,
+   "year": "2026",
+   "cold": [
+    255.0,
+    282.0
+   ],
+   "warm": [
+    307.0,
+    354.0
+   ],
+   "eff": 5.3,
+   "effYear": "2026",
+   "ais": [
+    "Claude Haiku 5.5",
+    "GPT-6 Luna",
+    "Gemini 3.5 Flash-Lite",
+    "Google AI Overviews",
+    "Naver AI Briefing",
+    "Naver AI Tab"
+   ],
+   "q": {
+    "slug": "electric-cars-offer-value-money-ko",
+    "text": "가성비 좋은 전기차는?",
+    "ais": [
+     "Claude Haiku 5.5",
+     "GPT-6 Luna",
+     "Gemini 3.5 Flash-Lite",
+     "Naver AI Briefing",
+     "Naver AI Tab"
+    ]
+   }
+  },
+  {
+   "key": "model-y",
+   "name": "모델 Y",
+   "full": "테슬라 Model Y",
+   "slug": "테슬라-model-y",
+   "rank": 5,
+   "year": "2026",
+   "cold": [
+    443.0,
+    478.0
+   ],
+   "warm": [
+    514.0,
+    560.0
+   ],
+   "eff": 5.5,
+   "effYear": "2026",
+   "ais": [
+    "Claude Haiku 5.5",
+    "GPT-6 Luna",
+    "Gemini 3.5 Flash-Lite",
+    "Google AI Overviews",
+    "Naver AI Briefing",
+    "Naver AI Tab"
+   ],
+   "q": {
+    "slug": "vehicles-ev-best-general",
+    "text": "요즘 살 만한 전기차 추천해 줘",
+    "ais": [
+     "Claude Haiku 5.5",
+     "GPT-6 Luna",
+     "Gemini 3.5 Flash-Lite",
+     "Google AI Overviews",
+     "Naver AI Briefing",
+     "Naver AI Tab"
+    ]
+   }
+  },
+  {
+   "key": "ioniq-5",
+   "name": "아이오닉 5",
+   "full": "현대 아이오닉 5",
+   "slug": "현대-아이오닉-5",
+   "rank": 6,
+   "year": "2024",
+   "cold": [
+    297.0,
+    379.0
+   ],
+   "warm": [
+    368.0,
+    467.0
+   ],
+   "eff": 4.9,
+   "effYear": "2024",
+   "ais": [
+    "Claude Haiku 5.5",
+    "GPT-6 Luna",
+    "Gemini 3.5 Flash-Lite",
+    "Google AI Overviews",
+    "Naver AI Briefing",
+    "Naver AI Tab"
+   ],
+   "q": {
+    "slug": "vehicles-ev-best-general-2",
+    "text": "전기 SUV 추천해 줘",
+    "ais": [
+     "Claude Haiku 5.5",
+     "GPT-6 Luna",
+     "Gemini 3.5 Flash-Lite",
+     "Google AI Overviews",
+     "Naver AI Briefing",
+     "Naver AI Tab"
+    ]
+   }
+  },
+  {
+   "key": "ex30",
+   "name": "EX30",
+   "full": "볼보 EX30",
+   "slug": "볼보-ex30",
+   "rank": 7,
+   "year": "2026",
+   "cold": [
+    286.0,
+    309.0
+   ],
+   "warm": [
+    318.0,
+    372.0
+   ],
+   "eff": 4.9,
+   "effYear": "2026",
+   "ais": [
+    "Claude Haiku 5.5",
+    "Gemini 3.5 Flash-Lite",
+    "Google AI Overviews",
+    "Naver AI Briefing"
+   ],
+   "q": {
+    "slug": "vehicles-ev-best-general-3",
+    "text": "수입 전기차 추천해 줘",
+    "ais": [
+     "Claude Haiku 5.5",
+     "Gemini 3.5 Flash-Lite",
+     "Google AI Overviews",
+     "Naver AI Briefing"
+    ]
+   }
+  },
+  {
+   "key": "ev6",
+   "name": "EV6",
+   "full": "기아 EV6",
+   "slug": "기아-ev6",
+   "rank": 8,
+   "year": "2026",
+   "cold": [
+    316.0,
+    381.0
+   ],
+   "warm": [
+    361.0,
+    459.0
+   ],
+   "eff": 4.8,
+   "effYear": "2026",
+   "ais": [
+    "Claude Haiku 5.5",
+    "Gemini 3.5 Flash-Lite",
+    "Google AI Overviews",
+    "Naver AI Briefing",
+    "Naver AI Tab"
+   ],
+   "q": {
+    "slug": "vehicles-ev-best-general-2",
+    "text": "전기 SUV 추천해 줘",
+    "ais": [
+     "Claude Haiku 5.5",
+     "Gemini 3.5 Flash-Lite",
+     "Google AI Overviews",
+     "Naver AI Briefing",
+     "Naver AI Tab"
+    ]
+   }
+  },
+  {
+   "key": "ev5",
+   "name": "EV5",
+   "full": "기아 EV5",
+   "slug": "기아-ev5",
+   "rank": 9,
+   "year": "2026",
+   "cold": [
+    272.0,
+    330.0
+   ],
+   "warm": [
+    342.0,
+    420.0
+   ],
+   "eff": 4.7,
+   "effYear": "2026",
+   "ais": [
+    "Claude Haiku 5.5",
+    "GPT-6 Luna",
+    "Google AI Overviews",
+    "Naver AI Briefing",
+    "Naver AI Tab"
+   ],
+   "q": {
+    "slug": "vehicles-ev-best-general-2",
+    "text": "전기 SUV 추천해 줘",
+    "ais": [
+     "Claude Haiku 5.5",
+     "GPT-6 Luna",
+     "Naver AI Briefing",
+     "Naver AI Tab"
+    ]
+   }
+  },
+  {
+   "key": "ix3",
+   "name": "iX3",
+   "full": "BMW iX3",
+   "slug": "bmw-ix3-2",
+   "rank": 11,
+   "year": "2026",
+   "cold": [
+    444.0,
+    606.0
+   ],
+   "warm": [
+    472.0,
+    653.0
+   ],
+   "eff": 4.8,
+   "effYear": "2026",
+   "ais": [
+    "Claude Haiku 5.5",
+    "Gemini 3.5 Flash-Lite",
+    "Google AI Overviews",
+    "Naver AI Briefing",
+    "Naver AI Tab"
+   ],
+   "q": {
+    "slug": "vehicles-ev-best-general-3",
+    "text": "수입 전기차 추천해 줘",
+    "ais": [
+     "Claude Haiku 5.5",
+     "Gemini 3.5 Flash-Lite",
+     "Google AI Overviews",
+     "Naver AI Tab"
+    ]
+   }
+  }
+ ],
+ "fuel": [
+  {
+   "name": "아반떼 휘발유",
+   "full": "현대 아반떼",
+   "slug": "현대-아반떼",
+   "cat": "products-vehicles-cars",
+   "rank": 1,
+   "eff": 13.7
+  },
+  {
+   "name": "아반떼 하이브리드",
+   "full": "현대 아반떼 하이브리드",
+   "slug": "현대-아반떼-하이브리드",
+   "cat": "products-vehicles-cars",
+   "rank": 5,
+   "eff": 20.4
+  },
+  {
+   "name": "쏘렌토 하이브리드",
+   "full": "기아 쏘렌토",
+   "slug": "기아-쏘렌토",
+   "cat": "products-vehicles-suvs",
+   "rank": 3,
+   "eff": 14.3
+  }
+ ]
+}

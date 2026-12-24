@@ -1,0 +1,37 @@
+name: 주간 순위 갱신
+# GenRank는 일요일에 새 측정을 올린다. 월요일 06:00(한국)에 받아 온다
+on:
+  schedule:
+    - cron: '0 21 * * 0'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: weekly
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: sudo apt-get update && sudo apt-get install -y fonts-nanum && pip install pillow
+      - name: 순위와 공공데이터 받기
+        env:
+          FRESH: '1'
+          PYTHONUTF8: '1'
+          GENRANK_KEY: ${{ secrets.GENRANK_KEY }}
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+          OPINET_KEY: ${{ secrets.OPINET_KEY }}
+        run: python scripts/build_data.py && python scripts/build_og.py
+      # 검사와 빌드가 되는 값만 올린다. 실패하면 지난주 화면이 그대로 남는다
+      - run: npm ci && npm test && npm run build
+        working-directory: app/frontend
+      - name: 바뀐 값 올리기
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/frontend/src/data data/specs.json app/frontend/public/og
+          git diff --cached --quiet || { git commit -m "주간 순위 갱신" && git push; }

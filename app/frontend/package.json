@@ -1,0 +1,20 @@
+{
+  "name": "winter-commute",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "pages": "node pages.mjs",
+    "predev": "node pages.mjs",
+    "dev": "vite",
+    "prebuild": "node pages.mjs",
+    "build": "vite build",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-sans-kr": "^5.0.0"
+  },
+  "devDependencies": {
+    "vite": "^7.0.0"
+  }
+}
