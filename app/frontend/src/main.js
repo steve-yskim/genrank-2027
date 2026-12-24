@@ -53,13 +53,12 @@ $('#f').onsubmit = async e => {
   try {
     const [home, work] = [await pick('home'), await pick('work')]
     const r = await call('commute', { home, work }); if (n !== turn) return
-    route = r; train = undefined
+    route = r; train = r.go.km > 25 ? undefined : 'near'
     $('#ends').innerHTML = [home, work, home].map(p => `<span>${esc(p.short)}</span>`).join('')
     lineup(); begin()
     // 새 길은 옅은 데서 서서히 진해지며 나타난다
     if (!calm.matches) ink.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1200, easing: 'ease-out' })
-    if (r.go.km > 25) call('train', { home, work }).then(t => { if (n === turn) { train = t.train; costs() } }, () => { if (n === turn) { train = 'error'; costs() } })
-    else train = 'near'
+    if (!train) call('train', { home, work }).then(t => { if (n === turn) { train = t.train; costs() } }, () => { if (n === turn) { train = 'error'; costs() } })
   } catch (x) { if (n !== turn) return; route = null; drawMap(); $('#odo').textContent = ''; for (const l of lanes) { l.className = 'lane'; l.querySelector('.run').style.width = 0; l.querySelector('.say').innerHTML = ''; l.querySelector('.near').hidden = true } status(esc(x.message), true) }
   finally { clearTimeout(slow); btn.disabled = false }
 }
@@ -229,7 +228,7 @@ $('#png').onclick = () => {
   g.fillStyle = '#56635c'; F(400, 26); g.fillText(`출처: GenRank.com ${list.slug ? `“${list.text}”` : '전기차 순위'} ${data.week}. 멈춘 자리는 인증 주행거리로 계산한 값`, 60, 1260); g.fillText('초록 막대: 돌아옴, 검은 표시: 멈춤, 흰 속: 짧은 트림만 멈춤, 가운데 선: 직장', 60, 1300)
   c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = '겨울 출근길.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000) })
 }
-$('#cost-how').textContent = `차 비용은 연료비, 통행료, 넣은 주차료를 더한 값입니다. 휘발유는 1L ${P.gas.toLocaleString()}원(오피넷 전국 평균, ${P.gasDate.replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3')}), 전기는 공공 충전요금 완속 ${P.slow}원과 초급속 ${P.fast}원, 연비는 한국에너지공단 표시연비 평균입니다. 난방을 쓰는 겨울에는 더 듭니다. 기차 요금은 다음 평일 열차의 어른 요금입니다.`
+$('#cost-how').textContent = `차 비용은 연료비, 통행료, 넣은 주차료를 더한 값입니다. 휘발유는 1L ${P.gas.toLocaleString()}원(오피넷 전국 평균, ${P.gasDate.replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3')}), 전기는 공공 충전요금 완속 ${P.slow}원과 초급속 ${P.fast}원, 연비는 한국에너지공단 표시연비로, 트림이 3개 이상 등록된 가장 최근 연도의 평균입니다(그런 해가 없으면 최근 연도). 난방을 쓰는 겨울에는 더 듭니다. 기차 요금은 다음 평일 열차의 어른 요금입니다.`
 // 탭
 const tabs = [...document.querySelectorAll('[role=tab]')]
 function show(t) { for (const x of tabs) { const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; $('#' + x.getAttribute('aria-controls')).hidden = !on } }

@@ -35,7 +35,7 @@ def eff(p, kind):
     h = [r for r in FUEL if r["CAR_KIND"] != "화물차" and r["CAR_TYPE"] == kind and re.search(p, r["MODEL_NM"], re.I) and (kind == "전기" or "휘발유" in r["FUEL_NM"])]
     if not h: return None
     n = collections.Counter(r["YEAR"] for r in h)
-    y = max([y for y in n if kind != "전기" and n[y] >= 3] or n)  # 휘발유차는 최신 연도에 한두 트림만 있으면 치우치므로 3개 이상인 해를 쓴다
+    y = max([y for y in n if n[y] >= 3] or n)  # 최신 연도에 한두 트림만 있으면 치우치므로 3개 이상인 해를 쓴다
     return {"year": y, "value": round(statistics.mean(float(r["DISPLAY_EFF"]) for r in h if r["YEAR"] == y), 1)}
 
 
