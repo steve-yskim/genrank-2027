@@ -1,5 +1,5 @@
 import data from './data/cars.json'
-import { driveCost, judge, legText, man, posAt, trainCost } from './logic.js'
+import { driveCost, farOrder, judge, legText, man, posAt, trainCost } from './logic.js'
 import { esc, range } from './render.js'
 
 const $ = s => document.querySelector(s), svg = $('#map svg'), lanes = [...document.querySelectorAll('.lane')]
@@ -22,11 +22,11 @@ for (const id of ['home', 'work']) {
   const input = $('#' + id), list = $(`#${id}-list`); let t, seq = 0
   const hide = () => { list.hidden = true }
   input.oninput = () => {
-    place[id] = null; clearTimeout(t); const n = ++seq
+    place[id] = null; clearTimeout(t); const n = ++seq, m = turn
     if (input.value.trim().length < 2) return hide()
     t = setTimeout(async () => {
       try {
-        const { items } = await call('search', { q: input.value }); if (n !== seq) return
+        const { items } = await call('search', { q: input.value }); if (n !== seq || m !== turn) return // 그사이 출발을 눌렀으면 목록을 띄우지 않는다
         list.innerHTML = items.length ? items.map((p, i) => `<li><button type="button" data-i="${i}">${esc(p.name)}<small>${esc(p.sub)}</small></button></li>`).join('') : '<li><button type="button">찾는 곳이 없습니다. 동네나 역 이름으로 넣어 보세요.</button></li>'
         list.hidden = false
         list.onclick = e => { const b = e.target.closest('button'), p = b && items[b.dataset.i]; if (p) { place[id] = p; input.value = p.name } hide() }
@@ -71,6 +71,8 @@ function begin() {
   if (s.length) call('regions', { points: s.map(({ p }) => ({ x: p[0], y: p[1] })) }).then(r => { if (mine === turn) { s.forEach(({ i }, k) => { names[i] = r.names[k] }); if (dist >= total()) finish() } }, () => {})
   $('#after').hidden = true
   cancelAnimationFrame(raf)
+  for (const l of lanes) l.style.transform = ''
+  arrange(lanes.map((_, i) => i))
   if (calm.matches || document.hidden) return finish()
   const t0 = performance.now(), ms = 7000
   status(`${data.cars.length}대가 함께 출발했습니다.`)
@@ -90,13 +92,25 @@ function frame(d) {
     const r = range([j.lo, j.hi]), at = j.at != null && legText(j.at, route.go.km)
     l.querySelector('.say').innerHTML = st === 'stop' ? `<b>멈춤, ${at}</b><small>${esc(names[i] ?? '')} (${r})</small>`
       : st === 'trim' ? `<b>트림에 따라, ${at}</b><small>${esc(names[i] ?? '')} (${r})</small>`
-      : st === 'back' ? `<b>돌아옴</b><small>${Math.floor(j.lo - limit)}km 넘게 남음 (${r})</small>` : `<b>${opt().season === 'cold' ? '겨울' : '상온'} ${r}</b><small></small>`
+      : st === 'back' ? `<b>돌아옴</b><small>${Math.floor(j.lo - limit)}km 넘게 남음 (${r})</small>` : `<b>${opt().season === 'cold' ? '겨울' : '상온'} ${r}</b><small>&nbsp;</small>`
   })
   $('#odo').textContent = home ? `왕복 ${Math.round(T)}km, 통행료 ${(route.go.toll + route.back.toll).toLocaleString()}원` : d < route.go.km ? `출근길 ${Math.round(d)}km` : `퇴근길 ${Math.round(d - route.go.km)}km`
   drawMap()
 }
+// 줄을 새 순서로 놓는다. slide면 원래 자리에서 미끄러져 온다
+function arrange(order, slide) {
+  const ol = $('#lanes'), to = order.map(i => lanes[i])
+  if (to.every((l, k) => l === ol.children[k])) return
+  const top = new Map(lanes.map(l => [l, l.offsetTop]))
+  ol.append(...to)
+  if (!slide || calm.matches || document.hidden) return
+  const move = lanes.map(l => [l, top.get(l) - l.offsetTop]), t0 = performance.now(), put = k => { for (const [l, d] of move) l.style.transform = k < 1 && d ? `translateY(${d * (1 - k * k * (3 - 2 * k))}px)` : '' }
+  const tick = t => { const f = Math.min(1, Math.max(0, (t - t0) / 900)); put(f); if (f < 1) raf = requestAnimationFrame(tick) }
+  put(0); raf = requestAnimationFrame(tick)
+}
 function finish() {
   frame(total())
+  arrange(farOrder(js), true)
   const c = s => js.filter(j => j.state === s).length, stop = c('stop'), trim = c('trim'), n = js.length
   const top = js[0].state === 'stop' ? `추천 1위 ${esc(data.cars[0].name)}도 멈춥니다. ` : ''
   status((stop === n ? `${n}대 모두 집에 돌아오지 못합니다` : stop ? `${n}대 가운데 ${stop}대가 집에 돌아오지 못합니다` : trim ? `${trim}대는 트림을 잘못 고르면 멈춥니다` : `${n}대 모두 집에 돌아옵니다`)
@@ -144,6 +158,7 @@ for (const id of ['days', 'park', 'unit', 'last']) $('#' + id).oninput = costs
 document.querySelectorAll('[name=season],#workCharge').forEach(x => { x.onchange = () => { if (route) begin() } })
 
 // 지도: 카카오 길 좌표로 그린 약도
+const pen = document.createElement('canvas').getContext('2d')
 function drawMap() {
   const W = svg.clientWidth, H = svg.clientHeight
   if (!W) return // 다른 탭을 보는 중. 돌아오면 ResizeObserver가 다시 그린다
@@ -151,17 +166,19 @@ function drawMap() {
   if (!route) { svg.innerHTML = `<text class="none" x="${W / 2}" y="${H / 2}" text-anchor="middle">출발하면 길이 그려집니다</text>`; return }
   const all = [...route.go.path, ...route.back.path], k = Math.cos(all[0][1] * Math.PI / 180)
   const X = all.map(p => p[0] * k), Y = all.map(p => p[1]), x0 = Math.min(...X), x1 = Math.max(...X), y0 = Math.min(...Y), y1 = Math.max(...Y)
-  const s = Math.min((W - 165) / (x1 - x0 || 1e-6), (H - 90) / (y1 - y0 || 1e-6)), rw = (x1 - x0) * s, small = W < 420, ox = small ? 40 + (W - 165 - rw) / 2 : (W - rw) / 2, oy = (H - (y1 - y0) * s) / 2
+  const s = Math.min((W - 165) / (x1 - x0 || 1e-6), (H - 90) / (y1 - y0 || 1e-6)), rw = (x1 - x0) * s, ox = 40 + (W - 165 - rw) / 2, oy = (H - (y1 - y0) * s) / 2
   const xy = p => [ox + (p[0] * k - x0) * s, oy + (y1 - p[1]) * s], line = l => 'M' + l.path.map(p => xy(p).map(v => v.toFixed(1)).join()).join('L')
   const [A, B] = [xy(route.go.path[0]), xy(route.go.path.at(-1))]
   const pins = js.flatMap((j, i) => j.at != null && dist >= j.at ? [{ p: xy(posAt(route, j.at)), n: data.cars[i].name, s: j.state }] : []).sort((a, b) => a.p[1] - b.p[1])
-  const right = (A[0] + B[0]) / 2 < W * .55 || small, lx = small ? ox + rw + 16 : right ? Math.min(W - 118, Math.max(...pins.map(p => p.p[0]), 0) + 34) : 12
+  // 차 이름은 길 오른쪽에 한 줄로 세운다. 아래쪽 끝 이름과 겹치지 않게 그 위에서 멈추고, 끝 이름은 차 이름 줄을 넘지 않게 왼쪽으로 민다
+  const lx = ox + rw + 16, floor = Math.min(H - 12, Math.max(A[1], B[1], 14 + 22 * pins.length - 4) + 4)
   let y = 26; for (const p of pins) { p.y = y = Math.max(y, p.p[1] + 5); y += 22 }
-  let over = pins.length ? pins.at(-1).y - (H - 12) : 0; if (over > 0) for (const p of pins) p.y -= over
-  const ends = [[A, place.home], [B, place.work]].map(([q, p], i) => `<circle class="end" cx="${q[0]}" cy="${q[1]}" r="8"/><text x="${q[0]}" y="${q[1] + ((i ? B[1] >= A[1] : A[1] > B[1]) ? 28 : -16)}" text-anchor="middle">${esc(p?.short ?? '')}</text>`).join('')
+  y = floor; for (const p of [...pins].reverse()) { p.y = Math.min(p.y, y); y = p.y - 22 }
+  pen.font = '700 14px "IBM Plex Sans KR","Malgun Gothic",sans-serif'
+  const ends = [[A, place.home], [B, place.work]].map(([q, p], i) => { const t = p?.short ?? '', w = pen.measureText(t).width / 2; return `<circle class="end" cx="${q[0]}" cy="${q[1]}" r="8"/><text x="${Math.max(w + 6, pins.length ? Math.min(q[0], lx - 8 - w) : q[0])}" y="${q[1] + ((i ? B[1] >= A[1] : A[1] > B[1]) ? 28 : -16)}" text-anchor="middle">${esc(t)}</text>` }).join('')
   const run = dist < total() ? xy(posAt(route, dist)) : null
   svg.innerHTML = `<path class="base" d="${line(route.back)}"/><path class="base" d="${line(route.go)}"/><path class="mid" d="${line(route.go)}"/>${ends}`
-    + pins.map(p => { const x = right ? Math.max(lx, p.p[0] + 16) : lx; return `<path class="lead" d="M${p.p[0]} ${p.p[1]}L${right ? x - 4 : x + 96} ${p.y - 5}"/><text x="${x}" y="${p.y}">${esc(p.n)}</text>` }).join('')
+    + pins.map(p => `<path class="lead" d="M${p.p[0]} ${p.p[1]}L${lx - 4} ${p.y - 5}"/><text x="${lx}" y="${p.y}">${esc(p.n)}</text>`).join('')
     // 확실히 멈춘 차의 점이 위에 오게 그린다
     + [...pins].sort((a, b) => (a.s === 'stop') - (b.s === 'stop')).map(p => `<circle class="${p.s === 'stop' ? 'pin' : 'maybe'}" cx="${p.p[0]}" cy="${p.p[1]}" r="${p.s === 'stop' ? 7 : 8}"/>`).join('')
     + (run ? `<circle class="pack" cx="${run[0]}" cy="${run[1]}" r="11"/>` : '')
@@ -182,8 +199,8 @@ $('#png').onclick = () => {
   g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.fillStyle = '#00623d'; g.fillRect(0, 0, W, 300); g.fillStyle = '#fff'
   fit(title(), 700, 62, 960); g.fillText(title(), 60, 120)
   const n = js.filter(j => j.state === 'stop').length; F(600, 42); g.fillText(`${opt().season === 'cold' ? '겨울' : '상온'}, AI 추천 전기차 ${js.length}대 중 ${n}대가 멈춤`, 60, 210)
-  js.forEach((j, i) => {
-    const y = 370 + i * 88, w = 620, x = 400
+  farOrder(js).forEach((i, k) => {
+    const j = js[i], y = 370 + k * 88, w = 620, x = 400
     g.fillStyle = '#17211c'; F(700, 32); g.fillText(data.cars[i].name, 60, y + 12)
     g.fillStyle = '#dfe5e2'; g.fillRect(x, y - 12, w, 24); g.fillStyle = j.state === 'back' ? '#16803f' : '#7b8681'; g.fillRect(x, y - 12, w * (j.at ?? total()) / total(), 24); if (j.state === 'trim') { g.fillStyle = '#a5d3b5'; g.fillRect(x + w * j.at / total(), y - 12, w * (1 - j.at / total()), 24) }
     g.fillStyle = j.state === 'back' ? '#fff' : '#00623d'; g.fillRect(x + w * route.go.km / total() - 1, y - 18, 3, 36)

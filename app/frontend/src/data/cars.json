@@ -374,7 +374,7 @@
   }
  ],
  "price": {
-  "gas": 1807.83,
+  "gas": 1807.55,
   "gasDate": "20261224",
   "slow": 295,
   "fast": 393.1
@@ -745,6 +745,13 @@
      "Naver AI Tab"
     ]
    }
+  }
+ ],
+ "gaps": [
+  {
+   "rank": 10,
+   "full": "Tesla Model Y RWD",
+   "same": 5
   }
  ],
  "fuel": [

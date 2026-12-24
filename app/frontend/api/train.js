@@ -11,9 +11,9 @@ async function near(p) {
   const j = await kakao('https://dapi.kakao.com/v2/local/search/keyword.json', { query: '기차역', ...p, radius: 20000, sort: 'distance', size: 15 }), out = []
   for (const d of j.documents) {
     const n = d.place_name.split(' ')[0].replace(/역$/, '')
-    if (/기차|철도|KTX|SRT/.test(d.category_name) && ID[n] && !out.some(o => o.n === n)) out.push({ n, x: +d.x, y: +d.y, km: d.distance / 1000 })
+    if (/기차|철도|KTX|SRT/.test(d.category_name) && !/폐역/.test(d.category_name + d.place_name) && ID[n] && !out.some(o => o.n === n)) out.push({ n, x: +d.x, y: +d.y, km: d.distance / 1000 })
   }
-  return out.slice(0, 4)
+  return out.slice(0, 5)
 }
 const hm = s => +String(s).slice(8, 10) * 60 + +String(s).slice(10, 12)
 async function trains(a, b, date) {
@@ -35,6 +35,9 @@ async function bus(a, b) {
     return f ? { fare: f, min: Math.round(r.totalTime / 60) } : null
   } catch { return null }
 }
+// 역까지 가는 시간(대략 1km에 2분), 열차 시간, 기다리는 시간(하루 18시간 배차 간격의 절반, 많아야 1시간)을 더해 가장 빠른 짝
+const door = t => t.min + 2 * (t.from.km + t.to.km) + Math.min(60, 540 / t.count)
+export const pickTrain = l => l.reduce((x, y) => door(y) < door(x) ? y : x)
 export default route(async b => {
   const h = point(b.home), w = point(b.work), date = weekday()
   const [A, B] = await Promise.all([near(h), near(w)])
@@ -43,8 +46,7 @@ export default route(async b => {
   if (pairs.length && got.every(g => g.status === 'rejected')) throw got[0].reason
   const ok = got.flatMap(g => g.status === 'fulfilled' && g.value ? [g.value] : [])
   if (!ok.length) return { train: null }
-  // 역까지 가는 시간(대략 1km에 2분)과 열차 시간을 더해 가장 빠른 짝
-  const t = ok.reduce((x, y) => y.min + 2 * (y.from.km + y.to.km) < x.min + 2 * (x.from.km + x.to.km) ? y : x)
+  const t = pickTrain(ok)
   const [first, last, car] = await Promise.all([bus(h, t.from), bus(t.to, w),
     kakao('https://apis-navi.kakaomobility.com/v1/directions', { origin: `${t.to.x},${t.to.y}`, destination: `${w.x},${w.y}`, summary: 'true' }).then(j => j.routes[0].summary.distance / 1000).catch(() => null)])
   return { train: { from: t.from.n, to: t.to.n, fare: t.fare, min: t.min, grade: t.grade, count: t.count, date, first, last, lastKm: car } }

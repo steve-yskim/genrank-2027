@@ -10,6 +10,11 @@ export function judge(car, go, back, { season, workCharge }) {
   const far = stopAt(hi, go, back, workCharge), near = stopAt(lo, go, back, workCharge)
   return { state: far != null ? 'stop' : near != null ? 'trim' : 'back', at: far ?? near, lo, hi }
 }
+// 멀리 간 순서: 돌아온 차(많이 남은 순), 트림에 따라 갈리는 차, 멈춘 차. 같으면 추천 순위
+export function farOrder(js) {
+  const g = { back: 0, trim: 1, stop: 2 }
+  return js.map((_, i) => i).sort((a, b) => g[js[a].state] - g[js[b].state] || (js[b].at ?? js[b].lo) - (js[a].at ?? js[a].lo) || a - b)
+}
 export const legText = (at, go) => at <= go ? `가는 길 ${Math.round(at)}km` : `돌아오는 길 ${Math.round(at - go)}km`
 // 한 달 차 비용: 연료 + 통행료
 export function driveCost({ km, toll, days, eff, unit }) { return Math.round((km / eff * unit + toll) * days) }

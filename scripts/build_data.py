@@ -61,13 +61,16 @@ for r in res:
                 if e["role"] == "answer" and re.search(a, e["name"], re.I): seen[label][r["question"]["slug"]].add(ai[x["model_id"]])
     Q.append({"slug": r["question"]["slug"], "text": r["question"]["text"], "answers": n - n0, "winter": winter - w0})
 text = {r["question"]["slug"]: r["question"]["text"] for r in res}
-cars, done, skipped = [], set(), []
+cars, done, skipped, gaps = [], set(), [], []  # gaps: 순위에서 건너뛴 번호와 까닭
 for e in rank["rankings"]:
     m = next((m for m in EV if re.search(m[1], e["name"], re.I)), None)
-    if not m: skipped.append((e["rank"], e["name"])); continue
-    if m[0] in done or len(cars) >= SHOW: continue
+    if len(cars) >= SHOW: break
+    if not m: skipped.append((e["rank"], e["name"])); gaps.append({"rank": e["rank"], "full": e["name"]}); continue
+    if m[0] in done:
+        same = next((c for c in cars if c["name"] == m[0]), None)
+        gaps.append({"rank": e["rank"], "full": e["name"], **({"same": same["rank"]} if same else {})}); continue
     done.add(m[0]); g, f = spec["ev"][m[0]]
-    if not g or not f: skipped.append((e["rank"], e["name"], "자료 없음")); continue
+    if not g or not f: skipped.append((e["rank"], e["name"], "자료 없음")); gaps.append({"rank": e["rank"], "full": e["name"]}); continue
     by = seen[m[0]]; best = max(by, key=lambda s: len(by[s]), default=None)
     cars.append({"key": KEY[m[0]], "name": m[0], "full": e["name"], "slug": e["slug"], "rank": e["rank"], **g, "eff": f["value"], "effYear": f["year"],
                  "ais": sorted({a for s in by.values() for a in s}), "q": best and {"slug": best, "text": text[best], "ais": sorted(by[best])}})
@@ -85,7 +88,7 @@ except Exception as e:
     print("기름값을 못 받아 지난 값을 씀:", type(e).__name__); old = json.loads(OUT.read_text(encoding="utf-8"))["price"]; price = {k: old[k] for k in ("gas", "gasDate")}
 if len(cars) < SHOW or not n: sys.exit(f"자료가 모자라 고치지 않음: 차 {len(cars)}대, 답변 {n}개")
 out = {"week": rank["week_start"], "built": datetime.date.today().isoformat(), "total": rank["total"], "answers": n, "winter": winter, "questions": Q,
-       "price": {**price, "slow": 295, "fast": 393.1}, "cars": cars, "fuel": fuel}
+       "price": {**price, "slow": 295, "fast": 393.1}, "cars": cars, "gaps": gaps, "fuel": fuel}
 OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 print(out["week"], "답변", n, "겨울 언급", winter, "| 앞쪽에서 빠진 이름", skipped[:8])
 for c in cars: print(c["rank"], c["name"], c["year"], c["cold"], c["warm"], c["eff"], len(c["ais"]), c["q"])
