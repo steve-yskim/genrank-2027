@@ -3,7 +3,6 @@ import json, sys, urllib.error, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 from fetch_genrank import FRESH, RAW, env
 
-HACCP = "https://apis.data.go.kr/B553748/CertImgListServiceV3/getCertImgListServiceV3"
 EV = "https://apis.data.go.kr/1480523/KencisEV/getEVCert"
 
 
@@ -50,17 +49,3 @@ def fuel_all():
         rows += b["items"]["item"]
     f.write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
     return rows
-
-
-if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")
-    try:
-        t = call(HACCP, prdlstNm="새우깡", returnType="json", numOfRows=2, pageNo=1)
-        print("식품", t[:2500])
-    except RuntimeError as e:
-        print("식품 실패", e)
-    try:
-        ev = ev_all()
-        print("전기차", len(ev), "건 |", ev[:2])
-    except RuntimeError as e:
-        print("전기차 실패", e)

@@ -5,8 +5,21 @@ export function stopAt(range, go, back, workCharge) {
   if (range < go) return range
   return range < back ? go + range : null
 }
-export function judge(car, go, back, { season, workCharge }) {
-  const [lo, hi] = car[season]
+// 인증 시험은 상온 25도와 저온 영하 7도에서 한다. 그 사이 기온은 두 값을 직선으로 이어 어림하고, 더 추우면 저온 값을 쓴다
+export const COLD = -7, WARM = 25
+export function reach(car, season, temp) {
+  if (season !== 'temp') return car[season]
+  const f = Math.min(1, Math.max(0, ((temp ?? COLD) - COLD) / (WARM - COLD)))
+  return car.cold.map((c, i) => c + (car.warm[i] - c) * f)
+}
+// 이 길에 권할 차: 여유를 두고 돌아오는 차 가운데 추천 순위가 가장 앞선 것, 없으면 가장 많이 남는 것
+export const SPARE = 30
+export function best(js, need) {
+  const back = js.map((_, i) => i).filter(i => js[i].state === 'back')
+  return back.find(i => js[i].lo - need >= SPARE) ?? back.sort((a, b) => js[b].lo - js[a].lo)[0] ?? null
+}
+export function judge(car, go, back, { season, workCharge, temp }) {
+  const [lo, hi] = reach(car, season, temp)
   const far = stopAt(hi, go, back, workCharge), near = stopAt(lo, go, back, workCharge)
   return { state: far != null ? 'stop' : near != null ? 'trim' : 'back', at: far ?? near, lo, hi }
 }

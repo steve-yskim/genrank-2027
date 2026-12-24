@@ -1,13 +1,10 @@
-"""GenRank 순위와 질문을 받아 data/raw에 저장한다. 이미 받은 것은 다시 부르지 않는다."""
+"""GenRank.com API를 불러 응답을 data/raw에 저장한다. 이미 받은 것은 다시 부르지 않는다(FRESH=1이면 새로 받음).
+전기차 순위, 질문, AI 답을 받는 곳은 build_data.py다."""
 import json, os, pathlib, sys, time, urllib.error, urllib.parse, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
 BASE = "https://www.genrank.com/api/v2/"
-CATS = ["products-food-snacks", "products-food-chocolate", "products-food-frozen",
-        "products-food-breakfast", "products-food-softdrinks", "products-food-energy-drinks"]
-
-
 FRESH = os.environ.get("FRESH") == "1"
 
 
@@ -40,15 +37,3 @@ def get(name, path, **params):
     f.write_text(json.dumps(body, ensure_ascii=False), encoding="utf-8")
     time.sleep(2.2)
     return body
-
-
-if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")
-    RAW.mkdir(parents=True, exist_ok=True)
-    for c in CATS:
-        r = get(f"rank_{c}", f"categories/{c}/rankings", limit=100)
-        q = get(f"questions_{c}", f"categories/{c}/questions")
-        print(f"\n## {r['category']['name_ko']} {r['week_start']} 전체 {r['total']}")
-        print(", ".join(f"{x['rank']}.{x['name']}" for x in r["rankings"][:40]))
-        for x in q["questions"]:
-            print("  Q", x["slug"], "|", x["text"], "|", x.get("signals"))

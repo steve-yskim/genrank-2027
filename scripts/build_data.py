@@ -76,19 +76,25 @@ for e in rank["rankings"]:
     done.add(m[0]); g, f = spec["ev"][m[0]]
     if not g or not f: skipped.append((e["rank"], e["name"], "자료 없음")); gaps.append({"rank": e["rank"], "full": e["name"]}); continue
     by = seen[m[0]]; best = max(by, key=lambda s: len(by[s]), default=None)
-    cars.append({"key": KEY[m[0]], "name": m[0], "full": e["name"], "slug": e["slug"], "rank": e["rank"], **g, "eff": f["value"], "effYear": f["year"],
+    cars.append({"key": KEY[m[0]], "name": m[0], "full": e["name"], "slug": e["slug"], "rank": e["rank"], "prev": e.get("previous_rank"), **g, "eff": f["value"], "effYear": f["year"],
                  "ais": sorted({a for s in by.values() for a in s}), "q": best and {"slug": best, "text": text[best], "ais": sorted(by[best])}})
 # 질문 하나의 순위는 API에 없어 GenRank 방법론 3.2의 식으로 계산한다: 가중치 / (1 + log10(순위))의 4주 평균.
 # 질문 점수를 모두 더하면 전기차 순위의 점수가 되므로 그 값과 맞춰 본다
+# 같은 식을 한 주 앞으로 옮기면 지난주 순위가 된다
 lists, total = [], collections.Counter()
 for r in res:
     slug, W, score, ent = r["question"]["slug"], {m["model_id"]: m["weight"] for m in r["models"]}, collections.Counter(), {}
-    for i in range(4):
+    last = collections.Counter()
+    for i in range(5):
         w = str(datetime.date.fromisoformat(r["week_start"]) - datetime.timedelta(7 * i))
         for x in get(f"q_{slug}_{w}", f"questions/{slug}/results", week=w)["responses"]:
             for e in x["entities"] or []:
                 ent[e["id"]] = e
-                if e["rank"]: score[e["id"]] += W.get(x["model_id"], 0) * 25 / (1 + math.log10(e["rank"]))
+                if not e["rank"]: continue
+                p = W.get(x["model_id"], 0) * 25 / (1 + math.log10(e["rank"]))
+                if i < 4: score[e["id"]] += p
+                if i > 0: last[e["id"]] += p
+    before = {id: k for k, (id, _) in enumerate(last.most_common(), 1)}
     total.update(score); lc, lg = [], []
     for k, (id, _) in enumerate(score.most_common(DEEP), 1):
         e = ent[id]; m = next((m for m in EV if re.search(m[1], e["name"], re.I)), None)
@@ -96,7 +102,7 @@ for r in res:
         if not m or not all(spec["ev"][m[0]]): lg.append({"rank": k, "full": e["name"]}); continue
         same = next((c for c in lc if c["name"] == m[0]), None)
         if same: lg.append({"rank": k, "full": e["name"], "same": same["rank"]}); continue
-        if len(lc) < SHOW: lc.append({"key": KEY[m[0]], "name": m[0], "full": e["name"], "slug": e["slug"], "rank": k, **spec["ev"][m[0]][0], "eff": spec["ev"][m[0]][1]["value"]})
+        if len(lc) < SHOW: lc.append({"key": KEY[m[0]], "name": m[0], "full": e["name"], "slug": e["slug"], "rank": k, "prev": before.get(id), **spec["ev"][m[0]][0], "eff": spec["ev"][m[0]][1]["value"]})
     lists.append({"slug": slug, "text": text[slug], "cars": lc, "gaps": lg})
     print(text[slug], [(c["rank"], c["name"]) for c in lc], "| 자료 없음", [(g["rank"], g["full"]) for g in lg if "same" not in g])
 off = [(e["name"], e["score"], round(total[e["id"]], 1)) for e in rank["rankings"][:30] if abs(e["score"] - total[e["id"]]) > .2]

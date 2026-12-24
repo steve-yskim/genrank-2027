@@ -1,7 +1,17 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { driveCost, farOrder, judge, legText, posAt, stopAt, trainCost } from '../src/logic.js'
+import { best, driveCost, farOrder, judge, legText, posAt, reach, stopAt, trainCost } from '../src/logic.js'
 import { pickTrain, weekday } from '../api/train.js'
+import { nextDay } from '../api/weather.js'
+test('기온에 맞춘 거리', () => {
+  const c = { cold: [200, 300], warm: [264, 364] }
+  assert.deepEqual(reach(c, 'temp', 9), [232, 332]); assert.deepEqual(reach(c, 'temp', -12), [200, 300]); assert.deepEqual(reach(c, 'temp', 31), [264, 364]); assert.deepEqual(reach(c, 'temp', null), [200, 300])
+})
+test('이 길에 권할 차', () => {
+  const b = lo => ({ state: 'back', lo }), s = { state: 'stop', lo: 100 }
+  assert.equal(best([s, b(210), b(240), b(400)], 200), 2); assert.equal(best([s, b(205), b(210)], 200), 2); assert.equal(best([s, s], 200), null)
+})
+test('다음 출근날', () => { assert.equal(nextDay(Date.UTC(2026, 11, 24, 2)), 0); assert.equal(nextDay(Date.UTC(2026, 11, 24, 3)), 1); assert.equal(nextDay(Date.UTC(2026, 11, 24, 16)), 0) })
 test('왕복 중 멈춤', () => { assert.equal(stopAt(176, 137, 140, false), 176); assert.equal(stopAt(100, 137, 140, false), 100); assert.equal(stopAt(277, 137, 140, false), null) })
 test('직장 충전이면 다시 가득', () => { assert.equal(stopAt(176, 137, 140, true), null); assert.equal(stopAt(138, 137, 140, true), 275); assert.equal(stopAt(100, 137, 140, true), 100) })
 test('트림에 따라', () => {
