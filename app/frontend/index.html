@@ -15,13 +15,13 @@
   <h1>AI가 추천한 전기차, 나의 출근길에도 맞을까?</h1>
   <div class="opts">
     <label class="ask">AI에게 한 질문 <select id="ask"><option value="">자동: 편도 100km부터 장거리 질문</option><option value="all">전기차 종합 순위</option><!--options--></select></label>
-    <fieldset><legend>계절</legend><label><input type="radio" name="season" value="cold" checked><span>겨울</span></label><label><input type="radio" name="season" value="warm"><span>상온</span></label><label><input type="radio" name="season" value="temp"><span id="temp">내일 기온</span></label></fieldset>
+    <fieldset><legend>계절</legend><label><input type="radio" name="season" value="cold" checked><span>겨울</span></label><label><input type="radio" name="season" value="warm"><span>상온</span></label><label><input type="radio" name="season" value="temp"><span id="temp">출근날 기온</span></label></fieldset>
     <label class="tick"><input type="checkbox" id="workCharge"><span>직장에서도 충전</span></label>
   </div>
   <form id="f" autocomplete="off">
     <div class="place"><label for="home">집</label><input id="home" value="서울시청" placeholder="동네, 역, 건물 이름" required><ul id="home-list" hidden></ul></div>
     <div class="place"><label for="work">직장</label><input id="work" value="대전광역시청" placeholder="동네, 역, 건물 이름" required><ul id="work-list" hidden></ul></div>
-    <button id="start">출발</button>
+    <button id="start" disabled>출발</button>
   </form>
 </header>
 <main class="board">
@@ -40,6 +40,7 @@
 <!--lanes-->
     </ol>
     <p class="src"><i class="k home"></i>돌아옴 <i class="k stop"></i>멈춤 <i class="k trim"></i>짧은 트림만 멈춤. 도착하면 멀리 간 순서. 출처: GenRank.com <span id="from"><!--source--></span>, 측정 주 <!--week--></p>
+    <div class="acts" id="more"></div>
   </section>
   </div>
   <section class="panel" id="cost" role="tabpanel" aria-labelledby="t-cost" hidden>
@@ -58,9 +59,9 @@
   <h2>AI 답 <!--answers-->개 가운데 겨울 이야기를 꺼낸 답은 <!--winter-->개</h2>
   <p>전기차를 추천해 달라는 질문 <!--nq-->개에 AI 6곳이 한 답을 세었습니다. 겨울, 저온, 영하, 한파, 추위 가운데 한 낱말이라도 나오면 센 값입니다.</p>
   <ul><!--qs--></ul>
-  <h2>권하는 차와 내일 기온</h2>
-  <p>“내일 기온”은 집 근처의 다음 출근날 아침 최저 기온(Open-Meteo)입니다. 상온 25도와 저온 영하 7도의 인증 거리를 직선으로 이어 어림하고, 영하 7도보다 추우면 저온 값을 씁니다. 그때는 실제 거리가 더 짧을 수 있습니다.</p>
-  <p>“이 길에는”으로 권하는 차는 왕복하고도 30km 넘게 남는 차 가운데 AI 추천 순위가 가장 앞선 차입니다. 그런 차가 없으면 가장 많이 남는 차를 적습니다.</p>
+  <h2>권하는 차와 출근날 기온</h2>
+  <p>“출근날 기온”은 집 근처의 다음 평일 최저 기온(Open-Meteo)입니다. 상온 25도와 저온 영하 7도의 인증 거리를 직선으로 이어 어림하고, 영하 7도보다 추우면 저온 값을 씁니다. 그때는 실제 거리가 더 짧을 수 있습니다.</p>
+  <p>“이 길에는”으로 권하는 차는 왕복하고도 30km 넘게 남는 차 가운데 AI 추천 순위가 가장 앞선 차입니다. 그런 차가 없으면 권하지 않고, 가장 많이 남는 차와 충전소를 알려 줍니다.</p>
 </section>
 <section class="how">
   <h2>어떻게 계산했나</h2>
@@ -68,7 +69,7 @@
   <p>인증 거리는 공공데이터포털 ‘전기차 주행거리 인증정보’의 복합 주행거리이고, 겨울은 저온 값을 씁니다. 같은 차도 배터리와 바퀴에 따라 달라서 가장 멀리 가는 것도 모자라면 “멈춤”, 일부만 모자라면 “트림에 따라”로 적습니다. 완전히 충전하고 떠난다고 보며, 속도와 난방, 눈길에 따라 실제 거리는 달라집니다.</p>
   <!--lists-->
   <p id="cost-how"></p>
-  <p>순위는 GenRank.com 값을 그대로 옮겼습니다. <!--gaps-->멈추는 자리와 비용은 이 사이트가 따로 계산했습니다. 입력한 곳은 길을 찾을 때 카카오에 보내고, 기온을 볼 때는 약 10km 단위로 뭉뚱그려 Open-Meteo에 보냅니다. “내 길 저장·알림”을 누르면 집과 직장 이름, 주소를 이 브라우저에만 적어 둡니다. 서버에는 저장하지 않습니다.</p>
+  <p>종합 순위는 GenRank.com 값을 그대로 옮겼습니다. <!--gaps-->멈추는 자리와 비용은 이 사이트가 따로 계산했습니다. 입력한 곳은 길을 찾을 때 카카오에 보내고, 기온을 볼 때는 약 10km 단위로 뭉뚱그려 Open-Meteo에 보냅니다. “내 길 저장·알림”을 누르면 집과 직장 이름, 주소를 이 브라우저에만 적어 둡니다. 서버에는 저장하지 않습니다.</p>
 </section>
   </div>
 </main>

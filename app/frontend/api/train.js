@@ -10,18 +10,36 @@ export function weekday(now = Date.now()) {
 async function near(p) {
   const j = await kakao('https://dapi.kakao.com/v2/local/search/keyword.json', { query: '기차역', ...p, radius: 20000, sort: 'distance', size: 15 }), out = []
   for (const d of j.documents) {
-    const n = d.place_name.split(' ')[0].replace(/역$/, '')
+    const n = d.place_name.split(' ')[0].replace(/역$/, '').replace('여수엑스포', '여수EXPO')
     if (/기차|철도|KTX|SRT/.test(d.category_name) && !/폐역/.test(d.category_name + d.place_name) && ID[n] && !out.some(o => o.n === n)) out.push({ n, x: +d.x, y: +d.y, km: d.distance / 1000 })
   }
-  return out.slice(0, 5)
+  return few(out)
+}
+// 열차 자료는 짧은 시간에 몰아 부르면 막힌다(429). 가까운 두 역과 가까운 큰 역 하나만 본다
+const BIG = new Set(['서울', '용산', '수서', '광명', '수원', '천안아산', '오송', '대전', '동대구', '부산', '울산', '경주', '포항', '창원중앙', '마산', '진주', '익산', '전주', '광주송정', '목포', '여수EXPO', '순천', '강릉', '원주', '춘천', '청량리'])
+export function few(l) {
+  const a = l.slice(0, 2), big = l.slice(2).find(s => BIG.has(s.n))
+  return big ? [...a, big] : l.slice(0, 3)
 }
 const hm = s => +String(s).slice(8, 10) * 60 + +String(s).slice(10, 12)
-async function trains(a, b, date) {
+// 공공데이터인 열차 시간표만 서버가 도는 동안 다시 쓴다. 카카오 결과는 담지 않는다
+const seen = new Map()
+async function items(dep, arr, date) {
+  const k = `${dep}|${arr}|${date}`
+  if (seen.has(k)) return seen.get(k)
   const key = process.env.DATA_GO_KR_KEY
   if (!key) throw new Fail('no_key', 500)
-  const q = new URLSearchParams({ serviceKey: decodeURIComponent(key), _type: 'json', depPlaceId: ID[a.n], arrPlaceId: ID[b.n], depPlandTime: date, numOfRows: '200' })
-  const i = (await fetchJson(TAGO + '?' + q)).response?.body?.items?.item
-  const l = (Array.isArray(i) ? i : i ? [i] : []).filter(t => +t.adultcharge > 0)
+  const q = new URLSearchParams({ serviceKey: decodeURIComponent(key), _type: 'json', depPlaceId: ID[dep], arrPlaceId: ID[arr], depPlandTime: date, numOfRows: '200' })
+  const ask = () => fetchJson(TAGO + '?' + q)
+  const j = await ask().catch(async e => { if (e.code !== 'quota') throw e; await new Promise(r => setTimeout(r, 1200)); return ask() })
+  if (!j.response?.body) throw new Fail('upstream_format')
+  const i = j.response.body.items?.item, l = (Array.isArray(i) ? i : i ? [i] : []).filter(t => +t.adultcharge > 0)
+  if (seen.size > 2000) seen.clear()
+  seen.set(k, l)
+  return l
+}
+async function trains(a, b, date) {
+  const l = await items(a.n, b.n, date)
   if (!l.length) return null
   const min = t => (hm(t.arrplandtime) - hm(t.depplandtime) + 1440) % 1440
   const best = l.reduce((x, y) => min(y) < min(x) ? y : x)
@@ -43,8 +61,10 @@ export default route(async b => {
   const [A, B] = await Promise.all([near(h), near(w)])
   const pairs = A.flatMap(a => B.filter(c => c.n !== a.n).map(c => [a, c]))
   const got = await Promise.allSettled(pairs.map(([a, c]) => trains(a, c, date)))
-  if (pairs.length && got.every(g => g.status === 'rejected')) throw got[0].reason
   const ok = got.flatMap(g => g.status === 'fulfilled' && g.value ? [g.value] : [])
+  // 일부라도 읽지 못했으면 기차가 없다고 말하지 않는다
+  const lost = got.find(g => g.status === 'rejected')
+  if (!ok.length && lost) throw lost.reason
   if (!ok.length) return { train: null }
   const t = pickTrain(ok)
   const [first, last, car] = await Promise.all([bus(h, t.from), bus(t.to, w),
