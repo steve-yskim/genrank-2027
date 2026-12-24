@@ -254,18 +254,22 @@ $('#f').addEventListener('submit', () => show(tabs[0]))
 
 // 내 길 저장: 다시 열면 칸을 채우고, 저장한 뒤 바뀐 순위와 다음 출근날 기온으로 보여 준다
 const rankOf = l => Object.fromEntries(l.cars.map(c => [c.key, c.rank])), current = v => data.lists.find(l => l.slug === v) ?? data
-const saveText = () => { $('#save').textContent = kept ? '저장한 길 지우기' : '내 길로 저장' }
+const saveText = () => { $('#save').textContent = kept ? '저장한 길·알림' : '내 길 저장·알림'; $('#forget').hidden = !kept }
 $('#save').onclick = () => {
+  let ok = true
   try {
-    if (kept) { localStorage.removeItem(KEEP); kept = null }
-    else {
+    if (!kept) {
       const p = ({ name, sub }) => ({ name, sub })
       const k = { home: p(place.home), work: p(place.work), workCharge: opt().workCharge, ask: ask.value, list: list.slug ?? '', week: data.week, ranks: rankOf(list) }
       localStorage.setItem(KEEP, JSON.stringify(k)); kept = k
     }
-    saveText()
-  } catch { $('#save').textContent = '이 브라우저는 저장을 막았습니다' }
+  } catch { ok = false }
+  saveText()
+  $('#mine-h').textContent = ok ? '내 출근길을 저장했습니다' : '이 브라우저는 저장을 막아 두었습니다'
+  $('#mine-b').innerHTML = ok ? `<b>${esc(kept.home.name)} ↔ ${esc(kept.work.name)}</b><br>이 브라우저에만 있습니다. 다시 열면 길이 채워져 있고 바뀐 순위를 알려 줍니다.` : '길은 저장하지 못했지만 알림은 받을 수 있습니다.'
+  $('#mine').showModal()
 }
+$('#forget').onclick = () => { try { localStorage.removeItem(KEEP) } catch { /* 저장된 것이 없음 */ } kept = null; saveText(); $('#mine').close() }
 if (kept?.home?.name && kept.work?.name) {
   $('#home').value = kept.home.name; $('#work').value = kept.work.name; $('#workCharge').checked = !!kept.workCharge
   if ([...ask.options].some(o => o.value === kept.ask)) ask.value = kept.ask

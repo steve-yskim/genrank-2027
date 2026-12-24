@@ -1,6 +1,7 @@
 // 추천 차와 질문마다 따로 열리는 정적 페이지, sitemap.xml, robots.txt를 만든다.
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { SITE } from './site.mjs'
+import { calendar } from './src/alarm.js'
 import { driveCost, man } from './src/logic.js'
 import { esc, G, range } from './src/render.js'
 const D = JSON.parse(readFileSync(new URL('./src/data/cars.json', import.meta.url), 'utf8'))
@@ -43,4 +44,5 @@ for (const d of ['car', 'q']) for (const n of readdirSync(at(d))) if (!made.incl
 mkdirSync(at('public'), { recursive: true })
 writeFileSync(at('public/sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['', ...made].map(p => `<url><loc>${SITE}/${p}</loc><lastmod>${D.built}</lastmod></url>`).join('')}</urlset>\n`)
 writeFileSync(at('public/robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`)
+writeFileSync(at('public/alarm.ics'), calendar(SITE, D.built).ics)
 console.log('페이지', made.length, SITE)

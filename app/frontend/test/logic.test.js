@@ -3,6 +3,12 @@ import assert from 'node:assert/strict'
 import { best, driveCost, farOrder, judge, legText, posAt, reach, stopAt, trainCost } from '../src/logic.js'
 import { pickTrain, weekday } from '../api/train.js'
 import { nextDay } from '../api/weather.js'
+import { calendar, monday } from '../src/alarm.js'
+test('월요일 알림', () => {
+  assert.equal(monday('2026-12-24').toISOString(), '2026-12-27T22:30:00.000Z'); assert.equal(monday('2026-12-28').toISOString(), '2027-01-03T22:30:00.000Z'); assert.equal(monday('2026-12-27').toISOString(), '2026-12-27T22:30:00.000Z')
+  const c = calendar('https://x.test', '2026-12-24')
+  assert.ok(c.ics.split('\r\n').every(l => Buffer.byteLength(l) <= 75)); assert.match(c.ics, /DTSTART:20261227T223000Z\r\n/); assert.equal(new URL(c.google).searchParams.get('recur'), 'RRULE:FREQ=WEEKLY')
+})
 test('기온에 맞춘 거리', () => {
   const c = { cold: [200, 300], warm: [264, 364] }
   assert.deepEqual(reach(c, 'temp', 9), [232, 332]); assert.deepEqual(reach(c, 'temp', -12), [200, 300]); assert.deepEqual(reach(c, 'temp', 31), [264, 364]); assert.deepEqual(reach(c, 'temp', null), [200, 300])
