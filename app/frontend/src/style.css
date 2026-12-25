@@ -2314,6 +2314,71 @@ body:not(.intro) #intro {
   }
 }
 
+/* 첫 탭의 결론 한 줄. 넓은 화면은 다음 단추 옆, 좁은 화면은 복사 단추 줄의 왼쪽이라 자리를 더 쓰지 않는다 */
+#after .sum,
+.copy .sum {
+  display: block;
+  flex: 0 1 auto;
+  width: auto;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  text-align: left;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-decoration: underline;
+  text-decoration-color: #9aa39e;
+  text-underline-offset: 3px;
+}
+
+#after .sum[hidden],
+.copy .sum[hidden] {
+  display: none;
+}
+
+.sum em {
+  font-style: normal;
+  color: var(--home);
+}
+
+.sum em.rail {
+  color: var(--train);
+}
+
+.copy .sum {
+  margin-right: auto;
+}
+
+@media (max-width:700px) {
+  #after .sum {
+    display: none;
+  }
+}
+
+@media (min-width:701px) {
+  .copy .sum {
+    display: none;
+  }
+
+  #after .sum {
+    margin: 0 auto 0 8px;
+    font-size: 16px;
+  }
+}
+
+/* 비교용 종합 1위: 점선으로 나누고 흐리게 */
+.lane.guest {
+  border-top: 2px dashed var(--edge);
+}
+
+.lane.guest .run {
+  opacity: .55;
+}
+
 /* 배터리가 줄면 나중에 왕복하지 못하는 차는 흐리게 */
 #end .later td:first-child b,
 #end .later td:first-child b a {
