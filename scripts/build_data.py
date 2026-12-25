@@ -13,9 +13,10 @@ EV = [("캐스퍼 일렉트릭", r"캐스퍼|casper", r"캐스퍼|casper"), ("EV
       ("아이오닉 5", r"(아이오닉|ioniq)\s*5", r"(아이오닉|ioniq)\s*5"), ("아이오닉 6", r"(아이오닉|ioniq)\s*6", r"(아이오닉|ioniq)\s*6"), ("아이오닉 9", r"(아이오닉|ioniq)\s*9", r"(아이오닉|ioniq)\s*9"),
       ("EX30", r"ex\s?30", r"ex\s?30"), ("EV6", r"ev6", r"\bev6|ev6\b"), ("EV5", r"ev5", r"\bev5|ev5\b"), ("EV9", r"ev9", r"\bev9|ev9\b"), ("EV4", r"\bev4", r"\bev4\b|\bev4\("),
       ("iX3", r"ix3", r"ix3"), ("코나 일렉트릭", r"코나|kona", r"코나|kona"), ("니로 EV", r"니로|niro", r"니로|niro"), ("토레스 EVX", r"토레스|torres", r"토레스|torres"), ("씨라이언 7", r"(sealion|씨라이언)\s*7", r"sealion\s*7"), ("아토 3", r"(atto|아토)\s*3", r"atto\s*3"),
-      ("폴스타 4", r"(polestar|폴스타)\s*4", r"polestar\s*4"), ("폴스타 2", r"(polestar|폴스타)\s*2", r"polestar\s*2"), ("모델 X", r"model\s*x|모델\s*x", r"model\s*x"), ("i5", r"\bi5\b", r"\bi5\b"), ("i4", r"\bi4\b", r"\bi4\b"), ("iX", r"\bix\b", r"\bix\b"), ("ID.4", r"\bid\.?\s*4", r"\bid\.?\s*4"), ("ID.5", r"\bid\.?\s*5", r"\bid\.?\s*5"), ("Q4 e-트론", r"\bq4\b", r"\bq4\b"), ("GV60", r"gv60", r"gv60"), ("EQB", r"eqb", r"eqb")]
+      ("폴스타 4", r"(polestar|폴스타)\s*4", r"polestar\s*4"), ("폴스타 2", r"(polestar|폴스타)\s*2", r"polestar\s*2"), ("모델 X", r"model\s*x|모델\s*x", r"model\s*x"), ("i5", r"\bi5\b", r"\bi5\b"), ("i4", r"\bi4\b", r"\bi4\b"), ("iX", r"\bix\b", r"\bix\b"), ("ID.4", r"\bid\.?\s*4", r"\bid\.?\s*4"), ("ID.5", r"\bid\.?\s*5", r"\bid\.?\s*5"), ("Q4 e-트론", r"\bq4\b", r"\bq4\b"), ("GV60", r"gv60", r"gv60"), ("EQB", r"eqb", r"eqb"),
+      ("무쏘 EV", r"(무쏘|musso)\s*ev", r"musso\s*ev"), ("미니 쿠퍼 SE", r"(mini|미니)\s*(cooper|쿠퍼)\s*se", r"mini\s*cooper\s*se")]
 KEY = {'캐스퍼 일렉트릭': 'casper-electric', 'EV3': 'ev3', '레이 EV': 'ray-ev', '돌핀': 'dolphin', '모델 Y': 'model-y', '모델 3': 'model-3', '아이오닉 5': 'ioniq-5', '아이오닉 6': 'ioniq-6', '아이오닉 9': 'ioniq-9', 'EX30': 'ex30', 'EV6': 'ev6', 'EV5': 'ev5', 'EV9': 'ev9', 'EV4': 'ev4', 'iX3': 'ix3', '코나 일렉트릭': 'kona-electric', '니로 EV': 'niro-ev', '토레스 EVX': 'torres-evx', '씨라이언 7': 'sealion-7', '아토 3': 'atto-3',
-       '폴스타 4': 'polestar-4', '폴스타 2': 'polestar-2', '모델 X': 'model-x', 'i5': 'bmw-i5', 'i4': 'bmw-i4', 'iX': 'bmw-ix', 'ID.4': 'id-4', 'ID.5': 'id-5', 'Q4 e-트론': 'q4-e-tron', 'GV60': 'gv60', 'EQB': 'eqb'}
+       '폴스타 4': 'polestar-4', '폴스타 2': 'polestar-2', '모델 X': 'model-x', 'i5': 'bmw-i5', 'i4': 'bmw-i4', 'iX': 'bmw-ix', 'ID.4': 'id-4', 'ID.5': 'id-5', 'Q4 e-트론': 'q4-e-tron', 'GV60': 'gv60', 'EQB': 'eqb', '무쏘 EV': 'musso-ev', '미니 쿠퍼 SE': 'mini-cooper-se'}
 num = lambda v: float(v) if re.fullmatch(r"\d+(\.\d+)?", v or "") else None
 OUT = ROOT / "app/frontend/src/data/cars.json"
 SPEC = ROOT / "data/specs.json"
@@ -32,7 +33,8 @@ def ranges(p):
 
 
 def eff(p, kind):
-    h = [r for r in FUEL if r["CAR_KIND"] != "화물차" and r["CAR_TYPE"] == kind and re.search(p, r["MODEL_NM"], re.I) and (kind == "전기" or "휘발유" in r["FUEL_NM"])]
+    h = [r for r in FUEL if r["CAR_TYPE"] == kind and re.search(p, r["MODEL_NM"], re.I) and (kind == "전기" or "휘발유" in r["FUEL_NM"])]
+    h = [r for r in h if r["CAR_KIND"] != "화물차"] or h  # 레이 밴 같은 화물 트림은 빼고, 무쏘 EV처럼 화물차뿐이면 그대로 쓴다
     if not h: return None
     n = collections.Counter(r["YEAR"] for r in h)
     y = max([y for y in n if n[y] >= 3] or n)  # 최신 연도에 한두 트림만 있으면 치우치므로 3개 이상인 해를 쓴다

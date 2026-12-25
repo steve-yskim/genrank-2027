@@ -1,6 +1,6 @@
 {
  "week": "2026-12-20",
- "built": "2026-12-24",
+ "built": "2026-12-25",
  "total": 167,
  "answers": 36,
  "winter": 5,
@@ -599,7 +599,7 @@
   }
  ],
  "price": {
-  "gas": 1807.51,
+  "gas": 1807.14,
   "gasDate": "20261225",
   "slow": 295,
   "fast": 393.1
@@ -1176,10 +1176,6 @@
     }
    ],
    "gaps": [
-    {
-     "rank": 11,
-     "full": "KGM 무쏘EV"
-    },
     {
      "rank": 12,
      "full": "EV3 스탠다드",
@@ -2162,6 +2158,24 @@
       420.0
      ],
      "eff": 4.7
+    },
+    {
+     "key": "mini-cooper-se",
+     "name": "미니 쿠퍼 SE",
+     "full": "MINI Cooper SE",
+     "slug": "mini-cooper-se-3",
+     "rank": 17,
+     "prev": 18,
+     "year": "2025",
+     "cold": [
+      241.0,
+      241.0
+     ],
+     "warm": [
+      320.0,
+      320.0
+     ],
+     "eff": 5.3
     }
    ],
    "gaps": [
@@ -2196,10 +2210,6 @@
     {
      "rank": 16,
      "full": "MG4"
-    },
-    {
-     "rank": 17,
-     "full": "MINI Cooper SE"
     },
     {
      "rank": 18,

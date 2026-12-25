@@ -12,7 +12,7 @@ export const lane = (c, i, d) => `<li class="lane" data-i="${i}">
 // d는 종합 순위(cars.json 전체)이거나 질문 하나의 순위(lists의 한 칸)
 export const lanesHtml = d => d.cars.map((c, i) => lane(c, i, d)).join('\n')
 const none = (g, top) => g.filter(g => !g.same && g.rank <= top).map(g => `${g.rank}위 ${esc(g.full)}`).join(', ')
-export const source = l => l.slug ? `<a href="${G}q/${l.slug}">“${esc(l.text)}” 순위</a>${none(l.gaps, 10) ? `(${none(l.gaps, 10)}: 인증 자료 없어 뺌)` : ''}` : `<a href="${G}c/products-vehicles-ev">전기차 순위</a>`
+export const source = l => l.slug ? `<a href="${G}q/${l.slug}">“${esc(l.text)}” 순위</a>${none(l.gaps, 10) ? `(${none(l.gaps, 10)}: 국내 인증 거리와 잇지 못해 뺌)` : ''}` : `<a href="${G}c/products-vehicles-ev">전기차 순위</a>`
 // 추천 순위와 겨울 거리 순서를 선으로 잇는다. 선이 엇갈릴수록 추천과 겨울이 따로 논다
 const byCold = d => [...d.cars].sort((a, b) => b.cold[1] - a.cold[1])
 const slope = d => {
@@ -36,7 +36,7 @@ export const shell = d => ({
   lists: `<p>위에서 질문을 고르면 그 질문에 AI가 추천한 차들이 달립니다. 고르지 않으면 편도 ${FAR}km 미만은 전기차 종합 순위, 그 이상은 “${esc(d.lists.find(l => l.slug === LONG)?.text ?? '')}” 순위를 씁니다. 질문마다 앞 20위 안에서 같은 차의 트림을 한 줄로 합쳐 많아야 10대까지 놓고, 인증 거리나 연비 자료가 없는 이름은 뺐습니다. 질문별 순위는 GenRank.com이 공개한 답과 점수 식으로 옮겨 계산했고, ${FAR}km 기준은 이 사이트가 정했습니다.</p>`,
   found: found(d), slope: slope(d), moves: moves(d.cars).slice(0, 4).join(', ') || '지난주와 같습니다',
   // 순위에서 번호가 비는 까닭
-  gaps: d.gaps.map(g => `${g.rank}위 ${esc(g.full)}: ${g.same ? `${g.same}위 ${esc(d.cars.find(c => c.rank === g.same).full)}의 트림이라 한 줄로 합침` : '인증 거리 자료를 찾지 못해 뺌'}. `).join(''),
+  gaps: d.gaps.map(g => `${g.rank}위 ${esc(g.full)}: ${g.same ? `${g.same}위 ${esc(d.cars.find(c => c.rank === g.same).full)}의 트림이라 한 줄로 합침` : '국내 인증 거리 자료와 잇지 못해 뺌'}. `).join(''),
   week: esc(d.week), n: d.cars.length, answers: d.answers, winter: d.winter, total: d.total, nq: d.questions.length,
   qs: d.questions.map(q => `<li><a href="/q/${q.slug}/">“${esc(q.text)}”</a> 답 ${q.answers}개 가운데 ${q.winter}개 <a class="ext" href="${G}q/${q.slug}">GenRank에서 보기</a></li>`).join('\n'),
 })
