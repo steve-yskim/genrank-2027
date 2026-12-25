@@ -23,10 +23,11 @@ export const longList = d => d.lists.find(l => l.slug === LONG) ?? d
 const place = (cars, c) => cars.filter(x => x.cold[1] > c.cold[1]).length + 1
 const link = c => `<a href="${G}e/${encodeURIComponent(c.slug)}">${esc(c.name)}</a>`
 // 이름 끝소리에 맞춘 은/는
-const topic = w => { const c = w.at(-1), k = c.charCodeAt(0) - 0xAC00; return (k >= 0 && k < 11172 ? k % 28 : /[013678LMNR]/i.test(c)) ? '은' : '는' }
-export const fact = cars => {
+export const subject = w => topic(w) === '은' ? '이' : '가'
+export const topic = w => { const c = w.at(-1), k = c.charCodeAt(0) - 0xAC00; return (k >= 0 && k < 11172 ? k % 28 : /[013678LMNR]/i.test(c)) ? '은' : '는' }
+export const fact = ({ cars, answers, winter }) => {
   const top = cars.find(c => c.rank === 1); if (!top) return ''
-  return `AI 추천 1위도 내 출근길에는 안 맞을 수 있습니다<small>1위 ${link(top)}${topic(top.name)} 겨울에 한 번 충전으로 ${range(top.cold)}를 갑니다. 순위에 오른 ${cars.length}대 중 <em>${place(cars, top)}등</em>입니다. 출근 거리를 넣어 확인해 보세요. <button type="button" id="cold-b" aria-haspopup="dialog">참고 순위 보기</button></small>`
+  return `AI 추천 1위도 내 출근길에는 안 맞을 수 있습니다<small>1위 ${link(top)}${topic(top.name)} 겨울에 한 번 충전으로 ${range(top.cold)}, ${cars.length}대 중 <em>${place(cars, top)}등</em>입니다. 겨울 이야기를 꺼낸 AI 답은 ${answers}개 중 ${winter}개입니다. <button type="button" id="cold-b" aria-haspopup="dialog">참고 순위 보기</button></small>`
 }
 export const coldRows = (cars, gaps) => [...cars].sort((a, b) => b.cold[1] - a.cold[1]).map(c => `<tr${c.rank === 1 ? ' class="ai1"' : ''}><td>${place(cars, c)}등</td><th scope="row">${link(c)}</th><td>${range(c.cold)}</td><td>${rankText(c, gaps)}</td></tr>`).join('')
 // 첫 HTML에 들어가는 조각
@@ -36,5 +37,5 @@ export const shell = d => ({
   long: esc(d.lists.find(l => l.slug === LONG)?.text ?? ''), moves: moves(d.cars).slice(0, 6).join(', ') || '지난주와 같음',
   // 순위에서 번호가 비는 까닭
   gaps: d.gaps.map(g => `${g.rank}위 ${esc(g.full)}: ${g.same ? `${g.same}위 ${esc(d.cars.find(c => c.rank === g.same).full)}의 트림이라 한 줄로 합침` : '국내 인증 거리 자료와 잇지 못해 뺌'}. `).join(''),
-  fact: fact(d.cars), cold: coldRows(d.cars, d.gaps), week: esc(d.week), priced: esc(d.price.checked), n: d.cars.length,
+  fact: fact(d), answers: d.answers, winter: d.winter, cold: coldRows(d.cars, d.gaps), week: esc(d.week), priced: esc(d.price.checked), n: d.cars.length,
 })

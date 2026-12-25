@@ -455,6 +455,8 @@ $('#cost-how').textContent = `휘발유 1L ${P.gas.toLocaleString()}원(오피�
 // 계산 방법은 팝업으로 연다. 바깥을 누르면 닫힌다
 $('#how-b').onclick = () => { $('#how').showModal() }
 if ($('#cold-b')) $('#cold-b').onclick = () => { $('#cold').showModal() }
+// GenRank 링크는 새 탭에서 열어 보던 결과를 잃지 않게 한다
+addEventListener('click', e => { const a = e.target.closest?.('a'); if (a?.href.startsWith(G)) { a.target = '_blank'; a.rel = 'noopener' } }, true)
 // 어느 팝업이든 ESC로 닫는다
 addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelector('dialog[open]')?.close() })
 const parts = [...document.querySelectorAll('#how-t button')]
@@ -500,7 +502,7 @@ if (kept?.home?.name && kept.work?.name) {
   lineup()
   const l = current(kept.list), old = kept.week !== data.week
   const m = moves(old ? l.cars.map(c => ({ ...c, prev: kept.ranks?.[c.key] })) : l.cars)
-  $('#i-news').innerHTML = `${old ? `${esc(kept.week)}에 저장한 뒤` : '지난주보다'} ${m.length ? `바뀐 순위: ${m.slice(0, 4).join(', ')}` : '순위는 그대로입니다'}.`
+  $('#i-news').innerHTML = `${l.slug ? `“${esc(l.text)}”` : '전기차 종합'} 순위, ${old ? `${esc(kept.week)}에 저장한 뒤` : '지난주보다'} ${m.length ? `바뀐 차: ${m.slice(0, 4).join(', ')}` : '그대로입니다'}.`
   if (old) try { localStorage.setItem(KEEP, JSON.stringify(kept = { ...kept, week: data.week, ranks: rankOf(l) })) } catch { /* 다음에 다시 */ }
 } else kept = null
 saveText()

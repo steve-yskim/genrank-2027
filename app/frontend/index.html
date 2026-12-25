@@ -14,7 +14,7 @@
 <section id="intro">
   <p class="brand"><img src="/logo-name.svg" alt="차바꾸까" width="138" height="93"><span>출퇴근용 차량 선택 도우미</span></p>
   <h1>AI가 추천한 전기차, 나의 출근길에도 맞을까?</h1>
-  <p class="lead"><a href="https://www.genrank.com/ko-kr/">GenRank.com</a>에서 추천받은 차가 내 상황에 맞는지, 왕복, 유지비, 총비용으로 따져 봅니다.</p>
+  <p class="lead"><a href="https://www.genrank.com/ko-kr/">GenRank.com</a> 추천 차를 왕복, 유지비, 총비용으로 비교합니다.</p>
   <p class="fact"><!--fact--></p>
   <h2 id="ex-h">예시 결과 보기</h2>
   <div id="ex" role="group" aria-labelledby="ex-h">
@@ -29,7 +29,7 @@
     <button type="button" class="big" id="i-new">새로 시작하기</button>
   </div>
   <form id="n-f" autocomplete="off" novalidate>
-    <h2>새로 시작하기</h2>
+    <h2>새로 시작하기<small>집과 직장에 예시가 들어 있습니다</small></h2>
     <div class="two">
       <div class="place"><label for="n-home">집</label><input id="n-home" value="서울시청" placeholder="집 근처 역이나 건물"><ul id="n-home-list" hidden></ul></div>
       <div class="place"><label for="n-work">직장</label><input id="n-work" value="천안시청" placeholder="직장 이름이나 역"><ul id="n-work-list" hidden></ul></div>
@@ -45,7 +45,7 @@
     </details>
     <div class="acts"><button class="big">결과 보기</button><button type="button" id="n-old" hidden>기존 결과 불러오기</button></div>
   </form>
-  <p class="src">순위는 매주 월요일에 바뀝니다. 이번 주 변화: <!--moves-->.<br>출처: <a href="https://www.genrank.com/ko-kr/">GenRank.com</a> <a href="https://www.genrank.com/ko-kr/c/products-vehicles-ev">전기차</a>, <a href="https://www.genrank.com/ko-kr/c/products-vehicles-cars">승용차</a>, <a href="https://www.genrank.com/ko-kr/c/products-vehicles-suvs">SUV</a>, 측정 주 <!--week-->. 저장한 결과는 이 브라우저에만 남습니다.</p>
+  <p class="src">순위는 매주 월요일에 바뀝니다. 이번 주 종합 순위: <!--moves-->.<br>출처: <a href="https://www.genrank.com/ko-kr/">GenRank.com</a> <a href="https://www.genrank.com/ko-kr/c/products-vehicles-ev">전기차</a>, <a href="https://www.genrank.com/ko-kr/c/products-vehicles-cars">승용차</a>, <a href="https://www.genrank.com/ko-kr/c/products-vehicles-suvs">SUV</a>, 측정 주 <!--week-->. 저장한 결과는 이 브라우저에만 남습니다.</p>
 </section>
 <div class="screen">
 <header class="sign">
@@ -119,9 +119,10 @@
   <div id="how-t" role="tablist" aria-label="계산 방법"><button type="button" role="tab" id="hw0" aria-controls="hp0" aria-selected="true">추천 순위</button><button type="button" role="tab" id="hw1" aria-controls="hp1" aria-selected="false" tabindex="-1">왕복</button><button type="button" role="tab" id="hw2" aria-controls="hp2" aria-selected="false" tabindex="-1">유지비</button><button type="button" role="tab" id="hw3" aria-controls="hp3" aria-selected="false" tabindex="-1">총비용</button><button type="button" role="tab" id="hw4" aria-controls="hp4" aria-selected="false" tabindex="-1">결론 기준</button><button type="button" role="tab" id="hw5" aria-controls="hp5" aria-selected="false" tabindex="-1">넣은 정보</button></div>
   <div role="tabpanel" id="hp0" aria-labelledby="hw0"><dl>
     <div><dt>출처</dt><dd>GenRank.com <a href="https://www.genrank.com/ko-kr/c/products-vehicles-ev" target="_blank" rel="noopener">전기차</a>, <a href="https://www.genrank.com/ko-kr/c/products-vehicles-cars" target="_blank" rel="noopener">승용차</a>, <a href="https://www.genrank.com/ko-kr/c/products-vehicles-suvs" target="_blank" rel="noopener">SUV</a> 종합 순위 그대로. 측정 주 <!--week--></dd></div>
-    <div><dt>이번 주 변화</dt><dd><!--moves--></dd></div>
+    <div><dt>이번 주 종합 순위 변화</dt><dd><!--moves--></dd></div>
     <div><dt>달리는 차</dt><dd>편도 100km 미만은 전기차 종합 순위, 그 이상은 “<!--long-->” 순위. 많아야 10대</dd></div>
     <div><dt>질문별 순위</dt><dd>GenRank.com이 공개한 답과 점수 식으로 계산</dd></div>
+    <div><dt>겨울 이야기</dt><dd>질문 6개에 AI가 한 답 <!--answers-->개 가운데 겨울, 저온, 영하, 한파, 추위 가운데 한 낱말이라도 있는 답은 <!--winter-->개</dd></div>
     <div><dt>합치거나 뺀 차</dt><dd>같은 차의 트림은 한 줄로 합치고, 인증 거리나 연비 자료가 없는 차는 뺌. <!--gaps--></dd></div>
   </dl></div>
   <div role="tabpanel" id="hp1" aria-labelledby="hw1" hidden><dl>

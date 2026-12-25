@@ -2370,6 +2370,23 @@ body:not(.intro) #intro {
   }
 }
 
+/* 질문 페이지의 표: 숫자와 단위가 갈라지지 않게 */
+.doc .scroll :is(td:not(:first-child),.g) {
+  white-space: nowrap;
+}
+
+.doc .g {
+  font-size: 13px;
+  color: var(--dim);
+}
+
+#n-f h2 small {
+  margin-left: 8px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--dim);
+}
+
 /* 비교용 종합 1위: 점선으로 나누고 흐리게 */
 .lane.guest {
   border-top: 2px dashed var(--edge);
