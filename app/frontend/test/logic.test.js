@@ -110,6 +110,9 @@ test('전기차 통행료 할인은 2027년 말까지, 많아야 한 해만 받�
 })
 test('역까지 가는 길이 더 긴 기차는 뺀다', () => {
   const seoul = { x: 126.97, y: 37.555, km: 1 }, yongsan = { x: 126.965, y: 37.53, km: 20 }, daejeon = { x: 127.434, y: 36.332, km: 1 }
-  assert.equal(worth(seoul, yongsan), false); assert.equal(worth(seoul, daejeon), true)
+  const seongnam = { x: 127.127, y: 37.42 }, city = { x: 126.978, y: 37.566 }
+  assert.equal(worth(seoul, yongsan, city, seongnam), false); assert.equal(worth(seoul, daejeon, city, daejeon), true)
+  const ansan = { x: 126.838, y: 37.316 }
+  assert.equal(worth({ x: 127, y: 37.266, km: 15 }, seoul, ansan, city), false); assert.equal(worth({ x: 126.885, y: 37.416, km: 12 }, { ...seoul, km: 1 }, ansan, city), true)
 })
 test('길을 못 찾은 까닭', () => { assert.deepEqual([1, 104, 105, 102, undefined].map(why), ['no_route', 'same', 'no_road', 'no_road', 'no_route']) })

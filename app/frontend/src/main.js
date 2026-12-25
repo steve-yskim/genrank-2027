@@ -99,7 +99,7 @@ $('#f').onsubmit = async e => {
     if (!calm.matches) ink.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1200, easing: 'ease-out' })
     call('rush', { home, work }).then(t => { if (n === turn) { rush = t; costs() } }, () => { if (n === turn) { rush = 'error'; costs() } })
     if (!train) call('train', { home, work }).then(t => { if (n === turn) { train = t.train; costs() } }, () => { if (n === turn) { train = 'error'; costs() } })
-  } catch (x) { if (n !== turn) return; route = ran = null; noCost(); drawMap(); $('#odo').textContent = ''; for (const l of lanes) { l.className = 'lane'; l.querySelector('.run').style.width = 0; l.querySelector('.say').innerHTML = ''; l.querySelector('.near').hidden = true } if (x.wait) rest(x.wait); else status(esc(x.message), true) }
+  } catch (x) { if (n !== turn) return; route = ran = null; noCost(); drawMap(); $('#odo').textContent = ''; for (const l of lanes) { l.className = l.classList.contains('guest') ? 'lane guest' : 'lane'; l.querySelector('.run').style.width = 0; l.querySelector('.say').innerHTML = ''; l.querySelector('.near').hidden = true } if (x.wait) rest(x.wait); else status(esc(x.message), true) }
   finally { clearTimeout(slow); if (n === turn) btn.disabled = false }
 }
 // 달릴 차의 순위: 고른 질문, 고르지 않았으면 거리에 맞춰 종합이나 장거리
@@ -232,7 +232,7 @@ const off = (c, ev) => (ev && c.aid ? c.aid + (!anew() && $('#ice').checked ? c.
 const swap = (c, ev) => payback({ km: total(), days: days(), gas: P.gas, now: num('now', 10, 3, 40), eff: c.eff, unit: ev ? +$('#unit').value : P.gas, price: c.price && c.price * 1e4, off: off(c, ev) + trade() })
 const HEAD0 = ['cost-h', 'end-h'].map(i => [i, $('#' + i).innerHTML])
 let board = null // 유지비와 결론 탭에 지금 보이는 순위. 복사할 때 쓴다
-function noCost() { board = null; $('#bars').innerHTML = ''; for (const [i, h] of HEAD0) $('#' + i).innerHTML = h; $('#cost-note').textContent = ''; $('#end-b').innerHTML = ''; $('#end-t').innerHTML = '' }
+function noCost() { board = null; $('#bars').innerHTML = ''; for (const [i, h] of HEAD0) $('#' + i).innerHTML = h; $('#cost-note').textContent = ''; $('#end-b').innerHTML = ''; $('#end-t').innerHTML = ''; for (const b of document.querySelectorAll('.sum')) b.textContent = '' }
 // 내 비용 순위: 추천받은 차와 지금 차, 기차를 총비용으로 줄 세운다. 총비용은 차 한 대를 30만km나 15년까지 타는 동안의 차값과 유지비이고, 안에서는 한 달 값(cost)으로 견준다. 유지비 탭과 결론 탭이 이 계산 하나를 같이 쓴다. 유지비 탭은 차값을 뺀 run만, 결론 탭은 차값을 더한 cost를 보인다
 const KIND = { ev: '전기차', hev: '하이브리드', gas: '휘발유' }
 // 고르는 탭은 GenRank 분류(전기차, 승용차, SUV)에 하이브리드를 더했다. GenRank에서 하이브리드는 승용차와 SUV 안에 섞여 있어, 여기서도 두 탭에 함께 나온다
@@ -456,7 +456,7 @@ $('#cost-how').textContent = `휘발유 1L ${P.gas.toLocaleString()}원(오피�
 $('#how-b').onclick = () => { $('#how').showModal() }
 if ($('#cold-b')) $('#cold-b').onclick = () => { $('#cold').showModal() }
 // GenRank 링크는 새 탭에서 열어 보던 결과를 잃지 않게 한다
-addEventListener('click', e => { const a = e.target.closest?.('a'); if (a?.href.startsWith(G)) { a.target = '_blank'; a.rel = 'noopener' } }, true)
+addEventListener('click', e => { const a = e.target.closest?.('a'); if (typeof a?.href === 'string' && a.href.startsWith(G)) { a.target = '_blank'; a.rel = 'noopener' } }, true)
 // 어느 팝업이든 ESC로 닫는다
 addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelector('dialog[open]')?.close() })
 const parts = [...document.querySelectorAll('#how-t button')]
@@ -548,6 +548,8 @@ function open(r) {
   ask.value = [...ask.options].some(o => o.value === r.ask) ? r.ask : ''; asked = !!r.asked; opened = typed()
   // 예전에 저장한 결과에는 예시 길의 고정된 질문이 다른 길에 남아 있을 수 있다
   if (!asked && ask.value === 'all' && !/^서울(특별)?시청\|천안시청$/.test(opened)) ask.value = ''
+  // 칸의 글과 다른, 앞서 찾아 둔 곳으로 가지 않게 한다
+  for (const k of ['home', 'work']) if (place[k]?.name !== $('#' + k).value) { place[k] = null; guess[k] = '' }
   etc()
   const miss = [['home', '집'], ['work', '직장']].filter(([k]) => !$('#' + k).value.trim())
   if (!miss.length) return $('#f').requestSubmit()
