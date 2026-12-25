@@ -28,7 +28,7 @@ const made = ALL.map(c => {
     desc: `AI가 추천한 ${c.name}의 겨울 인증 거리는 ${range(c.cold)}, 상온은 ${range(c.warm)}입니다. 편도 몇 km까지 충전 없이 왕복되는지, 한 달 충전비가 얼마인지 봅니다.`,
     h1: `${esc(c.name)}, 겨울에 ${range(c.cold)}`,
     body: `<p class="lead">집에서만 충전하면 겨울에는 <b>편도 ${half}km</b>까지 왕복됩니다${c.cold[0] === c.cold[1] ? '' : ` (가장 짧은 트림 기준, 가장 긴 트림은 ${Math.floor(c.cold[1] / 2)}km)`}.</p>
-<p>상온 거리는 ${range(c.warm)}입니다. 가장 긴 트림끼리 견주면 겨울에 ${drop}% 줄어듭니다. ${D.cars.includes(c) ? `GenRank.com <a href="${G}c/products-vehicles-ev">전기차 순위</a>에서 <a href="${G}e/${encodeURIComponent(c.slug)}">${esc(c.full)}</a>은(는) ${c.rank}위입니다.` : `<a href="${G}q/${c.l.slug}">“${esc(c.l.text)}”</a> 질문에서 <a href="${G}e/${encodeURIComponent(c.slug)}">${esc(c.full)}</a>이(가) ${c.rank}위입니다.`}</p>
+<p>상온 거리는 ${range(c.warm)}입니다. 가장 긴 트림끼리 비교하면 겨울에 ${drop}% 줄어듭니다. ${D.cars.includes(c) ? `GenRank.com <a href="${G}c/products-vehicles-ev">전기차 순위</a>에서 <a href="${G}e/${encodeURIComponent(c.slug)}">${esc(c.full)}</a>은(는) ${c.rank}위입니다.` : `<a href="${G}q/${c.l.slug}">“${esc(c.l.text)}”</a> 질문에서 <a href="${G}e/${encodeURIComponent(c.slug)}">${esc(c.full)}</a>이(가) ${c.rank}위입니다.`}</p>
 <h2>하루에 이만큼 달리면</h2><div class="scroll"><table><thead><tr><th>왕복</th><th>겨울, 집 충전만</th><th>한 달 충전비</th></tr></thead><tbody>${[40, 100, 200, 300].map(k => `<tr><td>${k}km</td><td>${k <= c.cold[0] ? '왕복됨' : k <= c.cold[1] ? '트림에 따라' : '중간에 멈춤'}</td><td>${man(driveCost({ km: k, toll: 0, days: 22, eff: c.eff, unit: P.slow }))}</td></tr>`).join('')}</tbody></table></div>
 <p class="src">충전비는 22일, 완속 ${P.slow}원/kWh, 표시연비 평균 ${c.eff}km/kWh로 이 사이트가 계산했습니다. 통행료와 겨울 난방은 넣지 않았습니다.</p>
 <h2>어느 AI가 추천했나</h2><ul>${qs}</ul>${src}` })

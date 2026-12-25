@@ -11,6 +11,8 @@
   --home: #16803f;
   --part: #a5d3b5;
   --err: #c0261c;
+  --train: #2f62a3;
+  --out: #e67700;
   --edge: #cfd6d2;
   --soft: #edf0ee;
   --bg: #f7f8f7;
@@ -301,32 +303,8 @@ fieldset input:focus-visible+span {
   justify-content: space-between;
 }
 
-#status {
-  font-size: clamp(22px,2.1vw,30px);
-  line-height: 1.3;
-  font-weight: 700;
-  letter-spacing: -.02em;
-  margin: 0;
-  min-height: calc(1.3em + 52px);
-}
-
-#status small {
-  display: block;
-  font-size: 15px;
-  font-weight: 400;
-  letter-spacing: 0;
-  margin-top: 6px;
-  line-height: 1.55;
-}
-
 #status.err {
   color: var(--err);
-}
-
-/* 도착할 때 나타나는 줄과 버튼은 자리를 미리 비워 둔다. 화면이 밀리지 않는다 */
-#after[hidden] {
-  display: flex!important;
-  visibility: hidden;
 }
 
 .acts {
@@ -436,7 +414,7 @@ dialog button {
 }
 
 /* 길을 찾기 전에는 빈 지도와 빈 길을 보이지 않는다. 위의 안내 글만 보인다 */
-#p-stop:has(.idle)>* {
+#p-stop:has(.idle) {
   display: none;
 }
 
@@ -652,10 +630,6 @@ dialog button {
   border-radius: 8px;
 }
 
-#park {
-  width: 88px;
-}
-
 #bars li {
   flex: 1;
   display: grid;
@@ -696,7 +670,7 @@ dialog button {
 }
 
 #bars .t .v i {
-  --bar: var(--sign);
+  --bar: var(--train);
 }
 
 #bars em {
@@ -741,11 +715,6 @@ dialog button {
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 20px 22px;
-}
-
-#end h2 {
-  font-size: 26px;
-  margin-bottom: 6px;
 }
 
 #end-b p {
@@ -941,7 +910,7 @@ dialog .src {
   }
 
   .board {
-    grid-template: auto auto minmax(0,1fr)/minmax(0,1fr);
+    grid-template: auto auto auto minmax(0,1fr)/minmax(0,1fr);
     padding-block: 22px 14px;
     gap: 14px;
   }
@@ -1036,17 +1005,6 @@ dialog .src {
     min-height: 38px;
   }
 
-  #status {
-    font-size: 26px;
-    line-height: 1.25;
-    min-height: calc(1.25em + 26px);
-  }
-
-  #status small {
-    font-size: 14px;
-    margin-top: 2px;
-  }
-
   .lane,
   #bars li {
     padding: 1px 0;
@@ -1086,11 +1044,6 @@ dialog .src {
     padding: 12px 18px;
   }
 
-  #end h2 {
-    font-size: 22px;
-    margin-bottom: 2px;
-  }
-
   #end-b p {
     margin-bottom: 6px;
     font-size: 15px;
@@ -1100,11 +1053,6 @@ dialog .src {
   #end :is(th,td) {
     padding-block: 5px;
     line-height: 1.3;
-  }
-
-  #cost h2 {
-    font-size: 19px;
-    margin-bottom: 4px;
   }
 
   .knobs {
@@ -1167,29 +1115,6 @@ dialog .src {
   text-decoration: underline;
 }
 
-/* 권하는 차 */
-#status em {
-  font-style: normal;
-  color: var(--home);
-}
-
-.rest {
-  margin-left: .35em;
-}
-
-#status .all {
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-
 .lane.pick {
   background: #eef7f1;
   border-radius: 10px;
@@ -1207,10 +1132,6 @@ dialog .src {
   vertical-align: 1px;
   display: inline-block;
   line-height: 1.4;
-}
-
-#more:empty {
-  display: none;
 }
 
 /* 차·질문 페이지 */
@@ -1354,55 +1275,7 @@ td {
     display: block;
   }
 
-  #status {
-    min-height: 0;
-    text-wrap: balance;
-  }
-
   /* 달리기 시작하면 결론이 흰 칸에 담긴다 */
-  .board:not(:has(.idle)) #status:not(.err) {
-    background: #fff;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 16px 18px;
-  }
-
-  #status em {
-    font-variant-numeric: tabular-nums;
-  }
-
-  #status small {
-    line-height: 1.4;
-    margin-top: 4px;
-  }
-
-  #status .pick,
-  #status .rest {
-    display: block;
-    margin: 0;
-  }
-
-  #status .pick {
-    font-size: 17px;
-  }
-
-  #status .pick em {
-    display: block;
-    font-size: 42px;
-    line-height: 1.12;
-    letter-spacing: -.03em;
-  }
-
-  #status .rest {
-    font-size: 18px;
-    margin-top: 4px;
-  }
-
-  #status .all {
-    display: block;
-    padding: 6px 0;
-  }
-
   .who small a {
     position: relative;
   }
@@ -1523,32 +1396,9 @@ td {
     border-top: 1px solid var(--line);
   }
 
-  #after[hidden] {
-    display: none!important;
-  }
-
-  #more {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    margin-top: 14px;
-  }
-
-  #more button:first-child {
-    background: #fff;
-    color: var(--sign);
-  }
-
-  .board:has(#after[hidden]) #more {
-    visibility: hidden;
-  }
-
   /* 결론 표: 이름과 본전이 위, 차값과 절약이 아래 */
   #end.panel {
     padding: 16px 18px;
-  }
-
-  #end h2 {
-    font-size: 23px;
   }
 
   #end thead {
@@ -1871,14 +1721,12 @@ body:not(.intro) #intro {
   font-weight: 700;
 }
 
-
 @media (min-width:1280px) and (max-height:860px) {
   #end :is(th,td) {
     padding-block: 3px;
     line-height: 1.25;
   }
 }
-
 
 #end-b p,
 #end-note {
@@ -2154,7 +2002,7 @@ body:not(.intro) #intro {
 /* 차 종류를 고르면 줄이 많다. 넓은 화면에서는 목록 안에서만 굴린다 */
 @media (min-width:1280px) {
   #bars {
-    max-height: calc(100vh - 530px);
+    max-height: calc(100vh - 425px);
     overflow-y: auto;
   }
 
@@ -2163,7 +2011,7 @@ body:not(.intro) #intro {
   }
 
   #end-t .scroll {
-    max-height: calc(100vh - 650px);
+    max-height: calc(100vh - 480px);
     overflow-y: auto;
   }
 
@@ -2176,11 +2024,11 @@ body:not(.intro) #intro {
 
 @media (min-width:1280px) and (max-height:860px) {
   #bars {
-    max-height: calc(100vh - 366px);
+    max-height: calc(100vh - 300px);
   }
 
   #end-t .scroll {
-    max-height: calc(100vh - 460px);
+    max-height: calc(100vh - 394px);
   }
 
   #end.panel {
@@ -2245,10 +2093,10 @@ body:not(.intro) #intro {
   }
 }
 
-/* 배경 지도는 회색으로 옅게 깔아 길과 차가 먼저 보이게 한다 */
+/* 배경 지도는 채도를 반으로 낮춰 옅게 깔아 길과 차가 먼저 보이게 한다 */
 #tiles {
-  filter: grayscale(1) brightness(1.13);
-  opacity: .7;
+  filter: saturate(.5) brightness(1.05);
+  opacity: .85;
 }
 
 #map #osm {
@@ -2273,23 +2121,6 @@ body:not(.intro) #intro {
 #start:hover,
 #after #next:hover {
   background: #cfd6d2;
-}
-
-/* 결론 제목: 권하는 것은 초록, 아래 설명과는 띄운다 */
-#end-b h2 {
-  margin-bottom: 12px;
-}
-
-#end-b h2 em,
-#cost-h em {
-  font-style: normal;
-  color: var(--home);
-}
-
-@media (min-width:1280px) and (max-height:860px) {
-  #end-b h2 {
-    margin-bottom: 7px;
-  }
 }
 
 /* 계산 방법: 탭 줄 오른쪽 끝의 작은 글자. 누르면 팝업 */
@@ -2418,4 +2249,403 @@ body:not(.intro) #intro {
     display: grid;
     grid-template-columns: repeat(3,1fr);
   }
+}
+
+/* 세 탭의 제목: 탭 바로 아래 같은 자리, 같은 크기. 한 줄 결론과 회색 설명 */
+.head {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -.02em;
+}
+
+.head small {
+  display: block;
+  margin-top: 4px;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+.head em {
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  color: var(--home);
+}
+
+/* 단추 줄은 늘 보인다. 길을 찾는 동안만 흐리게 */
+#after[inert] button {
+  color: #8b9590;
+}
+
+@media (min-width:1280px) and (max-height:860px) {
+  .head {
+    font-size: 23px;
+    line-height: 1.25;
+  }
+
+  .head small {
+    margin-top: 2px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width:700px) {
+  .head {
+    font-size: 21px;
+    text-wrap: balance;
+  }
+
+  .head small {
+    line-height: 1.4;
+  }
+
+  .board:not(:has(.idle)) .head:not(.err) {
+    padding: 14px 18px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+
+  .board:has(.idle) #after {
+    display: none;
+  }
+}
+
+/* 기차는 어디서나 파랑: 제목, 막대, 표 */
+.head em.rail,
+#end .rail td:first-child b,
+#end .rail.yes b,
+#end .rail .less,
+#bars .t b {
+  color: var(--train);
+}
+
+#bars .t.best .v i {
+  --bar: var(--train);
+}
+
+/* 달리는 동안의 거리는 권하는 것이 아니라서 초록을 쓰지 않는다 */
+.head #km {
+  color: inherit;
+}
+
+/* 복사: 회색 글씨로만. 넓은 화면은 세 탭 모두 흰 칸 바로 위 오른쪽, 좁은 화면은 제목 아래 오른쪽 */
+#heads {
+  position: relative;
+}
+
+.copy {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.copy button {
+  min-width: 68px;
+  min-height: 32px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--dim);
+  font: inherit;
+  font-size: 14px;
+  text-align: right;
+  cursor: pointer;
+}
+
+.copy button:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.board:has(.idle) .copy,
+.board:has(#after[inert]) .copy {
+  display: none;
+}
+
+@media (max-width:700px) {
+  .copy button {
+    min-height: 44px;
+  }
+}
+
+@media (min-width:1280px) {
+  .copy {
+    position: absolute;
+    right: 0;
+    bottom: -6px;
+    margin: 0;
+  }
+
+  .copy button {
+    padding: 0 2px;
+  }
+
+  .head small {
+    padding-right: 156px;
+  }
+}
+
+/* 유지비와 결론의 흰 칸은 왕복 탭의 지도와 목록을 합친 너비와 같다 */
+@media (min-width:1280px) {
+  #p-stop {
+    grid-template-columns: minmax(210px,1fr) minmax(0,920px);
+    gap: 18px;
+  }
+
+  #cost.panel,
+  #end.panel,
+  #wait {
+    max-width: none;
+  }
+}
+
+/* 기타 정보: 이름은 위, 칸은 아래. 칸 너비와 높이, 줄 간격을 모두 같게 하고 단위는 칸 안 오른쪽에 쓴다 */
+#mycar .wide {
+  grid-column: span 2;
+}
+
+#mycar label:not(.tick) span:not(.nm) {
+  position: relative;
+}
+
+#mycar :is(input:not([type=checkbox]),select) {
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 0;
+  padding: 0 10px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+#mycar input:not([type=checkbox]) {
+  padding-right: 48px;
+}
+
+#mycar .u {
+  position: absolute;
+  right: 12px;
+  font-style: normal;
+  pointer-events: none;
+}
+
+/* 낮은 화면에서 기타 정보를 펼쳐도 넘치지 않게 줄 사이를 좁힌다 */
+@media (min-width:1280px) and (max-height:860px) {
+  .screen .sign:has(#etc[open]) {
+    gap: 7px;
+    padding-block: 10px 6px;
+  }
+
+  #etc[open] #mycar {
+    gap: 3px 10px;
+  }
+
+  #mycar :is(input:not([type=checkbox]),select) {
+    height: 30px;
+    font-size: 15px;
+  }
+
+  #etc[open] #mycar label:not(.tick) {
+    line-height: 1.15;
+  }
+
+  #etc[open] #mycar span:not(.nm) {
+    margin-top: 1px;
+  }
+
+  #mycar input:not([type=checkbox]) {
+    padding-right: 44px;
+  }
+}
+
+#mycar .nm {
+  display: block;
+  margin: 0;
+}
+
+#mycar .nm i {
+  font-style: normal;
+}
+
+/* API 한도: 풀릴 때까지 남은 시간 */
+#wait {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: start;
+  width: 100%;
+  gap: 22px;
+  padding: 44px 18px 40px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+#wait[hidden],
+.board:has(#wait:not([hidden])) :is(.panel,.copy) {
+  display: none;
+}
+
+.ring {
+  position: relative;
+  width: 168px;
+}
+
+.ring svg {
+  display: block;
+  transform: rotate(-90deg);
+}
+
+.ring circle {
+  fill: none;
+  stroke: #e8ecea;
+  stroke-width: 7;
+}
+
+.ring #w-arc {
+  stroke: var(--home);
+  stroke-linecap: round;
+  stroke-dasharray: 100 200;
+  transition: stroke-dashoffset .25s linear;
+}
+
+.ring b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 40px;
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+#w-go {
+  min-width: 168px;
+  min-height: 48px;
+  border: 0;
+  border-radius: 10px;
+  background: #dde2df;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#w-go:disabled {
+  background: #f0f2f1;
+  color: #8b9590;
+  cursor: default;
+}
+
+/* 높이가 중간인 화면: 결론 표 11줄이 스크롤 없이 보이게 줄을 조금 좁힌다 */
+@media (min-width:1280px) and (min-height:861px) and (max-height:1100px) {
+  #end :is(th,td) {
+    padding-block: 7px;
+  }
+
+  #end.panel {
+    gap: 8px;
+  }
+}
+
+@media (min-width:1280px) and (min-height:861px) and (max-height:960px) {
+  #end :is(th,td) {
+    padding-block: 3px;
+  }
+}
+
+/* 결과 탭 셋은 너비가 같다 */
+.tabs [role=tab] {
+  width: 148px;
+  padding-inline: 0;
+}
+
+/* 단추 줄: 다음은 왼쪽 끝, 저장 단추 둘은 같은 너비로 오른쪽 끝 */
+@media (min-width:701px) {
+  .top,
+  #after {
+    width: 100%;
+  }
+
+  #save {
+    margin-left: auto;
+  }
+
+  #save,
+  #keep {
+    width: 148px;
+    padding-inline: 0;
+  }
+}
+
+@media (max-width:700px) {
+  .tabs [role=tab] {
+    flex: 1 1 0;
+    width: auto;
+    font-size: 14.5px;
+    letter-spacing: -.03em;
+  }
+
+  .tabs #how-b {
+    flex: none;
+  }
+
+  #after {
+    grid-template-columns: repeat(3,1fr);
+  }
+
+  #after button {
+    min-width: 0;
+    padding-inline: 0;
+    font-size: 14.5px;
+    letter-spacing: -.03em;
+  }
+}
+
+/* 저장한 결과가 많으면 목록 안에서 넘긴다 */
+#i-list {
+  max-height: 46vh;
+  overflow-y: auto;
+}
+
+/* 멈춘 자리: 지도, 막대 위 표시, 범례 */
+#map .pin {
+  fill: var(--err);
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+#map .maybe,
+.trim .mark,
+.k.trim {
+  stroke: var(--err);
+  border-color: var(--err);
+}
+
+.stop .mark,
+.k.stop {
+  background: var(--err);
+}
+
+/* 가는 길에 멈춘 자리는 주황, 돌아오는 길은 빨강 */
+#map .pin.out {
+  fill: var(--out);
+}
+
+#map .maybe.out {
+  stroke: var(--out);
+}
+
+.stop.out .mark,
+.k.stop.out {
+  background: var(--out);
+}
+
+.trim.out .mark {
+  border-color: var(--out);
 }

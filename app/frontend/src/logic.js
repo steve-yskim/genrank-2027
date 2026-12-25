@@ -31,6 +31,13 @@ export function farOrder(js) {
 export const legText = (at, go) => at <= go ? `가는 길 ${Math.round(at)}km` : `돌아오는 길 ${Math.round(at - go)}km`
 // 한 달 차 비용: 연료 + 통행료
 export function driveCost({ km, toll, days, eff, unit }) { return Math.round((km / eff * unit + toll) * days) }
+// 전기차 고속도로 통행료 할인(유료도로법 시행령): 2027년 20%, 2027년 말까지. 그 뒤는 정해진 것이 없어 할인이 없다고 본다
+export const TOLLCUT = { rate: 0.2, until: Date.parse('2028-01-01T00:00:00+09:00') }
+// 앞으로 할인받을 달수(많아야 12달)와, 타는 기간(years) 전체로 고르게 나눈 한 달 할인액
+export function tollCut(toll, days, years, now) {
+  const left = Math.min(12, Math.max(0, (TOLLCUT.until - now) / (864e5 * 365 / 12))), month = left ? toll * TOLLCUT.rate * days : 0
+  return { month, mean: month * Math.min(1, left / (years * 12)) }
+}
 // 지금 차를 바꾸면 한 달에 얼마를 아끼고 몇 년 만에 차값이 돌아오나. 통행료와 주차료는 어느 차든 같다고 본다
 export const LONG = 15 // 15년이 넘으면 회수가 어렵다고 본다
 export function payback({ km, days, gas, now, eff, unit, price, off = 0 }) {
@@ -81,3 +88,11 @@ export function posAt(route, d) {
   return [p[i - 1][0] + (p[i][0] - p[i - 1][0]) * u, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * u]
 }
 export const man = w => w >= 9950 ? `${Math.round(w / 1000) / 10}만 원` : `${Math.round(w).toLocaleString('ko-KR')}원`
+// 차 이름 뒤의 조사. 숫자와 영문은 읽는 소리를 따른다(3 삼, 6 육, 1 일, L 엘). tail은 받침 없음 0, ㄹ 8, 그 밖의 받침 1
+const tail = name => {
+  const c = name.trim().at(-1), k = c.charCodeAt(0) - 0xac00
+  if (k >= 0 && k < 11172) return k % 28 === 8 ? 8 : k % 28 ? 1 : 0
+  return '178LRlr'.includes(c) ? 8 : '036MNmn'.includes(c) ? 1 : 0
+}
+export const ro = name => tail(name) === 1 ? '으로' : '로'
+export const eun = name => tail(name) ? '은' : '는'

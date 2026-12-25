@@ -1,6 +1,6 @@
 // 외부 API 호출 공통. 키는 서버 환경 변수에서만 읽고, 카카오 결과는 저장하지 않는다.
 export class Fail extends Error {
-  constructor(code, status = 502) { super(code); this.code = code; this.status = status }
+  constructor(code, status = 502, wait) { super(code); this.code = code; this.status = status; this.wait = wait }
 }
 export async function fetchJson(url, init = {}) {
   let r
@@ -28,12 +28,13 @@ function guard(req) {
   const ip = String(req.headers?.['x-forwarded-for'] ?? req.socket?.remoteAddress ?? '').split(',')[0], t = Date.now()
   if (hits.size > 5000) hits.clear()
   const l = (hits.get(ip) ?? []).filter(x => t - x < 60e3)
-  if (l.length >= 60) throw new Fail('too_many', 429)
+  // 결과 한 번에 열 번쯤 부르므로, 열두 자리가 빌 때까지 남은 초를 알려 준다
+  if (l.length >= 60) throw new Fail('too_many', 429, Math.ceil((60e3 - (t - l[11])) / 1000))
   hits.set(ip, [...l, t])
 }
 export const route = fn => async (req, res) => {
   res.setHeader('Cache-Control', 'no-store')
   if (req.method !== 'POST') return res.status(405).json({ error: 'method' })
   try { guard(req); res.status(200).json(await fn(req.body ?? {})) }
-  catch (e) { res.status(e instanceof Fail ? e.status : 500).json({ error: e instanceof Fail ? e.code : 'server' }) }
+  catch (e) { res.status(e instanceof Fail ? e.status : 500).json({ error: e instanceof Fail ? e.code : 'server', wait: e.wait }) }
 }

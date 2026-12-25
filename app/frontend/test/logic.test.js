@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { best, driveCost, farOrder, judge, legText, payback, posAt, reach, span, stopAt, trainCost, burden, decide, extra, fade, life, waiting } from '../src/logic.js'
+import { best, driveCost, farOrder, judge, legText, payback, posAt, reach, span, stopAt, trainCost, burden, decide, extra, fade, life, tollCut, waiting } from '../src/logic.js'
 import { few, pickTrain, weekday } from '../api/train.js'
 import { nextDay } from '../api/weather.js'
 import { calendar, monday } from '../src/alarm.js'
@@ -92,4 +92,18 @@ test('총비용: 30만km와 15년 가운데 먼저 닿는 쪽까지, 지금 차�
   assert.equal(life(60000), 5); assert.equal(life(5000), 15)
   assert.equal(burden(0, 60e4, 5), 60e4); assert.equal(burden(600e4, 60e4, 5), 70e4)
   assert.equal(Math.round(fade(300, 8)), 245)
+})
+test('차 이름 뒤의 으로/로', async () => {
+  const { eun, ro } = await import('../src/logic.js')
+  for (const [n, r] of [['돌핀', '으로'], ['캐스퍼 일렉트릭', '으로'], ['EV3', '으로'], ['아이오닉 6', '으로'], ['EX30', '으로'], ['모델 Y', '로'], ['EV4', '로'], ['아이오닉 5', '로'], ['레이 EV', '로'], ['아반떼 하이브리드', '로'], ['서울', '로']]) assert.equal(ro(n), r, n)
+  for (const [n, r] of [['iX3', '은'], ['캐스퍼 일렉트릭', '은'], ['씨라이언 7', '은'], ['모델 Y', '는'], ['EV5', '는'], ['레이 EV', '는']]) assert.equal(eun(n), r, n)
+})
+
+test('전기차 통행료 할인은 2027년 말까지, 많아야 한 해만 받는다', () => {
+  const at = d => Date.parse(d + 'T00:00:00+09:00')
+  const a = tollCut(10000, 20, 5, at('2026-12-25'))
+  assert.equal(a.month, 40000)
+  assert.equal(Math.round(a.mean), 8000) // 다섯 해 가운데 한 해
+  assert.ok(Math.abs(tollCut(10000, 20, 5, at('2027-07-02')).mean - 4000) < 50)
+  assert.deepEqual(tollCut(10000, 20, 5, at('2028-01-02')), { month: 0, mean: 0 })
 })
