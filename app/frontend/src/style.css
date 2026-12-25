@@ -435,91 +435,9 @@ dialog button {
   font-weight: 400;
 }
 
-/* 출발하기 전에는 지도 자리에 찾은 사실을 보여 준다 */
-#found {
+/* 길을 찾기 전에는 빈 지도와 빈 길을 보이지 않는다. 위의 안내 글만 보인다 */
+#p-stop:has(.idle)>* {
   display: none;
-}
-
-.idle #found {
-  display: block;
-  border-top: 4px solid var(--sign);
-  padding-top: 8px;
-}
-
-#map.idle svg:not(.slope),
-.idle #odo {
-  display: none;
-}
-
-.idle {
-  justify-content: flex-start!important;
-}
-
-#found h2 {
-  text-wrap: balance;
-  font-size: 20px;
-  margin-bottom: 6px;
-}
-
-#map .slope,
-.slope {
-  position: static;
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 330px;
-  background: none;
-  flex: none;
-  border: 0;
-}
-
-.slope rect {
-  fill: transparent;
-}
-
-#map .slope a text {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.slope path {
-  stroke: #b4beb9;
-  stroke-width: 1.5;
-  fill: none;
-}
-
-#map .slope text {
-  font-size: 13px;
-  font-weight: 400;
-  stroke: none;
-  fill: var(--ink);
-}
-
-#map .slope .h {
-  fill: var(--dim);
-}
-
-#map .slope .top text,
-#map .slope .far text {
-  font-weight: 700;
-}
-
-.slope .top path {
-  stroke: var(--err);
-  stroke-width: 4;
-}
-
-#map .slope .top text {
-  fill: var(--err);
-}
-
-.slope .far path {
-  stroke: var(--home);
-  stroke-width: 4;
-}
-
-#map .slope .far text {
-  fill: var(--home);
 }
 
 .ext {
@@ -1033,11 +951,6 @@ dialog .src {
     gap: 14px 18px;
   }
 
-  /* 출발 전 비교 그림은 글자가 읽히게 넓게 */
-  #p-stop:has(.idle) {
-    grid-template-columns: minmax(320px,36%) minmax(0,1fr);
-  }
-
   .how p {
     max-width: none;
   }
@@ -1529,11 +1442,6 @@ td {
     margin-inline: 0;
   }
 
-  /* 출발 전에는 달린 거리가 없으니 빈 길을 그리지 않는다 */
-  .idle + .cars :is(.road,.ends) {
-    display: none;
-  }
-
   .lane {
     grid-template-columns: auto minmax(0,1fr) auto;
     gap: 0 8px;
@@ -1664,11 +1572,6 @@ td {
     padding: 0;
   }
 
-  #end td:nth-child(5) {
-    grid-area: 1/2;
-    text-align: right;
-  }
-
   #end td:nth-child(3) small {
     display: inline;
     margin-left: 5px;
@@ -1680,12 +1583,6 @@ td {
 
   #end td:nth-child(4)::before {
     content: attr(data-who) " ";
-    color: var(--dim);
-    font-size: 13px;
-  }
-
-  #end td:nth-child(5)::before {
-    content: "본전 ";
     color: var(--dim);
     font-size: 13px;
   }
@@ -1999,11 +1896,6 @@ body:not(.intro) #intro {
     margin-left: 1.9em;
   }
 
-  #end td:nth-child(5) {
-    grid-area: 1/2;
-    justify-self: end;
-  }
-
   #end td:nth-child(4):has(>span:only-child)::before,
   #end .none {
     display: none;
@@ -2016,7 +1908,7 @@ body:not(.intro) #intro {
   }
 }
 
-@media (max-width:374px) {
+@media (max-width:700px) {
   #end td:nth-child(4) small {
     display: block;
   }
@@ -2071,10 +1963,6 @@ body:not(.intro) #intro {
   grid-template-columns: repeat(6,1fr);
   gap: 8px 12px;
   margin: 0;
-}
-
-#mycar .wide {
-  grid-column: 1/-1;
 }
 
 #mycar [hidden] {
@@ -2275,7 +2163,7 @@ body:not(.intro) #intro {
   }
 
   #end-t .scroll {
-    max-height: calc(100vh - 620px);
+    max-height: calc(100vh - 650px);
     overflow-y: auto;
   }
 
@@ -2292,7 +2180,7 @@ body:not(.intro) #intro {
   }
 
   #end-t .scroll {
-    max-height: calc(100vh - 412px);
+    max-height: calc(100vh - 460px);
   }
 
   #end.panel {
@@ -2302,5 +2190,232 @@ body:not(.intro) #intro {
   #kinds2 span,
   #kinds span {
     min-height: 28px;
+  }
+}
+
+/* 차 종류는 다섯 칸이라, 휴대폰에서는 글자 길이대로 폭을 나눈다 */
+@media (max-width:700px) {
+  :is(#kinds,#kinds2) label {
+    flex: 1 1 auto;
+  }
+
+  :is(#kinds,#kinds2) span {
+    padding-inline: 2px;
+    font-size: 14px;
+  }
+}
+
+/* 비교 기준(지금 차, 새로 살 때는 기준 차): 회색 띠로 위아래를 가른다. 위는 덜 들고 아래는 더 든다 */
+#end [data-ref],
+#end [data-ref] td {
+  --band: #dde2df;
+  background: var(--band);
+  border-color: var(--band);
+}
+
+#end [data-ref] :is(i,small),
+#end [data-ref] td::before {
+  color: #48524d;
+}
+
+/* 초록 글씨는 회색 위에서 조금 더 짙게 */
+#end .yes[data-ref] b {
+  color: #0f6430;
+}
+
+/* 글자가 띠 끝에 붙지 않게 양옆으로 10px 넓힌다 */
+#end-t .scroll {
+  margin-inline: -10px;
+  padding-inline: 10px;
+}
+
+@media (min-width:701px) {
+  #end [data-ref] td:first-child {
+    box-shadow: -10px 0 var(--band);
+  }
+
+  #end [data-ref] td:last-child {
+    box-shadow: 10px 0 var(--band);
+  }
+}
+
+@media (max-width:700px) {
+  #end [data-ref] {
+    box-shadow: -10px 0 var(--band),10px 0 var(--band);
+  }
+}
+
+/* 배경 지도는 회색으로 옅게 깔아 길과 차가 먼저 보이게 한다 */
+#tiles {
+  filter: grayscale(1) brightness(1.13);
+  opacity: .7;
+}
+
+#map #osm {
+  font-size: 11px;
+  font-weight: 400;
+  fill: var(--dim);
+  stroke-width: 3px;
+}
+
+/* 출발과 다음 단추: 결론 표의 기준 띠와 같은 회색 */
+#start,
+#after #next {
+  background: #dde2df;
+  color: var(--ink);
+  border-color: #dde2df;
+}
+
+#after #next {
+  min-width: 104px;
+}
+
+#start:hover,
+#after #next:hover {
+  background: #cfd6d2;
+}
+
+/* 결론 제목: 권하는 것은 초록, 아래 설명과는 띄운다 */
+#end-b h2 {
+  margin-bottom: 12px;
+}
+
+#end-b h2 em,
+#cost-h em {
+  font-style: normal;
+  color: var(--home);
+}
+
+@media (min-width:1280px) and (max-height:860px) {
+  #end-b h2 {
+    margin-bottom: 7px;
+  }
+}
+
+/* 계산 방법: 탭 줄 오른쪽 끝의 작은 글자. 누르면 팝업 */
+.tabs [role=tablist] {
+  display: contents;
+}
+
+.tabs #how-b {
+  margin-left: auto;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--dim);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+#how {
+  width: min(760px,calc(100vw - 24px));
+  max-height: min(86vh,900px);
+  padding: 0 24px 22px;
+  overflow: auto;
+}
+
+#how form {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 0 10px;
+  background: #fff;
+}
+
+#how h2 {
+  margin: 0;
+}
+
+/* 묶음마다 탭 하나. 탭을 바꿔도 팝업 크기는 그대로 */
+#how[open] {
+  display: grid;
+  grid-template-rows: auto auto minmax(0,1fr);
+  height: min(86vh,520px);
+  overflow: hidden;
+}
+
+#how-t {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+}
+
+#how-t button {
+  flex: auto;
+  min-height: 42px;
+  padding: 0 8px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  color: var(--dim);
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+#how-t [aria-selected=true] {
+  color: var(--ink);
+  font-weight: 700;
+  border-color: var(--sign);
+}
+
+#how [role=tabpanel] {
+  overflow: auto;
+}
+
+#how dl div:first-child {
+  border-top: 0;
+}
+
+#how dl {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+#how dl div {
+  display: grid;
+  grid-template-columns: 7.5em minmax(0,1fr);
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px solid var(--soft);
+}
+
+#how dt {
+  color: var(--dim);
+}
+
+#how dd {
+  margin: 0;
+}
+
+#how summary {
+  cursor: pointer;
+  color: var(--dim);
+}
+
+#how ul {
+  margin: 4px 0 0;
+}
+
+@media (max-width:700px) {
+  #how {
+    padding-inline: 16px;
+  }
+
+  #how dl div {
+    grid-template-columns: 5.6em minmax(0,1fr);
+    gap: 10px;
+  }
+}
+
+/* 휴대폰은 탭 여섯 개를 세 개씩 두 줄로 */
+@media (max-width:700px) {
+  #how[open] {
+    height: min(86dvh,600px);
+  }
+
+  #how-t {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
   }
 }

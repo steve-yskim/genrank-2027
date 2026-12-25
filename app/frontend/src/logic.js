@@ -32,17 +32,23 @@ export const legText = (at, go) => at <= go ? `가는 길 ${Math.round(at)}km` :
 // 한 달 차 비용: 연료 + 통행료
 export function driveCost({ km, toll, days, eff, unit }) { return Math.round((km / eff * unit + toll) * days) }
 // 지금 차를 바꾸면 한 달에 얼마를 아끼고 몇 년 만에 차값이 돌아오나. 통행료와 주차료는 어느 차든 같다고 본다
-export const GOOD = 7, LONG = 15 // 7년 안이면 권하고, 15년이 넘으면 회수가 어렵다고 본다. 이 사이트가 정한 기준
+export const LONG = 15 // 15년이 넘으면 회수가 어렵다고 본다
 export function payback({ km, days, gas, now, eff, unit, price, off = 0 }) {
   const save = Math.round(km * (gas / now - unit / eff) * days)
   return { save, years: price == null ? undefined : save > 0 ? Math.max(0, price - off) / (save * 12) : Infinity }
 }
-// 비용 순위: 차값에서 보조금과 지금 차 판 값을 뺀 돈을 7년으로 나누고 한 달 연료비, 통행료, 주차료를 더한다
-export const burden = (net, run) => Math.round(Math.max(0, net) / (GOOD * 12) + run)
-// 결론. now는 지금 차의 한 달 비용, train은 {cost, min, count}, cars는 {cost, years}의 목록, min은 차로 가는 편도 시간(분)
+// 차 한 대를 얼마나 타나: 30만km는 요즘 차가 오래 간다고 보고 정한 값(국내 폐차 평균은 약 21만km), 15년은 국내 폐차 평균 연수. 출근 거리로 먼저 닿는 쪽까지 탄다고 본다
+export const LIFE = { km: 30e4, years: 15 }
+export const life = year => Math.min(LIFE.years, LIFE.km / year)
+// 총비용을 그 기간의 달수로 나눈 한 달 값. 차값(보조금을 뺀 값)에 연료비, 통행료, 주차료를 더한다. 지금 차는 바꾸지 않고 끝까지 탄다고 보고, 차값 자리에 중고 시세(계속 타면 없어지는 값)를 넣는다
+export const burden = (net, run, years) => Math.round(Math.max(0, net) / (years * 12) + run)
+// 배터리는 해마다 평균 2.3% 준다(Geotab). years년 뒤의 겨울 거리
+export const FADE = 0.023
+export const fade = (km, years) => km * (1 - FADE * years)
+// 결론. now는 지금 차의 한 달 비용, train은 {cost, min, count}, cars는 {cost}의 목록, min은 차로 가는 편도 시간(분)
 // 기차는 하루 6번 넘게 다니고 차보다 30분 넘게 더 걸리지 않을 때만 고른다. 출퇴근 시간대로 편도 1시간 55분(약 100km)이 넘는 길을 매일 운전하라고 하지 않는다
-// 기차와 가장 싼 차의 차이가 한 달 10만 원 안쪽이면 둘 다 괜찮다고 한다
-export const FARMIN = 115, SOON = 10, ALIKE = 1e5
+// 기차와 가장 싼 차의 차이가 한 달 10만 원 안쪽이면 둘 다 괜찮다고 한다. 가장 싼 차와 지금 차의 차이가 5% 안쪽이면 경계다
+export const FARMIN = 115, CLOSE = 1.05, ALIKE = 1e5
 // 역에서 기다리는 시간(분): 하루 18시간 배차 간격의 절반. 드문 열차는 시간표에 맞춰 나가므로 많아야 20분
 export const waiting = count => Math.round(Math.min(20, 540 / count))
 export const handy = (t, min) => !!t && t.count >= 6 && t.min <= min + 30
@@ -50,13 +56,13 @@ export function decide({ now, train, cars, min }) {
   const best = [...cars].sort((a, b) => a.cost - b.cost)[0], ride = handy(train, min)
   if (ride && best && min <= FARMIN && best.cost < now && train.cost < now && Math.abs(best.cost - train.cost) < ALIKE) return { pick: 'both', best }
   if (ride && (min > FARMIN || train.cost < Math.min(now, best?.cost ?? Infinity))) return { pick: 'train', best }
-  if (best && best.cost < now) return { pick: 'car', best }
-  return { pick: best?.years <= SOON ? 'near' : 'now', best }
+  if (best && best.cost < now * (2 - CLOSE)) return { pick: 'car', best }
+  return { pick: best && best.cost <= now * CLOSE ? 'near' : 'now', best }
 }
 // 새로 살 때: 기준 차보다 더 낸 차값을 아낀 운행비로 몇 년 만에 되찾나. 차값도 운행비도 적으면 0, 차값은 적은데 운행비가 더 들면 null
-// car는 한 달 치 차값(7년 나눔), run은 한 달 운행비
+// net은 보조금을 뺀 차값, run은 한 달 운행비
 export function extra(r, base) {
-  const more = (r.car - base.car) * GOOD * 12, save = base.run - r.run
+  const more = r.net - base.net, save = base.run - r.run
   return more <= 0 ? save >= 0 ? 0 : null : save > 0 ? more / (save * 12) : Infinity
 }
 export const span = y => y === 0 ? '바로' : y === null ? '차값이 더 쌈' :  y === undefined ? '차값 미확인' : y > LONG ? `${LONG}년 넘음` : y < 1 ? `약 ${Math.max(1, Math.ceil(y * 12))}개월` : `약 ${Math.round(y * 10) / 10}년`

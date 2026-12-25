@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { best, driveCost, farOrder, judge, legText, payback, posAt, reach, span, stopAt, trainCost, burden, decide, extra, waiting } from '../src/logic.js'
+import { best, driveCost, farOrder, judge, legText, payback, posAt, reach, span, stopAt, trainCost, burden, decide, extra, fade, life, waiting } from '../src/logic.js'
 import { few, pickTrain, weekday } from '../api/train.js'
 import { nextDay } from '../api/weather.js'
 import { calendar, monday } from '../src/alarm.js'
@@ -48,13 +48,15 @@ test('본전', () => {
   assert.deepEqual([undefined, 0, .5, 4.13, 15.1, Infinity].map(span), ['차값 미확인', '바로', '약 6개월', '약 4.1년', '15년 넘음', '15년 넘음'])
 })
 test('비용 순위: 차값을 7년으로 나누고, 7년에 본전이면 지금 차와 같아진다', () => {
-  assert.equal(burden(840e4, 5e4), 15e4)
-  assert.equal(burden(-1, 5e4), 5e4)
+  assert.equal(burden(840e4, 5e4, 7), 15e4)
+  assert.equal(burden(-1, 5e4, 7), 5e4)
 })
 test('결론: 그대로, 경계, 교체, 기차', () => {
   const t = { cost: 50e4, min: 100, count: 20 }, car = (cost, years) => ({ cost, years })
   assert.equal(decide({ now: 9e4, train: null, cars: [car(30e4, 30)], min: 30 }).pick, 'now')
-  assert.equal(decide({ now: 40e4, train: null, cars: [car(45e4, 9)], min: 60 }).pick, 'near')
+  assert.equal(decide({ now: 40e4, train: null, cars: [car(41e4, 9)], min: 60 }).pick, 'near')
+  assert.equal(decide({ now: 40e4, train: null, cars: [car(39e4, 9)], min: 60 }).pick, 'near')
+  assert.equal(decide({ now: 40e4, train: null, cars: [car(37e4, 9)], min: 60 }).pick, 'car')
   assert.equal(decide({ now: 84e4, train: null, cars: [car(90e4, 8), car(65e4, 4)], min: 82 }).best.cost, 65e4)
   assert.equal(decide({ now: 84e4, train: t, cars: [car(65e4, 4)], min: 82 }).pick, 'train')
   assert.equal(decide({ now: 84e4, train: { ...t, min: 138 }, cars: [car(65e4, 4)], min: 82 }).pick, 'car') // 기차가 너무 오래 걸림
@@ -77,11 +79,17 @@ test('출퇴근 평균은 월~금 다섯 날, 공휴일은 다음 주 같은 요
 })
 
 test('새로 살 때 본전은 기준 차보다 더 낸 차값만 따진다', () => {
-  const base = { car: 280000, run: 200000 }
-  assert.equal(extra({ car: 380000, run: 100000 }, base), 7)
-  assert.equal(extra({ car: 270000, run: 100000 }, base), 0)
-  assert.equal(extra({ car: 270000, run: 210000 }, base), null)
-  assert.equal(extra({ car: 380000, run: 210000 }, base), Infinity)
+  const base = { net: 2352e4, run: 200000 }
+  assert.equal(extra({ net: 3192e4, run: 100000 }, base), 7)
+  assert.equal(extra({ net: 2268e4, run: 100000 }, base), 0)
+  assert.equal(extra({ net: 2268e4, run: 210000 }, base), null)
+  assert.equal(extra({ net: 3192e4, run: 210000 }, base), Infinity)
   assert.equal(span(0), '바로')
   assert.equal(decide({ now: Infinity, train: null, cars: [{ cost: 9 }, { cost: 5 }], min: 30 }).pick, 'car')
+})
+
+test('총비용: 30만km와 15년 가운데 먼저 닿는 쪽까지, 지금 차는 바꾸지 않고 시세만 더한다', () => {
+  assert.equal(life(60000), 5); assert.equal(life(5000), 15)
+  assert.equal(burden(0, 60e4, 5), 60e4); assert.equal(burden(600e4, 60e4, 5), 70e4)
+  assert.equal(Math.round(fade(300, 8)), 245)
 })
