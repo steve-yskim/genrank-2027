@@ -20,12 +20,24 @@ KEY = {'캐스퍼 일렉트릭': 'casper-electric', 'EV3': 'ev3', '레이 EV': '
 num = lambda v: float(v) if re.fullmatch(r"\d+(\.\d+)?", v or "") else None
 OUT = ROOT / "app/frontend/src/data/cars.json"
 SPEC = ROOT / "data/specs.json"
-FUELS = [("products-vehicles-cars", "쏘나타 휘발유", r"쏘나타(?! *(하이브리드|디 엣지 하이브리드))", r"쏘나타", "내연기관"), ("products-vehicles-cars", "쏘나타 하이브리드", r"쏘나타.*하이브리드", r"쏘나타", "하이브리드"), ("products-vehicles-suvs", "쏘렌토 하이브리드", r"쏘렌토", r"쏘렌토", "하이브리드")]
+PRICES = json.loads((ROOT / "data/prices.json").read_text(encoding="utf-8"))  # 차값은 손으로 확인해 적는다
+EN = {"싼타페": "santa fe", "팰리세이드": "palisade", "쏘렌토": "sorento", "투싼": "tucson", "코나": "kona", "니로": "niro", "스포티지": "sportage", "셀토스": "seltos", "쏘나타": "sonata", "그랜저": "grandeur", "아반떼": "avante"}
+# 휘발유와 하이브리드: 순위 카테고리, 화면 이름, 차 이름, 연비 자료의 종류
+FUELS = [("products-vehicles-" + cat, n, n.replace(" 하이브리드", ""), "하이브리드" if "하이브리드" in n else "내연기관") for cat in ("cars", "suvs") for n in PRICES[cat]]
+HEV = re.compile(r"하이브리드|hybrid|hev", re.I)
+
+
+def is_car(name, base, kind):
+    """순위의 이름이 이 차인가. 전기차와 다른 종류의 같은 차는 거른다."""
+    if re.search(r"일렉트릭|electric|\bev\b|\bN\b", name, re.I) or bool(HEV.search(name)) != (kind == "하이브리드"): return False
+    return bool(re.search(rf"(?<![가-힣A-Za-z]){base}(?![가-힣A-Za-z0-9])" + (rf"|\b{EN[base]}\b" if base in EN else ""), name, re.I))
 
 
 def ranges(p):
-    """가장 최근 인증 연도의 트림별 (저온, 상온) 거리."""
-    h = [(r["emiscertidate"][:4], num(r["dstchrrdistlowtmpcpx"]), num(r["dstchrrdistrtempcpx"])) for r in CERT if re.search(p, r["vehnm"], re.I)]
+    """가장 최근 인증 연도의 트림별 (저온, 상온) 거리. 변경인증에는 거리가 비어 있으므로, 같은 인증번호의 원래 값을 그해 것으로 본다."""
+    new = {}
+    for r in CERT: new[r["emiscertino"]] = max(new.get(r["emiscertino"], ""), r["emiscertidate"][:4])
+    h = [(new[r["emiscertino"]], num(r["dstchrrdistlowtmpcpx"]), num(r["dstchrrdistrtempcpx"])) for r in CERT if re.search(p, r["vehnm"], re.I)]
     h = [x for x in h if x[1] and x[2]]
     if not h: return None
     y = max(x[0] for x in h); t = [(c, w) for d, c, w in h if d == y]
@@ -46,7 +58,7 @@ try:
     CERT = [r for r in ev_all() if r["cartype"] != "이륜"]
     FUEL = fuel_all()
     if len(CERT) < 1000 or len(FUEL) < 3000: raise RuntimeError("자료가 너무 적음")
-    spec = {"ev": {m[0]: [ranges(m[2]), eff(m[2], "전기")] for m in EV}, "fuel": {x[1]: eff(x[3], x[4]) for x in FUELS}}
+    spec = {"ev": {m[0]: [ranges(m[2]), eff(m[2], "전기")] for m in EV}, "fuel": {**{n: eff(rf"(?<![가-힣A-Za-z]){p}", k) for _, n, p, k in FUELS}, **{m["name"]: eff(m["eff"], m["type"]) for m in PRICES["more"]}}}
     SPEC.write_text(json.dumps(spec, ensure_ascii=False, indent=1), encoding="utf-8")
 except Exception as e:
     print("공공데이터를 못 받아 지난 값을 씀:", type(e).__name__, str(e)[:120])
@@ -112,10 +124,22 @@ print("전기차 순위 앞 30개 가운데 점수가 다른 이름", off)
 every = list({c["key"]: c for l in [{"cars": cars}, *lists] for c in reversed(l["cars"])}.values())
 every = cars + [c for c in every if c["key"] not in {x["key"] for x in cars}]
 fuel = []
-for cat, label, a, p, kind in FUELS:
-    e = next((e for e in get(f"rank_{cat}", f"categories/{cat}/rankings", limit=100)["rankings"] if re.search(a, e["name"])), None)
-    v = spec["fuel"][label]
-    if e and v: fuel.append({"name": label, "full": e["name"], "slug": e["slug"], "cat": cat, "rank": e["rank"], "eff": v["value"]})
+for cat, label, base, kind in FUELS:
+    e = next((e for e in get(f"rank_{cat}", f"categories/{cat}/rankings", limit=100)["rankings"] if is_car(e["name"], base, kind)), None)
+    v = spec["fuel"].get(label)
+    if e and v: fuel.append({"name": label, "full": e["name"], "slug": e["slug"], "cat": cat, "kind": "hev" if kind == "하이브리드" else "gas", "rank": e["rank"], "eff": v["value"], "price": PRICES[cat.rsplit("-", 1)[1]][label]})
+    else: print("비용 비교에서 빠짐:", label, "순위" if not e else "연비")
+for m in PRICES["more"]:
+    cat = "products-vehicles-" + m["cat"]
+    e = next((e for e in get(f"rank_{cat}", f"categories/{cat}/rankings", limit=100)["rankings"] if re.search(m["find"], e["name"], re.I)), None)
+    v = spec["fuel"].get(m["name"])
+    if e and v: fuel.append({"name": m["name"], "full": e["name"], "slug": e["slug"], "cat": cat, "kind": m["kind"], "rank": e["rank"], "eff": v["value"], "price": m["price"]})
+    else: print("비용 비교에서 빠짐:", m["name"], "순위" if not e else "연비")
+fuel.sort(key=lambda f: f["rank"])
+for l in [{"cars": cars}, *lists]:
+    for c in l["cars"]:
+        if c["key"] in PRICES["ev"]: c.update({k: PRICES["ev"][c["key"]][k] for k in ("price", "trim", "aid", "swap")})
+print("차값 없는 전기차", sorted({c["name"] for l in [{"cars": cars}, *lists] for c in l["cars"] if "price" not in c}))
 for q in Q:
     q["cars"] = sorted(({"key": c["key"], "ais": sorted(seen[c["name"]][q["slug"]])} for c in every if seen[c["name"]].get(q["slug"])), key=lambda c: -len(c["ais"]))
 try:
@@ -125,7 +149,7 @@ except Exception as e:
     print("기름값을 못 받아 지난 값을 씀:", type(e).__name__); old = json.loads(OUT.read_text(encoding="utf-8"))["price"]; price = {k: old[k] for k in ("gas", "gasDate")}
 if len(cars) < SHOW or not n: sys.exit(f"자료가 모자라 고치지 않음: 차 {len(cars)}대, 답변 {n}개")
 out = {"week": rank["week_start"], "built": datetime.date.today().isoformat(), "total": rank["total"], "answers": n, "winter": winter, "questions": Q,
-       "price": {**price, "slow": 295, "fast": 393.1}, "cars": cars, "gaps": gaps, "lists": lists, "fuel": fuel}
+       "price": {**price, "slow": 295, "fast": 393.1, "checked": PRICES["checked"]}, "cars": cars, "gaps": gaps, "lists": lists, "fuel": fuel}
 OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 print(out["week"], "답변", n, "겨울 언급", winter, "| 앞쪽에서 빠진 이름", skipped[:8])
 for c in cars: print(c["rank"], c["name"], c["year"], c["cold"], c["warm"], c["eff"], len(c["ais"]), c["q"])

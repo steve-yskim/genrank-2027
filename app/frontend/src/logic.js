@@ -31,6 +31,29 @@ export function farOrder(js) {
 export const legText = (at, go) => at <= go ? `가는 길 ${Math.round(at)}km` : `돌아오는 길 ${Math.round(at - go)}km`
 // 한 달 차 비용: 연료 + 통행료
 export function driveCost({ km, toll, days, eff, unit }) { return Math.round((km / eff * unit + toll) * days) }
+// 지금 차를 바꾸면 한 달에 얼마를 아끼고 몇 년 만에 차값이 돌아오나. 통행료와 주차료는 어느 차든 같다고 본다
+export const GOOD = 7, LONG = 15 // 7년 안이면 권하고, 15년이 넘으면 회수가 어렵다고 본다. 이 사이트가 정한 기준
+export function payback({ km, days, gas, now, eff, unit, price, off = 0 }) {
+  const save = Math.round(km * (gas / now - unit / eff) * days)
+  return { save, years: price == null ? undefined : save > 0 ? Math.max(0, price - off) / (save * 12) : Infinity }
+}
+// 비용 순위: 차값에서 보조금과 지금 차 판 값을 뺀 돈을 7년으로 나누고 한 달 연료비, 통행료, 주차료를 더한다
+export const burden = (net, run) => Math.round(Math.max(0, net) / (GOOD * 12) + run)
+// 결론. now는 지금 차의 한 달 비용, train은 {cost, min, count}, cars는 {cost, years}의 목록, min은 차로 가는 편도 시간(분)
+// 기차는 하루 6번 넘게 다니고 차보다 30분 넘게 더 걸리지 않을 때만 고른다. 출퇴근 시간대로 편도 1시간 55분(약 100km)이 넘는 길을 매일 운전하라고 하지 않는다
+// 기차와 가장 싼 차의 차이가 한 달 10만 원 안쪽이면 둘 다 괜찮다고 한다
+export const FARMIN = 115, SOON = 10, ALIKE = 1e5
+// 역에서 기다리는 시간(분): 하루 18시간 배차 간격의 절반. 드문 열차는 시간표에 맞춰 나가므로 많아야 20분
+export const waiting = count => Math.round(Math.min(20, 540 / count))
+export const handy = (t, min) => !!t && t.count >= 6 && t.min <= min + 30
+export function decide({ now, train, cars, min }) {
+  const best = [...cars].sort((a, b) => a.cost - b.cost)[0], ride = handy(train, min)
+  if (ride && best && min <= FARMIN && best.cost < now && train.cost < now && Math.abs(best.cost - train.cost) < ALIKE) return { pick: 'both', best }
+  if (ride && (min > FARMIN || train.cost < Math.min(now, best?.cost ?? Infinity))) return { pick: 'train', best }
+  if (best && best.cost < now) return { pick: 'car', best }
+  return { pick: best?.years <= SOON ? 'near' : 'now', best }
+}
+export const span = y => y === undefined ? '차값 미확인' : y > LONG ? `${LONG}년 넘음` : y < 1 ? `약 ${Math.max(1, Math.ceil(y * 12))}개월` : `약 ${Math.round(y * 10) / 10}년`
 export function trainCost(t, days, last) {
   const end = last.type === 'car' ? t.lastKm * 2 / last.eff * last.unit : (t.last?.fare ?? 0) * 2
   return Math.round((t.fare * 2 + (t.first?.fare ?? 0) * 2 + end) * days)

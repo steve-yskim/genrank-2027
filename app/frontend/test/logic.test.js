@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { best, driveCost, farOrder, judge, legText, posAt, reach, stopAt, trainCost } from '../src/logic.js'
+import { best, driveCost, farOrder, judge, legText, payback, posAt, reach, span, stopAt, trainCost, burden, decide, waiting } from '../src/logic.js'
 import { few, pickTrain, weekday } from '../api/train.js'
 import { nextDay } from '../api/weather.js'
 import { calendar, monday } from '../src/alarm.js'
@@ -38,3 +38,40 @@ test('다음 평일', () => { assert.equal(weekday(Date.UTC(2026, 11, 24, 3)), '
 test('가까운 두 역과 큰 역 하나', () => { const n = s => few(s.split(',').map(n => ({ n }))).map(x => x.n).join(); assert.equal(n('부전,동래,센텀,구포,부산'), '부전,동래,부산'); assert.equal(n('서울,용산,청량리,영등포'), '서울,용산,청량리'); assert.equal(n('강릉'), '강릉') })
 test('배차가 잦은 역을 고른다', () => { const at = (n, km, min, count) => ({ from: { km: 3 }, to: { n, km }, min, count }); assert.equal(pickTrain([at('구포', 7.7, 144, 8), at('부산', 7.8, 130, 42)]).to.n, '부산'); assert.equal(pickTrain([at('가까움', 2, 76, 3), at('잦음', 5, 90, 60)]).to.n, '잦음') })
 test('멀리 간 순서', () => { assert.deepEqual(farOrder([{ state: 'stop', at: 254 }, { state: 'back', at: null, lo: 354 }, { state: 'stop', at: 176 }, { state: 'trim', at: 200 }, { state: 'back', at: null, lo: 443 }, { state: 'stop', at: 254 }]), [4, 1, 3, 0, 5, 2]) })
+// 지금 차를 바꾸면 본전까지 몇 년인가
+test('본전', () => {
+  const base = { km: 100, days: 20, gas: 2000, now: 10, eff: 5, unit: 300, price: 33600000 }
+  assert.deepEqual(payback(base), { save: 280000, years: 10 })
+  assert.equal(payback({ ...base, off: 16800000 }).years, 5); assert.equal(payback({ ...base, off: 9e9 }).years, 0)
+  assert.equal(payback({ ...base, now: 40 }).years, Infinity, '연료비가 늘면 돌아오지 않는다')
+  assert.equal(payback({ ...base, price: undefined }).years, undefined)
+  assert.deepEqual([undefined, 0, .5, 4.13, 15.1, Infinity].map(span), ['차값 미확인', '약 1개월', '약 6개월', '약 4.1년', '15년 넘음', '15년 넘음'])
+})
+test('비용 순위: 차값을 7년으로 나누고, 7년에 본전이면 지금 차와 같아진다', () => {
+  assert.equal(burden(840e4, 5e4), 15e4)
+  assert.equal(burden(-1, 5e4), 5e4)
+})
+test('결론: 그대로, 경계, 교체, 기차', () => {
+  const t = { cost: 50e4, min: 100, count: 20 }, car = (cost, years) => ({ cost, years })
+  assert.equal(decide({ now: 9e4, train: null, cars: [car(30e4, 30)], min: 30 }).pick, 'now')
+  assert.equal(decide({ now: 40e4, train: null, cars: [car(45e4, 9)], min: 60 }).pick, 'near')
+  assert.equal(decide({ now: 84e4, train: null, cars: [car(90e4, 8), car(65e4, 4)], min: 82 }).best.cost, 65e4)
+  assert.equal(decide({ now: 84e4, train: t, cars: [car(65e4, 4)], min: 82 }).pick, 'train')
+  assert.equal(decide({ now: 84e4, train: { ...t, min: 138 }, cars: [car(65e4, 4)], min: 82 }).pick, 'car') // 기차가 너무 오래 걸림
+  assert.equal(decide({ now: 84e4, train: { ...t, count: 1 }, cars: [car(65e4, 4)], min: 99 }).pick, 'car') // 하루 한 번뿐
+  assert.equal(decide({ now: 300e4, train: { ...t, cost: 200e4 }, cars: [car(150e4, 3)], min: 200 }).pick, 'train') // 매일 운전하기에 멂
+})
+test('기차와 차가 비슷하면 둘 다', () => {
+  const car = c => [{ cost: c, years: 4 }], t = { cost: 70e4, min: 76, count: 58 }
+  assert.equal(decide({ now: 101e4, train: t, cars: car(75e4), min: 97 }).pick, 'both')
+  assert.equal(decide({ now: 101e4, train: t, cars: car(65e4), min: 97 }).pick, 'both') // 차가 조금 더 싸도
+  assert.equal(decide({ now: 101e4, train: t, cars: car(85e4), min: 97 }).pick, 'train')
+  assert.equal(decide({ now: 72e4, train: t, cars: car(75e4), min: 97 }).pick, 'train') // 차가 지금 차보다 비쌈
+  assert.equal(decide({ now: 400e4, train: t, cars: car(75e4), min: 280 }).pick, 'train') // 매일 운전하기에 멂
+  assert.deepEqual([58, 14].map(waiting), [9, 20])
+})
+
+test('출퇴근 평균은 월~금 다섯 날, 공휴일은 다음 주 같은 요일', async () => {
+  const { weekdays } = await import('../api/rush.js')
+  assert.deepEqual(weekdays(Date.UTC(2026, 11, 25, 3)), ['20261228', '20261229', '20261230', '20261231', '20270108'])
+})

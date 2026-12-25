@@ -1,5 +1,5 @@
 import data from './data/cars.json'
-import { best, COLD, driveCost, farOrder, judge, legText, man, posAt, SPARE, trainCost } from './logic.js'
+import { best, burden, COLD, decide, driveCost, FARMIN, farOrder, GOOD, judge, legText, payback, posAt, span, SPARE, trainCost, waiting } from './logic.js'
 import { esc, FAR, G, lanesHtml, longList, moves, range, rankText, source } from './render.js'
 
 const $ = s => document.querySelector(s), svg = $('#map>svg'), ink = $('#ink')
@@ -15,7 +15,7 @@ let ran = null
 const KEEP = 'my-commute'
 let kept = null, temp = null
 try { kept = JSON.parse(localStorage.getItem(KEEP)) } catch { /* 저장을 막은 브라우저 */ }
-let route = null, train, js = [], names = {}, raf = 0, turn = 0, lap = 0, dist = 0
+let route = null, train, rush, js = [], names = {}, raf = 0, turn = 0, lap = 0, dist = 0
 
 const WHY = { too_many: '너무 자주 눌렀습니다. 1분 뒤에 다시 눌러 주세요.', quota: '오늘 쓸 수 있는 길찾기 횟수를 다 썼습니다. 내일 다시 열어 주세요.', no_route: '두 곳을 잇는 찻길이 없습니다. 배를 타야 하는 길은 계산하지 않습니다.', upstream_timeout: '길찾기가 9초 안에 답하지 않았습니다. 출발을 다시 눌러 주세요.', no_key: '길찾기 키가 서버에 없습니다.' }
 async function call(name, body) {
@@ -28,8 +28,8 @@ async function call(name, body) {
 function status(html, err) { $('#status').innerHTML = html; $('#status').className = err ? 'err' : '' }
 
 // 장소 고르기
-for (const id of ['home', 'work']) {
-  const input = $('#' + id), list = $(`#${id}-list`); let t, seq = 0
+for (const box of ['home', 'work', 'n-home', 'n-work']) {
+  const id = box.replace('n-', ''), input = $('#' + box), list = $(`#${box}-list`); let t, seq = 0
   const hide = () => { list.hidden = true }
   input.oninput = () => {
     place[id] = null; clearTimeout(t); const n = ++seq, m = turn
@@ -46,11 +46,12 @@ for (const id of ['home', 'work']) {
   input.parentNode.addEventListener('focusout', e => { if (!input.parentNode.contains(e.relatedTarget)) hide() })
   input.parentNode.addEventListener('keydown', e => { if (e.key === 'Escape') hide() })
 }
+let want = null // 불러온 결과의 집과 직장. 이름이 같은 다른 곳으로 가지 않게 한다
 async function pick(id) {
   if (place[id]) return place[id]
   const { items } = await call('search', { q: $('#' + id).value })
   if (!items.length) throw new Error(`“${esc($('#' + id).value)}”을(를) 찾지 못했습니다. 동네나 역 이름으로 넣어 보세요.`)
-  return place[id] = items.find(p => p.sub === kept?.[id]?.sub && p.name === kept[id].name) ?? items[0]
+  return place[id] = items.find(p => [want, kept].some(k => k?.[id]?.sub === p.sub && k[id].name === p.name)) ?? items[0]
 }
 
 $('#f').onsubmit = async e => {
@@ -60,20 +61,21 @@ $('#f').onsubmit = async e => {
   const n = ++turn, btn = $('#start'); btn.disabled = true; cancelAnimationFrame(raf)
   $('#home-list').hidden = $('#work-list').hidden = true; $('#after').hidden = true; noCost()
   status('길을 찾고 있습니다.')
-  const slow = setTimeout(() => status('길을 찾고 있습니다. <small>4초가 넘었습니다. 연결이 느린 것 같아요.</small>'), 4000)
+  const slow = setTimeout(() => n === turn && status('길을 찾고 있습니다. <small>4초가 넘었습니다. 연결이 느린 것 같아요.</small>'), 4000)
   try {
     const [home, work] = [await pick('home'), await pick('work')]
     const [r, t] = await Promise.all([call('commute', { home, work }), call('weather', { home }).catch(() => null)]); if (n !== turn) return
     temp = t; $('#temp').textContent = t ? `${t.day} ${t.temp}도` : '기온 못 읽음'
     const radio = document.querySelector('[value=temp]'); radio.disabled = !t; if (!t && radio.checked) document.querySelector('[value=cold]').checked = true
-    route = r; ran = { home, work }; train = r.go.km > 25 ? undefined : 'near'
+    route = r; ran = { home, work }; train = r.go.km > 25 ? undefined : 'near'; rush = undefined
     $('#ends').innerHTML = [home, work, home].map(p => `<span>${esc(p.short)}</span>`).join('')
     $('#map').className = ''; lineup(); begin()
     // 새 길은 옅은 데서 서서히 진해지며 나타난다
     if (!calm.matches) ink.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1200, easing: 'ease-out' })
+    call('rush', { home, work }).then(t => { if (n === turn) { rush = t; costs() } }, () => { if (n === turn) { rush = 'error'; costs() } })
     if (!train) call('train', { home, work }).then(t => { if (n === turn) { train = t.train; costs() } }, () => { if (n === turn) { train = 'error'; costs() } })
   } catch (x) { if (n !== turn) return; route = ran = null; drawMap(); $('#odo').textContent = ''; for (const l of lanes) { l.className = 'lane'; l.querySelector('.run').style.width = 0; l.querySelector('.say').innerHTML = ''; l.querySelector('.near').hidden = true } status(esc(x.message), true) }
-  finally { clearTimeout(slow); btn.disabled = false }
+  finally { clearTimeout(slow); if (n === turn) btn.disabled = false }
 }
 // 달릴 차의 순위: 고른 질문, 고르지 않았으면 거리에 맞춰 종합이나 장거리
 let list = first
@@ -158,7 +160,7 @@ function verdict() {
   const same1 = t && data.cars[0].key === cars[0].key
   const tail = t ? ` <button type="button" class="all">${same1 ? '' : `종합 1위 ${esc(data.cars[0].name)}${t.at == null && t.lo - need() >= SPARE ? '도 돌아옴' : `: ${end(t)}`}. `}종합 순위로 달리기</button>` : ''
   const why = b != null && pickd == null ? `가장 나은 ${esc(cars[b].name)}도 ${left(b)}km만 남습니다. 가는 길에 충전하세요.` : pickd == null ? `가장 멀리 가는 ${esc(cars[far].name)}도 ${legText(js[far].at, route.go.km)}에서 ${js[far].state === 'stop' ? '멈춥니다' : '멈출 수 있습니다'}.` : `${list.slug ? '이 질문' : '종합'} 추천 ${cars[pickd].rank}위, ${Math.floor(js[pickd].lo - need())}km 남기고 왕복.${pickd ? ` 1위 ${esc(cars[0].name)}: ${end(js[0])}.` : ''}`
-  return `${pickd != null ? `<span class="pick">이 길에는 <em>${esc(cars[pickd].name)}</em></span> <span class="rest">${head}</span>` : stop === n ? `${n}대 모두 충전 없이는 못 돌아옵니다` : b != null ? '여유 있게 돌아오는 차가 없습니다' : '확실히 돌아오는 차가 없습니다'}<small>${why} ${$('#workCharge').checked ? '집과 직장에서 충전' : '집에서만 충전'}${opt().season === 'temp' && temp.temp < COLD ? ', 영하 7도 아래라 더 짧을 수 있음' : ''}.${stale()}${tail}</small>`
+  return `${pickd != null ? `<span class="pick">왕복되는 추천 차 <em>${esc(cars[pickd].name)}</em></span> <span class="rest">${head}</span>` : stop === n ? `${n}대 모두 충전 없이는 못 돌아옵니다` : b != null ? '여유 있게 돌아오는 차가 없습니다' : '확실히 돌아오는 차가 없습니다'}<small>${why} ${$('#workCharge').checked ? '집과 직장에서 충전' : '집에서만 충전'}${opt().season === 'temp' && temp.temp < COLD ? ', 영하 7도 아래라 더 짧을 수 있음' : ''}.${stale()}${tail}</small>`
 }
 function finish() {
   frame(total())
@@ -171,13 +173,10 @@ function finish() {
 }
 const stale = () => (Date.now() - Date.parse(data.week)) / 864e5 > 9 ? ` 새 측정을 아직 받지 못해 ${data.week} 순위를 보여 줍니다.` : ''
 let pickd = null
-// 다음 할 일: 비용 탭에서는 멈추는 곳으로, 권할 차가 없으면 충전소로, 그 밖에는 비용으로
-const halt = () => pickd == null ? farOrder(js).find(i => js[i].at != null) : undefined, onCost = () => !$('#cost').hidden
-const nextText = () => { $('#next').textContent = onCost() ? '멈추는 곳 보기' : halt() != null ? '가는 길 충전소 찾기' : '한 달 비용 보기' }
-$('#next').onclick = () => {
-  if (!onCost() && halt() != null) return near(halt())
-  const t = tabs[onCost() ? 0 : 1]; show(t); t.focus({ preventScroll: true }); toPanel(true)
-}
+// 다음 할 일: 멈추는 곳, 결론, 비용 차례로 넘어간다
+const step = () => (Math.min(2, tabs.findIndex(t => t.getAttribute('aria-selected') === 'true')) + 1) % 3
+const nextText = () => { $('#next').textContent = ['멈추는 곳 보기', '한 달 비용 보기', '결론 보기'][step()] }
+$('#next').onclick = () => { const t = tabs[step()]; show(t); t.focus({ preventScroll: true }); toPanel(true) }
 $('#status').onclick = e => { if (e.target.closest('.all')) { ask.value = 'all'; again() } }
 $('#lanes').onclick = e => { const b = e.target.closest('.near'); if (b) near(b.closest('.lane').dataset.i) }
 async function near(i) {
@@ -192,29 +191,79 @@ async function near(i) {
 // 한 달 비용
 const P = data.price
 $('#unit').innerHTML = `<option value="${P.slow}">완속 ${P.slow}원</option><option value="${P.fast}">초급속 ${P.fast}원</option>`
-function noCost() { $('#bars').innerHTML = ''; $('#cost-h').textContent = '한 달에 드는 돈'; $('#cost-note').textContent = '길을 찾으면 차와 기차 비용이 나옵니다.'; $('#last-l').hidden = true }
+const num = (id, d, lo = 0, hi = Infinity) => { const v = $('#' + id).value; return Math.min(hi, Math.max(lo, v === '' || !Number.isFinite(+v) ? d : +v)) }
+const days = () => num('days', 22, 1, 31)
+const link = (n, slug) => `<a href="${G}e/${encodeURIComponent(slug)}">${esc(n)}</a>`
+// 지금 차에서 이 차로 바꾸면
+// 차값에서 빼는 돈: 지금 차 판 값, 전기차는 차종별 국비와 전환지원금, 직접 넣은 지방 보조금까지. 국비가 없는 차는 지방 보조금도 없다
+const off = (c, ev) => (num('trade', 0) + (ev && c.aid ? c.aid + ($('#ice').checked ? c.swap : 0) + num('aid', 0) : 0)) * 1e4
+const swap = (c, ev) => payback({ km: total(), days: days(), gas: P.gas, now: num('now', 10, 3, 40), eff: c.eff, unit: ev ? +$('#unit').value : P.gas, price: c.price && c.price * 1e4, off: off(c, ev) })
+const END0 = $('#end-b').innerHTML
+function noCost() { $('#bars').innerHTML = ''; $('#cost-h').textContent = '한 달에 드는 돈'; $('#cost-note').textContent = '길을 찾으면 차와 기차 비용이 나옵니다.'; $('#last-l').hidden = true; $('#end-b').innerHTML = END0; $('#end-t').innerHTML = '' }
+// 내 비용 순위: 추천받은 차와 지금 차, 기차를 한 달에 드는 돈으로 줄 세운다. 차값은 7년으로 나눈다. 비용 탭과 결론 탭이 이 계산 하나를 같이 쓴다
+const KIND = { ev: '전기차', hev: '하이브리드', gas: '휘발유' }
+const won = v => `${(Math.round(Math.abs(v) / 1000) / 10).toLocaleString()}만 원`
+function ranking() {
+  const d = days(), toll = route.go.toll + route.back.toll, t2 = rush?.go ? rush : { go: route.go.min, back: route.back.min }, min = Math.round((t2.go + t2.back) / 2), unit = +$('#unit').value
+  const run = (eff, u) => driveCost({ km: total(), toll, days: d, eff, unit: u }) + num('park', 0), now = { now: 1, cost: run(num('now', 10, 3, 40), P.gas) }
+  const make = (c, k, i) => { const ev = k === 'ev', own = run(c.eff, ev ? unit : P.gas), cost = burden(c.price * 1e4 - off(c, ev), own); return { c, k, i, years: swap(c, ev).years, cost, car: cost - own } }
+  const by = a => [...a].sort((x, y) => x.cost - y.cost)
+  // 전기차는 맨 위의 추천과 같은 기준으로, 왕복하고 30km 넘게 남는 차만
+  // 질문을 자동으로 두면 종합 순위의 차도 함께 견준다. 편도 100km 앞뒤에서 질문이 바뀌어도 결론이 뒤집히지 않는다
+  const more = ask.value || !list.slug ? [] : data.cars.filter(c => !cars.some(x => x.key === c.key)).map(c => ({ c, i: -1, j: judge(c, route.go.km, route.back.km, opt()) }))
+  const pool = [...cars.map((c, i) => ({ c, i, j: js[i] })), ...more], can = pool.filter(({ j }) => j.state === 'back' && j.lo - need() >= SPARE), evs = can.filter(r => r.c.price).map(r => make(r.c, 'ev', r.i)), ev = by(evs)
+  // 휘발유와 하이브리드는 GenRank 순위가 앞선 세 대씩만 결론에 견준다. 값만 싼 작은 차가 늘 이기지 않게 한다
+  const all = Object.fromEntries(['hev', 'gas'].map(k => [k, data.fuel.filter(f => f.kind === k).map(c => make(c, k))])), hev = by(all.hev.slice(0, 3)), gas = by(all.gas.slice(0, 3))
+  const t = train && typeof train === 'object' ? train : null, last = $('#last').value
+  const ride = t && { t: 1, from: t.from, to: t.to, count: t.count, min: (t.first?.min ?? 0) + waiting(t.count) + t.min + (last === 'car' ? Math.round((t.lastKm ?? 0) * 2) : t.last?.min ?? 0), cost: trainCost(t, d, { type: last, eff: ev[0]?.c.eff ?? 5, unit }) }
+  const top = evs.find(r => r.i === pickd), kind = document.querySelector('[name=kind]:checked').value
+  const rows = by([...new Set([...(kind === 'all' ? [...evs.slice(0, 5), ev[0], hev[0], gas[0]] : kind === 'ev' ? ev : all[kind]), ride, now])].filter(Boolean))
+  return { ...decide({ now: now.cost, train: ride, cars: [...ev, ...hev, ...gas], min }), now, ride, pool, can, ev, top, rows, kind, min, d }
+}
+const label = (r, R) => r.now ? ['지금 차', `${num('now', 10, 3, 40)}km/L, 차값 없음`] : r.t ? ['기차', `${esc(r.from)}→${esc(r.to)}, 편도 ${r.min}분`] : [link(r.c.name, r.c.slug), `${KIND[r.k]}, ${r === R.top ? 'AI 추천 가장 앞섬' : r.k === 'ev' ? r.i < 0 ? `종합 ${rankText(r.c, data.gaps)}` : `${list.slug ? '질문' : 'GenRank'} ${rankText(r.c, list.gaps)}` : `${r.c.cat.endsWith('suvs') ? 'SUV' : '승용차'} ${r.c.rank}위`}`]
+const chosen = (r, { pick, best }) => pick === 'both' ? r.t || r.c && r.c === best.c : pick === 'train' ? r.t : pick === 'car' ? r.c && r.c === best.c : r.now
+function ending(R) {
+  const { pick, best, now, ride, can, ev, top, rows, min, d } = R, km = Math.round(total()), n = r => esc(r.c.name), gap = r => now.cost - r.cost
+  const save = r => `한 달 ${won(gap(r))} ${gap(r) >= 0 ? '덜' : '더'} 듭니다`
+  let h, p
+  if (pick === 'both') { const w = best.k === 'gas' ? '휘발유차' : KIND[best.k]; h = `기차와 ${w}, 둘 다 괜찮습니다`; p = `지금 차보다 기차는 한 달 ${won(gap(ride))}, ${w}(${n(best)})는 차값까지 넣어 ${won(gap(best))} 덜 듭니다. 편도는 기차 ${ride.min}분쯤(기다리는 시간 포함), 차 ${min}분입니다.` }
+  else if (pick === 'train') { h = '기차로 다니는 편이 낫습니다'; p = `지금 차보다 ${save(ride)}. 편도 ${ride.min}분쯤(기다리는 시간 포함)이고 차로는 ${min}분입니다.${min > FARMIN ? ' 매일 운전하기에는 먼 길입니다.' : ''}` }
+  else if (pick === 'car') { h = `${n(best)}, 바꾸는 것을 고려해 보세요`; p = `차값까지 넣어도 지금 차보다 ${save(best)}. 본전까지 ${span(best.years)}.${min > FARMIN ? ` 다만 편도 ${min}분을 매일 운전해야 합니다.` : ''}${ride && ride.cost < best.cost ? ` 기차가 더 싸지만 ${ride.count < 6 ? `하루 ${ride.count}번뿐입니다` : `편도 ${ride.min}분으로 차(${min}분)보다 오래 걸립니다`}.` : ''}` }
+  else { h = pick === 'near' ? '바꿀지 말지 경계입니다. 서두르지 않아도 됩니다' : '지금 차를 계속 타는 편이 낫습니다'; p = best ? `가장 싼 ${n(best)}도 차값까지 넣으면 지금 차보다 ${save(best)}. 본전까지 ${span(best.years)}.` : '' }
+  // AI 추천 순위와 내 비용 순위의 차이
+  const cheap = ev[0], more = cheap && top && top !== cheap ? top.cost - cheap.cost : 0
+  const felt = !can.length ? `왕복 ${km}km를 ${SPARE}km 넘게 남기고 돌아오는 전기차가 이 목록에 없습니다.${opt().workCharge ? '' : ' 직장에서 충전할 수 있으면 “직장에서도 충전”을 켜 보세요.'}`
+    : more > 0 ? `왕복되는 전기차 가운데 AI 추천은 ${n(top)}, 비용은 ${n(cheap)}. 두 차의 차이는 한 달 ${won(more)}, ${GOOD}년이면 ${Math.round(more * GOOD * 12 / 1e4).toLocaleString()}만 원입니다.`
+    : top ? `AI 추천이 앞선 ${n(cheap)}, 전기차 가운데 비용도 가장 적습니다.` : `AI 추천이 앞선 ${esc(pickd != null ? cars[pickd].name : can[0].c.name)}, 차값을 확인하지 못해 비용 순위에서 뺐습니다.`
+  const felts = r => { if (r.now) return '<span>기준</span>'; const g = gap(r), one = Math.abs(g) / d; return `<span class="${g >= 0 ? 'less' : 'more'}">${won(g)} ${g >= 0 ? '덜' : '더'}</span><small>하루 ${(Math.round(one / 100) * 100).toLocaleString()}원</small>` }
+  const time = rush?.go ? `차로 출근 <b>${rush.go}분</b>(8시 출발), 퇴근 <b>${rush.back}분</b>(18시 출발). 월~금 예상 평균입니다.` : `차로 출근 <b>${route.go.min}분</b>, 퇴근 <b>${route.back.min}분</b>. ${rush ? '출퇴근 시간 예상을 읽지 못해 지금 교통 기준입니다.' : '지금 교통 기준, 월~금 평균을 읽는 중입니다.'}`
+  $('#end-b').innerHTML = `<h2>${h}</h2><p>${time}</p><p>${p}</p><p>${felt}</p>`
+  $('#end-t').innerHTML = `<div class="scroll"><table><thead><tr><th>내 비용 순위</th><th>한 달 부담</th><th>지금 차보다 (예상)</th><th>본전까지</th></tr></thead><tbody>${rows.map((r, i) => { const [a, b] = label(r, R); return `<tr class="${chosen(r, R) ? 'yes' : ''}"><td><i>${i + 1}</i><b>${a}</b><small>${b}</small></td><td><b>${won(r.cost)}</b></td><td>${felts(r)}</td><td${r.c ? '' : ' class="none"'}>${r.c ? span(r.years) : '-'}</td></tr>` }).join('')}</tbody></table></div>${train === undefined ? '<p class="src">기차 요금을 읽는 중입니다. 읽으면 순위가 바뀔 수 있습니다.</p>' : train === 'error' ? '<p class="src">기차 요금을 읽지 못해 뺐습니다.</p>' : ''}`
+}
+// 접어 둔 기타 정보에 지금 쓰는 값을 한 줄로 보인다
+const etc = () => { $('#etc-b').textContent = `${num('now', 10, 3, 40)}km/L, 월 ${days()}일${num('trade', 0) ? `, 시세 ${num('trade', 0).toLocaleString()}만원` : ''}` }
 function costs() {
+  etc()
   if (!route || dist < total()) return
-  const days = Math.min(31, Math.max(1, +$('#days').value || 22)), park = Math.max(0, +$('#park').value || 0), unit = +$('#unit').value
-  const base = { km: total(), toll: route.go.toll + route.back.toll, days }
-  const ev = cars.map((c, i) => ({ n: c.name, u: c.slug, best: i === pickd, r: `${list.slug ? '질문' : 'GenRank'} ${rankText(c, list.gaps)}`, c: driveCost({ ...base, eff: c.eff, unit }) + park, s: js[i].state })).filter(r => r.s !== 'stop').sort((a, b) => a.c - b.c)
-  const rows = [...ev.map(r => ({ n: r.n, u: r.u, best: r.best, d: r.r + (r.s === 'trim' ? ', 긴 트림만' : ''), c: r.c })), ...data.fuel.map(f => ({ n: f.name, u: f.slug, d: `참고, ${f.cat.endsWith('suvs') ? 'SUV' : '승용차'} ${f.rank}위, ${f.eff}km/L`, ref: 1, c: driveCost({ ...base, eff: f.eff, unit: P.gas }) + park }))]
-  const ok = train && typeof train === 'object', lastSel = $('#last')
+  const ok = train && typeof train === 'object', last = $('#last')
   $('#last-l').hidden = !ok
+  if (ok) { last.options[1].disabled = !train.lastKm; if (!train.last) last.value = train.lastKm ? 'car' : 'bus' }
+  const R = ranking(), { rows, kind, pool, can, ev } = R
+  ending(R); remember()
   let note = ''
   if (ok) {
-    lastSel.options[1].disabled = !train.lastKm; if (!train.last) lastSel.value = train.lastKm ? 'car' : 'bus'
-    const car = lastSel.value === 'car', e = ev[0] ? cars.find(c => c.name === ev[0].n).eff : 5
-    rows.push({ t: 1, n: `${train.grade} ${train.from}→${train.to}`, d: `편도 ${train.fare.toLocaleString()}원, ${train.min}분`, c: trainCost(train, days, { type: lastSel.value, eff: e, unit }) })
+    const car = last.value === 'car'
     note = `기차에는 ${train.first ? '역까지 버스·지하철 요금' : ''}${train.first && (car || train.last) ? '과 ' : ''}${car ? '내려서 전기차 충전비' : train.last ? '내려서 버스·지하철 요금' : ''}${train.first || car || train.last ? '을 더했고 ' : ''}정기권 할인은 뺐습니다. `
   } else note = train === undefined ? '기차 요금을 읽는 중입니다. ' : train === 'near' ? '25km 안쪽 출근길이라 기차 비교는 뺐습니다. ' : train === 'error' ? '기차 요금을 읽지 못했습니다. ' : '집과 직장 20km 안에 바로 이어지는 기차역이 없습니다. '
-  rows.sort((a, b) => a.c - b.c)
-  const max = rows.at(-1).c, t = rows.find(r => r.t), car = rows.find(r => r.best) ?? rows.find(r => !r.t && !r.ref) ?? rows.find(r => !r.t)
-  $('#cost-h').textContent = t && car ? (t.c < car.c ? `기차가 ${car.n}보다 한 달 ${man(car.c - t.c)} 쌉니다` : `${car.n}, 기차보다 한 달 ${man(t.c - car.c)} 쌉니다`) : '한 달에 드는 돈'
-  $('#bars').innerHTML = rows.map(r => `<li class="${r.t ? 't' : r.ref ? 'ref' : r.best ? 'best' : ''}"><div><b>${esc(r.n)}</b><small>${r.u ? `<a href="${G}e/${encodeURIComponent(r.u)}">${esc(r.d)}</a>` : esc(r.d)}${r.best ? ' <em>이 길 추천</em>' : ''}</small></div><div class="v"><i style="--w:${(r.c / max).toFixed(3)}"></i><span>${man(r.c)}</span></div></li>`).join('')
-  $('#cost-note').textContent = `${note}${cars.length > ev.length ? `길에서 멈추는 전기차 ${cars.length - ev.length}대는 뺐습니다. ` : ''}차값과 보험료도 뺐습니다. 이 사이트의 계산입니다.`
+  const max = rows.at(-1).cost, one = kind === 'all' ? rows[0] : rows.find(r => r.c)
+  $('#cost-h').textContent = one ? `${kind === 'all' ? '한 달에 가장 적게 드는 것은' : `${KIND[kind]} 가운데 가장 적게 드는 차는`} ${one.now ? '지금 차' : one.t ? '기차' : one.c.name}, ${won(one.cost)}` : '한 달에 드는 돈'
+  $('#bars').innerHTML = rows.map(r => { const [a, b] = label(r, R); return `<li class="${r.t ? 't' : r.now ? 'now' : r.k}${chosen(r, R) ? ' best' : ''}"><div><b>${a}</b><small>${b}${r.car ? `, 차값 ${won(r.car)}` : ''}</small></div><div class="v"><i style="--w:${(r.cost / max).toFixed(3)};--c:${((r.car ?? 0) / r.cost * 100).toFixed(1)}%"></i><span>${won(r.cost)}</span></div></li>` }).join('')
+  const out = pool.length - can.length, blank = can.length - ev.length
+  $('#cost-note').textContent = `막대의 옅은 부분은 7년으로 나눈 차값, 진한 부분은 연료비, 통행료, 주차료입니다. ${kind === 'all' ? '종류마다 몇 대만 놓았습니다. ' : ''}${kind === 'all' || kind === 'ev' ? `${out ? `왕복하고 ${SPARE}km 넘게 남지 않는 전기차 ${out}대는 뺐습니다. ` : ''}${blank ? `차값을 확인하지 못한 전기차 ${blank}대도 뺐습니다. ` : ''}` : ''}${note}이 사이트의 계산입니다.`
 }
-for (const id of ['days', 'park', 'unit', 'last']) $('#' + id).oninput = costs
+// 차 종류 고르기는 두 탭이 함께 움직인다
+for (const x of document.querySelectorAll('[name=kind],[name=kind2]')) x.onchange = () => { document.querySelectorAll(`[name=kind][value=${x.value}],[name=kind2][value=${x.value}]`).forEach(y => { y.checked = true }); costs() }
+for (const x of document.querySelectorAll('#mycar input,#unit,#last')) x.oninput = costs
 document.querySelectorAll('[name=season],#workCharge').forEach(x => { x.onchange = again })
 
 // 지도: 카카오 길 좌표로 그린 약도
@@ -234,7 +283,7 @@ function drawMap() {
   const lx = ox + rw + 16, floor = Math.min(H - 12, Math.max(A[1], B[1], 14 + 22 * pins.length - 4) + 4)
   let y = 26; for (const p of pins) { p.y = y = Math.max(y, p.p[1] + 5); y += 22 }
   y = floor; for (const p of [...pins].reverse()) { p.y = Math.min(p.y, y); y = p.y - 22 }
-  pen.font = '700 14px "IBM Plex Sans KR","Malgun Gothic",sans-serif'
+  pen.font = '700 14px "Pretendard Variable","Malgun Gothic",sans-serif'
   const ends = [[A, ran.home], [B, ran.work]].map(([q, p], i) => { const t = p?.short ?? '', w = pen.measureText(t).width / 2, x = Math.max(w + 6, pins.length ? Math.min(q[0], lx - 8 - w) : q[0])
     // 멈춘 점에 덜 가리는 쪽(위나 아래)에 이름을 쓴다
     const hit = d => pins.filter(({ p: [a, b] }) => Math.abs(a - x) < w + 8 && b > q[1] + d - 20 && b < q[1] + d + 12).length
@@ -258,16 +307,16 @@ $('#share').onclick = async e => {
   catch (x) { if (x.name !== 'AbortError') b.textContent = '보내지 못했습니다. 다시 눌러 주세요' }
 }
 $('#png').onclick = () => {
-  const c = document.createElement('canvas'), W = c.width = 1080, H = c.height = 1350, g = c.getContext('2d'), F = (w, s) => { g.font = `${w} ${s}px "IBM Plex Sans KR","Malgun Gothic",sans-serif` }
+  const c = document.createElement('canvas'), W = c.width = 1080, H = c.height = 1350, g = c.getContext('2d'), F = (w, s) => { g.font = `${w} ${s}px "Pretendard Variable","Malgun Gothic",sans-serif` }
   const fit = (t, w, s, max) => { do F(w, s--); while (g.measureText(t).width > max && s > 20) }
-  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.fillStyle = '#00623d'; g.fillRect(0, 0, W, 300); g.fillStyle = '#fff'
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.fillStyle = '#1f2623'; g.fillRect(0, 0, W, 300); g.fillStyle = '#fff'
   fit(title(), 700, 62, 960); g.fillText(title(), 60, 120)
   const n = js.filter(j => j.state === 'stop').length; F(600, 42); g.fillText(`${season()}, AI 추천 전기차 ${js.length}대 중 ${n}대가 멈춤`, 60, 210)
   farOrder(js).forEach((i, k) => {
     const j = js[i], y = 370 + k * 88, w = 620, x = 400
     g.fillStyle = '#17211c'; F(700, 32); g.fillText(cars[i].name, 60, y + 12)
-    g.fillStyle = '#dfe5e2'; g.fillRect(x, y - 12, w, 24); g.fillStyle = j.state === 'back' ? '#16803f' : '#7b8681'; g.fillRect(x, y - 12, w * (j.at ?? total()) / total(), 24); if (j.state === 'trim') { g.fillStyle = '#a5d3b5'; g.fillRect(x + w * j.at / total(), y - 12, w * (1 - j.at / total()), 24) }
-    g.fillStyle = j.state === 'back' ? '#fff' : '#00623d'; g.fillRect(x + w * route.go.km / total() - 1, y - 18, 3, 36)
+    g.fillStyle = '#dfe5e2'; g.fillRect(x, y - 12, w, 24); g.fillStyle = j.state === 'back' ? '#16803f' : '#9aa39e'; g.fillRect(x, y - 12, w * (j.at ?? total()) / total(), 24); if (j.state === 'trim') { g.fillStyle = '#a5d3b5'; g.fillRect(x + w * j.at / total(), y - 12, w * (1 - j.at / total()), 24) }
+    g.fillStyle = j.state === 'back' ? '#fff' : '#1f2623'; g.fillRect(x + w * route.go.km / total() - 1, y - 18, 3, 36)
     if (j.at != null) { g.fillStyle = '#17211c'; g.fillRect(x + w * j.at / total() - 5, y - 20, 10, 40); if (j.state === 'trim') { g.fillStyle = '#fff'; g.fillRect(x + w * j.at / total() - 2, y - 17, 4, 34) } }
   })
   g.fillStyle = '#56635c'; F(400, 26); g.fillText(`출처: GenRank.com ${list.slug ? `“${list.text}”` : '전기차 순위'} ${data.week}. 멈춘 자리는 인증 주행거리로 계산한 값`, 60, 1260); g.fillText('초록 막대: 돌아옴, 검은 표시: 멈춤, 흰 속: 짧은 트림만 멈춤, 가운데 선: 직장', 60, 1300)
@@ -310,8 +359,63 @@ if (kept?.home?.name && kept.work?.name) {
   lineup()
   const l = current(kept.list), old = kept.week !== data.week
   const m = moves(old ? l.cars.map(c => ({ ...c, prev: kept.ranks?.[c.key] })) : l.cars)
-  status(`저장한 내 출근길입니다. 출발을 누르면 다음 출근날 기온으로 달립니다.<small>${old ? `${esc(kept.week)}에 저장한 뒤` : '지난주보다'} ${m.length ? `바뀐 순위: ${m.slice(0, 4).join(', ')}` : '순위는 그대로입니다'}.</small>`)
+  $('#i-news').innerHTML = `${old ? `${esc(kept.week)}에 저장한 뒤` : '지난주보다'} ${m.length ? `바뀐 순위: ${m.slice(0, 4).join(', ')}` : '순위는 그대로입니다'}.`
   if (old) try { localStorage.setItem(KEEP, JSON.stringify(kept = { ...kept, week: data.week, ranks: rankOf(l) })) } catch { /* 다음에 다시 */ }
 } else kept = null
 saveText()
+
+// 첫 화면: 기존 결과 불러오기와 새로 시작하기. 결과는 이 브라우저에만 최근 5개를 두고, 불러오면 지금 순위와 차값으로 다시 계산한다
+const PAST = 'results', VALS = { now: 10, trade: 0, aid: 0, days: 22, park: 0 }
+let past = []
+let fresh = true // 결과를 남긴 적이 없으면, 전에 저장한 내 길을 목록에 넣는다
+try { const v = localStorage.getItem(PAST); fresh = v === null; past = JSON.parse(v) ?? [] } catch { /* 저장을 막은 브라우저 */ }
+if (!Array.isArray(past)) past = []
+if (fresh && kept) past = [{ home: kept.home, work: kept.work, workCharge: kept.workCharge, ask: kept.ask, season: 'temp' }]
+const keepPast = () => { try { localStorage.setItem(PAST, JSON.stringify(past)) } catch { /* 저장을 막은 브라우저 */ } }
+const samePast = (a, b) => ['home', 'work'].every(k => a[k].name === b[k].name && a[k].sub === b[k].sub)
+function remember() {
+  if (!ran || document.body.classList.contains('intro')) return
+  const r = { at: Date.now(), home: spot(ran.home), work: spot(ran.work), workCharge: opt().workCharge, ice: $('#ice').checked, season: opt().season, ask: ask.value, head: $('#end-b h2').textContent }
+  for (const k in VALS) r[k] = num(k, VALS[k])
+  past = [r, ...past.filter(p => !samePast(p, r))].slice(0, 5); keepPast()
+}
+function intro(form) {
+  $('#i-pick').hidden = form || !past.length; $('#n-f').hidden = !$('#i-pick').hidden; $('#n-old').hidden = !past.length
+  $('#i-list').innerHTML = past.map((p, i) => `<li><button type="button" data-i="${i}"><b>${esc(p.home.name)} → ${esc(p.work.name)}</b><span>${esc(p.head ?? '저장한 길')}</span><small>${p.at ? `${new Date(p.at).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' })}, 월 ${esc(p.days)}일 출근, 지금 차 ${esc(p.now)}km/L` : '불러오면 계산합니다'}</small></button><button type="button" class="del" data-x="${i}" aria-label="${esc(p.home.name)}에서 ${esc(p.work.name)} 결과 지우기">지우기</button></li>`).join('')
+}
+const view = on => { document.body.classList.toggle('intro', on); scrollTo(0, 0) }
+// 결과 화면으로 넘어간다. 집이나 직장이 비었으면 칸을 비운 채 넘어가 무엇이 필요한지 알린다
+function open(r) {
+  turn++; cancelAnimationFrame(raf); route = ran = null; $('#start').disabled = false; $('#after').hidden = true
+  history.pushState({ run: 1 }, ''); view(false); show(tabs[0]); noCost()
+  for (const k in VALS) $('#' + k).value = r[k] ?? VALS[k]
+  $('#home').value = r.home?.name ?? ''; $('#work').value = r.work?.name ?? ''; $('#workCharge').checked = !!r.workCharge; $('#ice').checked = r.ice !== false
+  document.querySelector(`[name=season][value=${['warm', 'temp'].includes(r.season) ? r.season : 'cold'}]`).checked = true
+  ask.value = [...ask.options].some(o => o.value === r.ask) ? r.ask : ''
+  etc()
+  const miss = [['home', '출발지'], ['work', '도착지']].filter(([k]) => !$('#' + k).value.trim())
+  if (!miss.length) return $('#f').requestSubmit()
+  lineup(); $('#lanes').innerHTML = lanesHtml(list); lanes = [...document.querySelectorAll('.lane')]
+  $('#map').className = 'idle'; $('#odo').textContent = ''; $('#ends').innerHTML = '<span>집</span><span>직장</span><span>집</span>'; drawMap()
+  status(`${miss.map(m => m[1]).join('와 ')}가 없어 계산할 수 없습니다<small>${miss.map(([k]) => k === 'home' ? '집' : '직장').join('과 ')} 칸을 채우고 출발을 누르면 계산합니다. 나머지 값은 그대로 넣어 두었습니다.</small>`, true)
+  $('#' + miss[0][0]).focus({ preventScroll: true })
+}
+$('#n-f').onsubmit = e => {
+  e.preventDefault(); want = null
+  const r = { workCharge: $('#n-charge').checked }
+  for (const k of ['home', 'work']) r[k] = { name: $('#n-' + k).value.trim() }
+  for (const k of ['now', 'trade', 'aid', 'days']) if ($('#n-' + k).value !== '') r[k] = $('#n-' + k).value
+  open(r)
+}
+$('#n-ex').onclick = () => { place.home = place.work = want = null; open({ home: { name: '서울시청' }, work: { name: '대전광역시청' } }) }
+$('#i-new').onclick = () => { intro(true); $('#n-home').focus() }
+$('#n-old').onclick = () => intro()
+$('#i-list').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return
+  if (b.dataset.x) { past.splice(+b.dataset.x, 1); keepPast(); return intro() }
+  want = past[b.dataset.i]; place.home = place.work = null; open(want)
+}
+$('#back').onclick = () => history.back()
+onpopstate = e => { const run = !!e.state?.run; if (!run) intro(); view(!run) }
+history.replaceState(null, ''); etc(); intro(); document.body.classList.remove('wait')
 $('#start').disabled = false // 여기까지 다 읽은 뒤에야 누를 수 있다

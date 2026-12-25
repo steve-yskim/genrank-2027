@@ -9,9 +9,37 @@
 <meta property="og:type" content="website"><meta property="og:title" content="AI가 추천한 전기차, 나의 출근길에도 맞을까?"><meta property="og:description" content="집과 직장을 넣으면 추천 차들이 내 출근길을 달립니다."><meta property="og:url" content="<!--site-->/"><meta property="og:image" content="<!--site-->/og/home.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/src/style.css">
 </head>
-<body>
+<body class="intro wait">
+<section id="intro">
+  <h1>AI가 추천한 전기차, 나의 출근길에도 맞을까?</h1>
+  <p class="lead">GenRank.com에서 추천받은 차가 내 상황에 맞는지, 왕복과 본전으로 따져 봅니다.</p>
+  <div id="i-pick" hidden>
+    <h2>기존 결과 불러오기</h2>
+    <p id="i-news"></p>
+    <ul id="i-list"></ul>
+    <button type="button" class="big" id="i-new">새로 시작하기</button>
+  </div>
+  <form id="n-f" autocomplete="off" novalidate>
+    <h2>새로 시작하기</h2>
+    <div class="two">
+      <div class="place"><label for="n-home">출발지</label><input id="n-home" placeholder="집 근처 역이나 건물"><ul id="n-home-list" hidden></ul></div>
+      <div class="place"><label for="n-work">도착지</label><input id="n-work" placeholder="직장 이름이나 역"><ul id="n-work-list" hidden></ul></div>
+    </div>
+    <div class="fields">
+      <label>지금 차 연비<span><input id="n-now" type="number" min="3" max="40" step="0.1" placeholder="10" inputmode="decimal">km/L</span></label>
+      <label>지금 차 중고 시세<span><input id="n-trade" type="number" min="0" step="50" placeholder="0" inputmode="numeric">만원</span></label>
+      <label>한 달 출근일<span><input id="n-days" type="number" min="1" max="31" placeholder="22" inputmode="numeric">일</span></label>
+      <label>지방 보조금<span><input id="n-aid" type="number" min="0" step="10" placeholder="0" inputmode="numeric">만원</span></label>
+    </div>
+    <label class="tick"><input type="checkbox" id="n-charge"><span>직장에서도 충전할 수 있음</span></label>
+    <div class="acts"><button class="big">결과 보기</button><button type="button" id="n-ex">예시로 보기</button><button type="button" id="n-old" hidden>기존 결과 불러오기</button></div>
+    <p class="src">모르는 칸은 비워 두세요. 옅게 보이는 값으로 계산하고, 결과 화면에서 언제든 바꿀 수 있습니다.</p>
+  </form>
+  <p class="src">추천 순위: <a href="https://www.genrank.com/ko-kr/c/products-vehicles-ev">GenRank.com 전기차</a>, 측정 주 <!--week-->. 넣은 값과 결과는 이 브라우저에만 저장합니다.</p>
+</section>
 <div class="screen">
 <header class="sign">
+  <button type="button" id="back">처음으로</button>
   <h1>AI가 추천한 전기차, 나의 출근길에도 맞을까?</h1>
   <div class="opts">
     <label class="ask">AI에게 한 질문 <select id="ask"><option value="">자동: 편도 100km부터 장거리 질문</option><option value="all">전기차 종합 순위</option><!--options--></select></label>
@@ -23,12 +51,24 @@
     <div class="place"><label for="work">직장</label><input id="work" value="대전광역시청" placeholder="동네, 역, 건물 이름" required><ul id="work-list" hidden></ul></div>
     <button id="start" disabled>출발</button>
   </form>
+  <details id="etc"><summary>기타 정보<small id="etc-b"></small></summary>
+  <div class="fields" id="mycar" role="group" aria-label="내 정보">
+    <label>지금 차 연비<span><input id="now" type="number" min="3" max="40" step="0.1" value="10" inputmode="decimal">km/L</span></label>
+    <label>지금 차 중고 시세<span><input id="trade" type="number" min="0" step="50" value="0" inputmode="numeric">만원</span></label>
+    <label>한 달 출근일<span><input id="days" type="number" min="1" max="31" value="22" inputmode="numeric">일</span></label>
+    <label>지방 보조금<span><input id="aid" type="number" min="0" step="10" value="0" inputmode="numeric">만원</span></label>
+    <label>한 달 주차료<span><input id="park" type="number" min="0" step="10000" value="0" inputmode="numeric">원</span></label>
+    <label>충전<span><select id="unit"></select></span></label>
+    <label class="tick"><input type="checkbox" id="ice" checked>내연기관차를 처분하고 바꿈</label>
+  </div>
+  </details>
+  <p class="src" id="rank">순위: <a href="https://www.genrank.com/ko-kr/c/products-vehicles-ev">GenRank.com 전기차</a><br>측정 주 <!--week-->, 매주 월요일 갱신</p>
 </header>
 <main class="board">
-  <div class="top"><p id="status" role="status">집과 직장을 넣고 출발을 누르면 계산해 드립니다.<small>AI가 추천한 전기차가 겨울에 충전 없이 왕복하는지 봅니다.</small></p>
+  <div class="top"><p id="status" role="status">집과 직장을 넣고 출발을 누르면 계산해 드립니다.<small>GenRank.com에서 추천받은 차가 내 상황에 맞는지, 왕복과 본전으로 따져 봅니다.</small></p>
     <div class="acts" id="after" hidden><button id="next">한 달 비용 보기</button><button id="save">내 길 저장·알림</button><button id="png">그림 저장</button><button id="share">문구 보내기</button></div></div>
   <div class="tabs" role="tablist" aria-label="결과">
-    <button role="tab" id="t-stop" aria-controls="p-stop" aria-selected="true">멈추는 곳</button><button role="tab" id="t-cost" aria-controls="cost" aria-selected="false" tabindex="-1">한 달 비용</button><button role="tab" id="t-how" aria-controls="p-how" aria-selected="false" tabindex="-1">AI 답과 계산 방법</button>
+    <button role="tab" id="t-stop" aria-controls="p-stop" aria-selected="true">멈추는 곳</button><button role="tab" id="t-cost" aria-controls="cost" aria-selected="false" tabindex="-1">한 달 비용</button><button role="tab" id="t-end" aria-controls="end" aria-selected="false" tabindex="-1">결론</button><button role="tab" id="t-how" aria-controls="p-how" aria-selected="false" tabindex="-1">계산 방법</button>
   </div>
   <div class="panel" id="p-stop" role="tabpanel" aria-labelledby="t-stop">
   <figure id="map" class="idle"><div id="found"><h2><!--found--></h2>
@@ -43,12 +83,16 @@
     <div class="acts" id="more"></div>
   </section>
   </div>
+  <section class="panel" id="end" role="tabpanel" aria-labelledby="t-end" hidden>
+    <div id="end-b"><h2>내 비용으로 다시 매긴 순위</h2><p>출발을 누르면 추천받은 차와 지금 차, 기차를 한 달에 드는 돈으로 줄 세웁니다.</p></div>
+    <fieldset id="kinds2"><legend>차 종류</legend><label><input type="radio" name="kind2" value="all" checked><span>전체</span></label><label><input type="radio" name="kind2" value="ev"><span>전기차</span></label><label><input type="radio" name="kind2" value="hev"><span>하이브리드</span></label><label><input type="radio" name="kind2" value="gas"><span>휘발유</span></label></fieldset>
+    <div id="end-t"></div>
+    <p class="src" id="end-note">차값을 7년에 나눠 낸다고 보고 연료비, 통행료, 주차료를 더했습니다. 차값은 <!--priced--> 시작가, 국비 보조금은 2026년 차종별 금액. 지방 보조금은 <a href="https://ev.or.kr" target="_blank" rel="noopener">ev.or.kr</a>에서 찾아 넣으세요.</p>
+  </section>
   <section class="panel" id="cost" role="tabpanel" aria-labelledby="t-cost" hidden>
     <h2 id="cost-h">한 달에 드는 돈</h2>
+    <fieldset id="kinds"><legend>차 종류</legend><label><input type="radio" name="kind" value="all" checked><span>전체</span></label><label><input type="radio" name="kind" value="ev"><span>전기차</span></label><label><input type="radio" name="kind" value="hev"><span>하이브리드</span></label><label><input type="radio" name="kind" value="gas"><span>휘발유</span></label></fieldset>
     <div class="knobs">
-      <label>출근 <span><input id="days" type="number" min="1" max="31" value="22" inputmode="numeric">일</span></label>
-      <label>주차료 <span><input id="park" type="number" min="0" step="10000" value="0" inputmode="numeric">원</span></label>
-      <label>충전 <select id="unit"></select></label>
       <label id="last-l" hidden>역에서 직장 <select id="last"><option value="bus">버스·지하철</option><option value="car">전기차</option></select></label>
     </div>
     <ol id="bars"></ol>
@@ -61,15 +105,16 @@
   <ul><!--qs--></ul>
   <h2>권하는 차와 출근날 기온</h2>
   <p>“출근날 기온”은 집 근처의 다음 평일 최저 기온(Open-Meteo)입니다. 상온 25도와 저온 영하 7도의 인증 거리를 직선으로 이어 어림하고, 영하 7도보다 추우면 저온 값을 씁니다. 그때는 실제 거리가 더 짧을 수 있습니다.</p>
-  <p>“이 길에는”으로 권하는 차는 왕복하고도 30km 넘게 남는 차 가운데 AI 추천 순위가 가장 앞선 차입니다. 그런 차가 없으면 권하지 않고, 가장 많이 남는 차와 충전소를 알려 줍니다.</p>
+  <p>“왕복되는 추천 차”는 왕복하고도 30km 넘게 남는 차 가운데 AI 추천 순위가 가장 앞선 차입니다. 그런 차가 없으면 권하지 않고, 가장 많이 남는 차와 충전소를 알려 줍니다.</p>
 </section>
 <section class="how">
   <h2>어떻게 계산했나</h2>
-  <p>카카오 길찾기로 집에서 직장, 직장에서 집까지의 길을 받아 그 길을 따라 거리를 더합니다. 더한 거리가 차의 인증 거리와 같아지는 곳이 멈추는 자리입니다. 배를 타야 하는 길은 계산하지 않습니다.</p>
+  <p>카카오 길찾기로 집에서 직장, 직장에서 집까지의 길을 받아 그 길을 따라 거리를 더합니다. 더한 거리가 차의 인증 거리와 같아지는 곳이 멈추는 자리입니다. 배를 타야 하는 길은 계산하지 않습니다. 결론의 차 시간은 카카오모빌리티가 예상한 다가오는 월~금 8시 출근 출발, 18시 퇴근 출발 시간의 평균입니다(공휴일은 다음 주 같은 요일).</p>
   <p>인증 거리는 공공데이터포털 ‘전기차 주행거리 인증정보’의 복합 주행거리이고, 겨울은 저온 값을 씁니다. 같은 차도 배터리와 바퀴에 따라 달라서 가장 멀리 가는 것도 모자라면 “멈춤”, 일부만 모자라면 “트림에 따라”로 적습니다. 완전히 충전하고 떠난다고 보며, 속도와 난방, 눈길에 따라 실제 거리는 달라집니다.</p>
   <!--lists-->
   <p id="cost-how"></p>
-  <p>종합 순위는 GenRank.com 값을 그대로 옮겼습니다. <!--gaps-->멈추는 자리와 비용은 이 사이트가 따로 계산했습니다. 입력한 곳은 길을 찾을 때 카카오에 보내고, 기온을 볼 때는 약 10km 단위로 뭉뚱그려 Open-Meteo에 보냅니다. “내 길 저장·알림”을 누르면 집과 직장 이름, 주소를 이 브라우저에만 적어 둡니다. 서버에는 저장하지 않습니다.</p>
+  <p>내 비용 순위의 한 달 부담은 (차값 - 보조금 - 지금 차 중고 시세)을 7년(84개월)으로 나누고 한 달 연료비, 통행료, 주차료를 더한 값입니다. 지금 차와 기차는 차값이 없습니다. 본전은 차값을 한 해에 아끼는 연료비로 나눈 기간이라, 7년 안에 본전인 차는 지금 차보다 순위가 앞섭니다. 보험, 세금, 정비비, 나중에 되팔 값은 뺐습니다. 기차는 하루 6번 넘게 다니고 차보다 30분 넘게 더 걸리지 않을 때만 권합니다. 기차 시간에는 역에서 기다리는 시간을 운행 횟수로 어림해 넣었습니다(많아야 20분). 기차와 가장 싼 차의 차이가 한 달 10만 원 안쪽이면 둘 다 괜찮다고 적고, 편도 1시간 55분이 넘으면 매일 운전하기보다 기차를 권합니다. 이 기준은 이 사이트가 정했습니다. 차값은 국산차는 제조사 사이트, 수입차는 겟차, ev-vs.com, 네이트 자동차 기사에서, 국비 보조금은 무공해차 통합누리집 표를 옮긴 cacacar.com에서 확인했습니다. 결론에는 휘발유와 하이브리드를 GenRank.com 승용차·SUV 순위가 앞선 차 세 대씩만 견주고, 나머지는 차 종류를 고르면 볼 수 있습니다. 벤츠 E클래스, BMW 5시리즈와 X3, 볼보 XC60처럼 48V 보조 모터만 있는 차는 휘발유로 셉니다. 한 달 비용 탭과 결론 탭은 같은 계산을 씁니다. 질문을 자동으로 두면 장거리 질문의 차와 종합 순위의 차를 함께 견줍니다.</p>
+  <p>종합 순위는 GenRank.com 값을 그대로 옮겼습니다. <!--gaps-->멈추는 자리와 비용은 이 사이트가 따로 계산했습니다. 입력한 곳은 길을 찾을 때 카카오에 보내고, 기온을 볼 때는 약 10km 단위로 뭉뚱그려 Open-Meteo에 보냅니다. 결과가 나오면 집과 직장 이름, 주소, 넣은 값과 결론 한 줄을 이 브라우저에만 적어 둡니다(최근 5개). 첫 화면에서 지울 수 있고, 서버에는 저장하지 않습니다.</p>
 </section>
   </div>
 </main>

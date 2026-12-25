@@ -599,10 +599,11 @@
   }
  ],
  "price": {
-  "gas": 1807.14,
+  "gas": 1806.79,
   "gasDate": "20261225",
   "slow": 295,
-  "fast": 393.1
+  "fast": 393.1,
+  "checked": "2026-12-25"
  },
  "cars": [
   {
@@ -612,7 +613,7 @@
    "slug": "현대-캐스퍼-일렉트릭",
    "rank": 1,
    "prev": 1,
-   "year": "2024",
+   "year": "2026",
    "cold": [
     227.0,
     254.0
@@ -642,7 +643,11 @@
      "Naver AI Briefing",
      "Naver AI Tab"
     ]
-   }
+   },
+   "price": 2847,
+   "trim": "프리미엄",
+   "aid": 490,
+   "swap": 98
   },
   {
    "key": "ev3",
@@ -653,12 +658,12 @@
    "prev": 2,
    "year": "2026",
    "cold": [
-    354.0,
-    372.0
+    292.0,
+    401.0
    ],
    "warm": [
-    414.0,
-    457.0
+    347.0,
+    510.0
    ],
    "eff": 5.3,
    "effYear": "2024",
@@ -681,7 +686,11 @@
      "Naver AI Briefing",
      "Naver AI Tab"
     ]
-   }
+   },
+   "price": 4415,
+   "trim": "에어 롱레인지",
+   "aid": 555,
+   "swap": 100
   },
   {
    "key": "ray-ev",
@@ -690,13 +699,13 @@
    "slug": "기아-레이-ev",
    "rank": 3,
    "prev": 4,
-   "year": "2025",
+   "year": "2026",
    "cold": [
-    176.0,
+    167.0,
     176.0
    ],
    "warm": [
-    211.0,
+    210.0,
     211.0
    ],
    "eff": 5.1,
@@ -719,7 +728,11 @@
      "Google AI Overviews",
      "Naver AI Briefing"
     ]
-   }
+   },
+   "price": 2852,
+   "trim": "라이트",
+   "aid": 457,
+   "swap": 91
   },
   {
    "key": "dolphin",
@@ -757,7 +770,11 @@
      "Naver AI Briefing",
      "Naver AI Tab"
     ]
-   }
+   },
+   "price": 2450,
+   "trim": "기본형",
+   "aid": 0,
+   "swap": 0
   },
   {
    "key": "model-y",
@@ -768,11 +785,11 @@
    "prev": 6,
    "year": "2026",
    "cold": [
-    443.0,
+    302.0,
     478.0
    ],
    "warm": [
-    514.0,
+    400.0,
     560.0
    ],
    "eff": 5.5,
@@ -796,7 +813,11 @@
      "Naver AI Briefing",
      "Naver AI Tab"
     ]
-   }
+   },
+   "price": 4999,
+   "trim": "프리미엄 RWD",
+   "aid": 170,
+   "swap": 34
   },
   {
    "key": "ioniq-5",
@@ -805,13 +826,13 @@
    "slug": "현대-아이오닉-5",
    "rank": 6,
    "prev": 5,
-   "year": "2024",
+   "year": "2026",
    "cold": [
     297.0,
     379.0
    ],
    "warm": [
-    368.0,
+    364.0,
     467.0
    ],
    "eff": 4.9,
@@ -835,7 +856,11 @@
      "Naver AI Briefing",
      "Naver AI Tab"
     ]
-   }
+   },
+   "price": 4735,
+   "trim": "스탠다드",
+   "aid": 483,
+   "swap": 97
   },
   {
    "key": "ex30",
@@ -846,7 +871,7 @@
    "prev": 7,
    "year": "2026",
    "cold": [
-    286.0,
+    280.0,
     309.0
    ],
    "warm": [
@@ -870,7 +895,11 @@
      "Google AI Overviews",
      "Naver AI Briefing"
     ]
-   }
+   },
+   "price": 3991,
+   "trim": "코어",
+   "aid": 247,
+   "swap": 49
   },
   {
    "key": "ev6",
@@ -881,12 +910,12 @@
    "prev": 9,
    "year": "2026",
    "cold": [
-    316.0,
-    381.0
+    304.0,
+    391.0
    ],
    "warm": [
     361.0,
-    459.0
+    505.0
    ],
    "eff": 4.8,
    "effYear": "2026",
@@ -907,7 +936,11 @@
      "Naver AI Briefing",
      "Naver AI Tab"
     ]
-   }
+   },
+   "price": 4360,
+   "trim": "라이트 스탠다드",
+   "aid": 501,
+   "swap": 100
   },
   {
    "key": "ev5",
@@ -919,11 +952,11 @@
    "year": "2026",
    "cold": [
     272.0,
-    330.0
+    374.0
    ],
    "warm": [
     342.0,
-    420.0
+    460.0
    ],
    "eff": 4.7,
    "effYear": "2026",
@@ -943,7 +976,11 @@
      "Naver AI Briefing",
      "Naver AI Tab"
     ]
-   }
+   },
+   "price": 4183,
+   "trim": "에어 스탠다드",
+   "aid": 453,
+   "swap": 91
   },
   {
    "key": "ix3",
@@ -979,7 +1016,11 @@
      "Google AI Overviews",
      "Naver AI Tab"
     ]
-   }
+   },
+   "price": 8760,
+   "trim": "50 xDrive",
+   "aid": 285,
+   "swap": 57
   }
  ],
  "gaps": [
@@ -1001,7 +1042,7 @@
      "slug": "현대-캐스퍼-일렉트릭",
      "rank": 1,
      "prev": 1,
-     "year": "2024",
+     "year": "2026",
      "cold": [
       227.0,
       254.0
@@ -1010,7 +1051,11 @@
       248.0,
       318.0
      ],
-     "eff": 5.5
+     "eff": 5.5,
+     "price": 2847,
+     "trim": "프리미엄",
+     "aid": 490,
+     "swap": 98
     },
     {
      "key": "ev3",
@@ -1021,14 +1066,18 @@
      "prev": 2,
      "year": "2026",
      "cold": [
-      354.0,
-      372.0
+      292.0,
+      401.0
      ],
      "warm": [
-      414.0,
-      457.0
+      347.0,
+      510.0
      ],
-     "eff": 5.3
+     "eff": 5.3,
+     "price": 4415,
+     "trim": "에어 롱레인지",
+     "aid": 555,
+     "swap": 100
     },
     {
      "key": "dolphin",
@@ -1046,7 +1095,11 @@
       307.0,
       354.0
      ],
-     "eff": 5.3
+     "eff": 5.3,
+     "price": 2450,
+     "trim": "기본형",
+     "aid": 0,
+     "swap": 0
     },
     {
      "key": "ray-ev",
@@ -1055,16 +1108,20 @@
      "slug": "기아-레이-ev",
      "rank": 4,
      "prev": 4,
-     "year": "2025",
+     "year": "2026",
      "cold": [
-      176.0,
+      167.0,
       176.0
      ],
      "warm": [
-      211.0,
+      210.0,
       211.0
      ],
-     "eff": 5.1
+     "eff": 5.1,
+     "price": 2852,
+     "trim": "라이트",
+     "aid": 457,
+     "swap": 91
     },
     {
      "key": "model-y",
@@ -1075,14 +1132,18 @@
      "prev": 5,
      "year": "2026",
      "cold": [
-      443.0,
+      302.0,
       478.0
      ],
      "warm": [
-      514.0,
+      400.0,
       560.0
      ],
-     "eff": 5.5
+     "eff": 5.5,
+     "price": 4999,
+     "trim": "프리미엄 RWD",
+     "aid": 170,
+     "swap": 34
     },
     {
      "key": "ev5",
@@ -1094,13 +1155,17 @@
      "year": "2026",
      "cold": [
       272.0,
-      330.0
+      374.0
      ],
      "warm": [
       342.0,
-      420.0
+      460.0
      ],
-     "eff": 4.7
+     "eff": 4.7,
+     "price": 4183,
+     "trim": "에어 스탠다드",
+     "aid": 453,
+     "swap": 91
     },
     {
      "key": "torres-evx",
@@ -1109,14 +1174,14 @@
      "slug": "kgm-토레스-evx",
      "rank": 7,
      "prev": 10,
-     "year": "2025",
+     "year": "2026",
      "cold": [
-      354.0,
+      284.0,
       407.0
      ],
      "warm": [
-      421.0,
-      448.0
+      405.0,
+      452.0
      ],
      "eff": 4.7
     },
@@ -1127,7 +1192,7 @@
      "slug": "현대-아이오닉-6",
      "rank": 8,
      "prev": 8,
-     "year": "2025",
+     "year": "2026",
      "cold": [
       351.0,
       453.0
@@ -1136,7 +1201,11 @@
       401.0,
       568.0
      ],
-     "eff": 5.2
+     "eff": 5.2,
+     "price": 4856,
+     "trim": "스탠다드",
+     "aid": 560,
+     "swap": 100
     },
     {
      "key": "ev4",
@@ -1147,14 +1216,18 @@
      "prev": 7,
      "year": "2026",
      "cold": [
-      349.0,
-      376.0
+      291.0,
+      440.0
      ],
      "warm": [
-      431.0,
-      484.0
+      362.0,
+      549.0
      ],
-     "eff": 5.6
+     "eff": 5.6,
+     "price": 4462,
+     "trim": "에어 롱레인지",
+     "aid": 555,
+     "swap": 100
     },
     {
      "key": "ex30",
@@ -1165,14 +1238,18 @@
      "prev": 13,
      "year": "2026",
      "cold": [
-      286.0,
+      280.0,
       309.0
      ],
      "warm": [
       318.0,
       372.0
      ],
-     "eff": 4.9
+     "eff": 4.9,
+     "price": 3991,
+     "trim": "코어",
+     "aid": 247,
+     "swap": 49
     }
    ],
    "gaps": [
@@ -1208,7 +1285,7 @@
      "slug": "현대-더-뉴-아이오닉6-롱레인지",
      "rank": 1,
      "prev": 1,
-     "year": "2025",
+     "year": "2026",
      "cold": [
       351.0,
       453.0
@@ -1217,7 +1294,11 @@
       401.0,
       568.0
      ],
-     "eff": 5.2
+     "eff": 5.2,
+     "price": 4856,
+     "trim": "스탠다드",
+     "aid": 560,
+     "swap": 100
     },
     {
      "key": "ix3",
@@ -1235,7 +1316,11 @@
       472.0,
       653.0
      ],
-     "eff": 4.8
+     "eff": 4.8,
+     "price": 8760,
+     "trim": "50 xDrive",
+     "aid": 285,
+     "swap": 57
     },
     {
      "key": "model-y",
@@ -1246,14 +1331,18 @@
      "prev": 10,
      "year": "2026",
      "cold": [
-      443.0,
+      302.0,
       478.0
      ],
      "warm": [
-      514.0,
+      400.0,
       560.0
      ],
-     "eff": 5.5
+     "eff": 5.5,
+     "price": 4999,
+     "trim": "프리미엄 RWD",
+     "aid": 170,
+     "swap": 34
     },
     {
      "key": "model-3",
@@ -1264,14 +1353,18 @@
      "prev": 5,
      "year": "2026",
      "cold": [
-      365.0,
-      413.0
+      309.0,
+      419.0
      ],
      "warm": [
-      431.0,
-      477.0
+      399.0,
+      551.0
      ],
-     "eff": 5.6
+     "eff": 5.6,
+     "price": 4699,
+     "trim": "RWD",
+     "aid": 168,
+     "swap": 34
     },
     {
      "key": "ev6",
@@ -1282,14 +1375,18 @@
      "prev": 12,
      "year": "2026",
      "cold": [
-      316.0,
-      381.0
+      304.0,
+      391.0
      ],
      "warm": [
       361.0,
-      459.0
+      505.0
      ],
-     "eff": 4.8
+     "eff": 4.8,
+     "price": 4360,
+     "trim": "라이트 스탠다드",
+     "aid": 501,
+     "swap": 100
     },
     {
      "key": "ev4",
@@ -1300,14 +1397,18 @@
      "prev": 8,
      "year": "2026",
      "cold": [
-      349.0,
-      376.0
+      291.0,
+      440.0
      ],
      "warm": [
-      431.0,
-      484.0
+      362.0,
+      549.0
      ],
-     "eff": 5.6
+     "eff": 5.6,
+     "price": 4462,
+     "trim": "에어 롱레인지",
+     "aid": 555,
+     "swap": 100
     },
     {
      "key": "ioniq-9",
@@ -1316,7 +1417,7 @@
      "slug": "현대-아이오닉-9",
      "rank": 15,
      "prev": 18,
-     "year": "2024",
+     "year": "2026",
      "cold": [
       402.0,
       420.0
@@ -1325,7 +1426,11 @@
       503.0,
       542.0
      ],
-     "eff": 4.2
+     "eff": 4.2,
+     "price": 6759,
+     "trim": "기본 트림",
+     "aid": 274,
+     "swap": 55
     },
     {
      "key": "ioniq-5",
@@ -1334,16 +1439,20 @@
      "slug": "현대-아이오닉-5",
      "rank": 19,
      "prev": 29,
-     "year": "2024",
+     "year": "2026",
      "cold": [
       297.0,
       379.0
      ],
      "warm": [
-      368.0,
+      364.0,
       467.0
      ],
-     "eff": 4.9
+     "eff": 4.9,
+     "price": 4735,
+     "trim": "스탠다드",
+     "aid": 483,
+     "swap": 97
     }
    ],
    "gaps": [
@@ -1415,14 +1524,18 @@
      "prev": 1,
      "year": "2026",
      "cold": [
-      354.0,
-      372.0
+      292.0,
+      401.0
      ],
      "warm": [
-      414.0,
-      457.0
+      347.0,
+      510.0
      ],
-     "eff": 5.3
+     "eff": 5.3,
+     "price": 4415,
+     "trim": "에어 롱레인지",
+     "aid": 555,
+     "swap": 100
     },
     {
      "key": "casper-electric",
@@ -1431,7 +1544,7 @@
      "slug": "현대-캐스퍼-일렉트릭",
      "rank": 2,
      "prev": 2,
-     "year": "2024",
+     "year": "2026",
      "cold": [
       227.0,
       254.0
@@ -1440,7 +1553,11 @@
       248.0,
       318.0
      ],
-     "eff": 5.5
+     "eff": 5.5,
+     "price": 2847,
+     "trim": "프리미엄",
+     "aid": 490,
+     "swap": 98
     },
     {
      "key": "ioniq-5",
@@ -1449,16 +1566,20 @@
      "slug": "현대-아이오닉-5",
      "rank": 3,
      "prev": 3,
-     "year": "2024",
+     "year": "2026",
      "cold": [
       297.0,
       379.0
      ],
      "warm": [
-      368.0,
+      364.0,
       467.0
      ],
-     "eff": 4.9
+     "eff": 4.9,
+     "price": 4735,
+     "trim": "스탠다드",
+     "aid": 483,
+     "swap": 97
     },
     {
      "key": "ev6",
@@ -1469,14 +1590,18 @@
      "prev": 4,
      "year": "2026",
      "cold": [
-      316.0,
-      381.0
+      304.0,
+      391.0
      ],
      "warm": [
       361.0,
-      459.0
+      505.0
      ],
-     "eff": 4.8
+     "eff": 4.8,
+     "price": 4360,
+     "trim": "라이트 스탠다드",
+     "aid": 501,
+     "swap": 100
     },
     {
      "key": "model-y",
@@ -1487,14 +1612,18 @@
      "prev": 9,
      "year": "2026",
      "cold": [
-      443.0,
+      302.0,
       478.0
      ],
      "warm": [
-      514.0,
+      400.0,
       560.0
      ],
-     "eff": 5.5
+     "eff": 5.5,
+     "price": 4999,
+     "trim": "프리미엄 RWD",
+     "aid": 170,
+     "swap": 34
     },
     {
      "key": "ev5",
@@ -1506,13 +1635,17 @@
      "year": "2026",
      "cold": [
       272.0,
-      330.0
+      374.0
      ],
      "warm": [
       342.0,
-      420.0
+      460.0
      ],
-     "eff": 4.7
+     "eff": 4.7,
+     "price": 4183,
+     "trim": "에어 스탠다드",
+     "aid": 453,
+     "swap": 91
     },
     {
      "key": "ray-ev",
@@ -1521,16 +1654,20 @@
      "slug": "기아-레이-ev",
      "rank": 7,
      "prev": 14,
-     "year": "2025",
+     "year": "2026",
      "cold": [
-      176.0,
+      167.0,
       176.0
      ],
      "warm": [
-      211.0,
+      210.0,
       211.0
      ],
-     "eff": 5.1
+     "eff": 5.1,
+     "price": 2852,
+     "trim": "라이트",
+     "aid": 457,
+     "swap": 91
     },
     {
      "key": "dolphin",
@@ -1548,7 +1685,11 @@
       307.0,
       354.0
      ],
-     "eff": 5.3
+     "eff": 5.3,
+     "price": 2450,
+     "trim": "기본형",
+     "aid": 0,
+     "swap": 0
     },
     {
      "key": "ioniq-6",
@@ -1557,7 +1698,7 @@
      "slug": "현대-아이오닉-6",
      "rank": 10,
      "prev": 8,
-     "year": "2025",
+     "year": "2026",
      "cold": [
       351.0,
       453.0
@@ -1566,7 +1707,11 @@
       401.0,
       568.0
      ],
-     "eff": 5.2
+     "eff": 5.2,
+     "price": 4856,
+     "trim": "스탠다드",
+     "aid": 560,
+     "swap": 100
     },
     {
      "key": "gv60",
@@ -1575,7 +1720,7 @@
      "slug": "genesis-gv60-2",
      "rank": 11,
      "prev": 10,
-     "year": "2025",
+     "year": "2026",
      "cold": [
       285.0,
       401.0
@@ -1584,7 +1729,11 @@
       346.0,
       491.0
      ],
-     "eff": 4.4
+     "eff": 4.4,
+     "price": 6490,
+     "trim": "스탠다드 2WD",
+     "aid": 285,
+     "swap": 57
     }
    ],
    "gaps": [
@@ -1621,16 +1770,20 @@
      "slug": "현대-아이오닉-5",
      "rank": 1,
      "prev": 1,
-     "year": "2024",
+     "year": "2026",
      "cold": [
       297.0,
       379.0
      ],
      "warm": [
-      368.0,
+      364.0,
       467.0
      ],
-     "eff": 4.9
+     "eff": 4.9,
+     "price": 4735,
+     "trim": "스탠다드",
+     "aid": 483,
+     "swap": 97
     },
     {
      "key": "ev3",
@@ -1641,14 +1794,18 @@
      "prev": 2,
      "year": "2026",
      "cold": [
-      354.0,
-      372.0
+      292.0,
+      401.0
      ],
      "warm": [
-      414.0,
-      457.0
+      347.0,
+      510.0
      ],
-     "eff": 5.3
+     "eff": 5.3,
+     "price": 4415,
+     "trim": "에어 롱레인지",
+     "aid": 555,
+     "swap": 100
     },
     {
      "key": "model-y",
@@ -1659,14 +1816,18 @@
      "prev": 4,
      "year": "2026",
      "cold": [
-      443.0,
+      302.0,
       478.0
      ],
      "warm": [
-      514.0,
+      400.0,
       560.0
      ],
-     "eff": 5.5
+     "eff": 5.5,
+     "price": 4999,
+     "trim": "프리미엄 RWD",
+     "aid": 170,
+     "swap": 34
     },
     {
      "key": "ev5",
@@ -1678,13 +1839,17 @@
      "year": "2026",
      "cold": [
       272.0,
-      330.0
+      374.0
      ],
      "warm": [
       342.0,
-      420.0
+      460.0
      ],
-     "eff": 4.7
+     "eff": 4.7,
+     "price": 4183,
+     "trim": "에어 스탠다드",
+     "aid": 453,
+     "swap": 91
     },
     {
      "key": "ev6",
@@ -1695,14 +1860,18 @@
      "prev": 5,
      "year": "2026",
      "cold": [
-      316.0,
-      381.0
+      304.0,
+      391.0
      ],
      "warm": [
       361.0,
-      459.0
+      505.0
      ],
-     "eff": 4.8
+     "eff": 4.8,
+     "price": 4360,
+     "trim": "라이트 스탠다드",
+     "aid": 501,
+     "swap": 100
     },
     {
      "key": "ev9",
@@ -1711,16 +1880,20 @@
      "slug": "kia-ev9-2",
      "rank": 6,
      "prev": 6,
-     "year": "2024",
+     "year": "2026",
      "cold": [
       307.0,
-      359.0
+      370.0
      ],
      "warm": [
       385.0,
-      421.0
+      508.0
      ],
-     "eff": 4.0
+     "eff": 4.0,
+     "price": 6197,
+     "trim": "라이트 스탠다드",
+     "aid": 237,
+     "swap": 47
     },
     {
      "key": "ex30",
@@ -1731,14 +1904,18 @@
      "prev": 7,
      "year": "2026",
      "cold": [
-      286.0,
+      280.0,
       309.0
      ],
      "warm": [
       318.0,
       372.0
      ],
-     "eff": 4.9
+     "eff": 4.9,
+     "price": 3991,
+     "trim": "코어",
+     "aid": 247,
+     "swap": 49
     },
     {
      "key": "ioniq-9",
@@ -1747,7 +1924,7 @@
      "slug": "현대-아이오닉-9",
      "rank": 9,
      "prev": 9,
-     "year": "2024",
+     "year": "2026",
      "cold": [
       402.0,
       420.0
@@ -1756,7 +1933,11 @@
       503.0,
       542.0
      ],
-     "eff": 4.2
+     "eff": 4.2,
+     "price": 6759,
+     "trim": "기본 트림",
+     "aid": 274,
+     "swap": 55
     },
     {
      "key": "sealion-7",
@@ -1774,7 +1955,11 @@
       384.0,
       398.0
      ],
-     "eff": 4.0
+     "eff": 4.0,
+     "price": 4490,
+     "trim": "RWD",
+     "aid": 0,
+     "swap": 0
     },
     {
      "key": "ix3",
@@ -1792,7 +1977,11 @@
       472.0,
       653.0
      ],
-     "eff": 4.8
+     "eff": 4.8,
+     "price": 8760,
+     "trim": "50 xDrive",
+     "aid": 285,
+     "swap": 57
     }
    ],
    "gaps": [
@@ -1816,14 +2005,18 @@
      "prev": 1,
      "year": "2026",
      "cold": [
-      443.0,
+      302.0,
       478.0
      ],
      "warm": [
-      514.0,
+      400.0,
       560.0
      ],
-     "eff": 5.5
+     "eff": 5.5,
+     "price": 4999,
+     "trim": "프리미엄 RWD",
+     "aid": 170,
+     "swap": 34
     },
     {
      "key": "ex30",
@@ -1834,14 +2027,18 @@
      "prev": 2,
      "year": "2026",
      "cold": [
-      286.0,
+      280.0,
       309.0
      ],
      "warm": [
       318.0,
       372.0
      ],
-     "eff": 4.9
+     "eff": 4.9,
+     "price": 3991,
+     "trim": "코어",
+     "aid": 247,
+     "swap": 49
     },
     {
      "key": "model-3",
@@ -1852,14 +2049,18 @@
      "prev": 3,
      "year": "2026",
      "cold": [
-      365.0,
-      413.0
+      309.0,
+      419.0
      ],
      "warm": [
-      431.0,
-      477.0
+      399.0,
+      551.0
      ],
-     "eff": 5.6
+     "eff": 5.6,
+     "price": 4699,
+     "trim": "RWD",
+     "aid": 168,
+     "swap": 34
     },
     {
      "key": "polestar-4",
@@ -1871,13 +2072,17 @@
      "year": "2026",
      "cold": [
       359.0,
-      427.0
+      431.0
      ],
      "warm": [
-      430.0,
+      395.0,
       511.0
      ],
-     "eff": 4.2
+     "eff": 4.2,
+     "price": 6690,
+     "trim": "리어 모터",
+     "aid": 181,
+     "swap": 36
     },
     {
      "key": "ix3",
@@ -1895,7 +2100,11 @@
       472.0,
       653.0
      ],
-     "eff": 4.8
+     "eff": 4.8,
+     "price": 8760,
+     "trim": "50 xDrive",
+     "aid": 285,
+     "swap": 57
     },
     {
      "key": "model-x",
@@ -1907,11 +2116,11 @@
      "year": "2023",
      "cold": [
       320.0,
-      357.0
+      421.0
      ],
      "warm": [
       439.0,
-      478.0
+      499.0
      ],
      "eff": 4.0
     },
@@ -1931,7 +2140,11 @@
       307.0,
       354.0
      ],
-     "eff": 5.3
+     "eff": 5.3,
+     "price": 2450,
+     "trim": "기본형",
+     "aid": 0,
+     "swap": 0
     },
     {
      "key": "sealion-7",
@@ -1949,7 +2162,11 @@
       384.0,
       398.0
      ],
-     "eff": 4.0
+     "eff": 4.0,
+     "price": 4490,
+     "trim": "RWD",
+     "aid": 0,
+     "swap": 0
     },
     {
      "key": "bmw-i5",
@@ -1958,7 +2175,7 @@
      "slug": "bmw-i5-2",
      "rank": 11,
      "prev": 12,
-     "year": "2025",
+     "year": "2026",
      "cold": [
       325.0,
       356.0
@@ -1978,14 +2195,18 @@
      "prev": 13,
      "year": "2026",
      "cold": [
-      348.0,
+      296.0,
       348.0
      ],
      "warm": [
-      446.0,
+      424.0,
       446.0
      ],
-     "eff": 4.9
+     "eff": 4.9,
+     "price": 6041,
+     "trim": "프로",
+     "aid": 432,
+     "swap": 86
     }
    ],
    "gaps": [
@@ -2022,7 +2243,7 @@
      "slug": "현대-캐스퍼-일렉트릭",
      "rank": 1,
      "prev": 1,
-     "year": "2024",
+     "year": "2026",
      "cold": [
       227.0,
       254.0
@@ -2031,7 +2252,11 @@
       248.0,
       318.0
      ],
-     "eff": 5.5
+     "eff": 5.5,
+     "price": 2847,
+     "trim": "프리미엄",
+     "aid": 490,
+     "swap": 98
     },
     {
      "key": "ray-ev",
@@ -2040,16 +2265,20 @@
      "slug": "기아-레이-ev",
      "rank": 2,
      "prev": 2,
-     "year": "2025",
+     "year": "2026",
      "cold": [
-      176.0,
+      167.0,
       176.0
      ],
      "warm": [
-      211.0,
+      210.0,
       211.0
      ],
-     "eff": 5.1
+     "eff": 5.1,
+     "price": 2852,
+     "trim": "라이트",
+     "aid": 457,
+     "swap": 91
     },
     {
      "key": "dolphin",
@@ -2067,7 +2296,11 @@
       307.0,
       354.0
      ],
-     "eff": 5.3
+     "eff": 5.3,
+     "price": 2450,
+     "trim": "기본형",
+     "aid": 0,
+     "swap": 0
     },
     {
      "key": "ev3",
@@ -2078,14 +2311,18 @@
      "prev": 4,
      "year": "2026",
      "cold": [
-      354.0,
-      372.0
+      292.0,
+      401.0
      ],
      "warm": [
-      414.0,
-      457.0
+      347.0,
+      510.0
      ],
-     "eff": 5.3
+     "eff": 5.3,
+     "price": 4415,
+     "trim": "에어 롱레인지",
+     "aid": 555,
+     "swap": 100
     },
     {
      "key": "kona-electric",
@@ -2094,7 +2331,7 @@
      "slug": "현대-코나-일렉트릭",
      "rank": 5,
      "prev": 5,
-     "year": "2023",
+     "year": "2025",
      "cold": [
       269.0,
       342.0
@@ -2103,7 +2340,11 @@
       313.0,
       419.0
      ],
-     "eff": 5.3
+     "eff": 5.3,
+     "price": 4152,
+     "trim": "스탠다드",
+     "aid": 437,
+     "swap": 87
     },
     {
      "key": "ex30",
@@ -2114,14 +2355,18 @@
      "prev": 6,
      "year": "2026",
      "cold": [
-      286.0,
+      280.0,
       309.0
      ],
      "warm": [
       318.0,
       372.0
      ],
-     "eff": 4.9
+     "eff": 4.9,
+     "price": 3991,
+     "trim": "코어",
+     "aid": 247,
+     "swap": 49
     },
     {
      "key": "niro-ev",
@@ -2130,13 +2375,13 @@
      "slug": "기아-니로-ev",
      "rank": 8,
      "prev": 8,
-     "year": "2022",
+     "year": "2025",
      "cold": [
       303.0,
-      353.0
+      303.0
      ],
      "warm": [
-      393.0,
+      404.0,
       404.0
      ],
      "eff": 5.3
@@ -2151,13 +2396,17 @@
      "year": "2026",
      "cold": [
       272.0,
-      330.0
+      374.0
      ],
      "warm": [
       342.0,
-      420.0
+      460.0
      ],
-     "eff": 4.7
+     "eff": 4.7,
+     "price": 4183,
+     "trim": "에어 스탠다드",
+     "aid": 453,
+     "swap": 91
     },
     {
      "key": "mini-cooper-se",
@@ -2175,7 +2424,11 @@
       320.0,
       320.0
      ],
-     "eff": 5.3
+     "eff": 5.3,
+     "price": 5250,
+     "trim": "클래식",
+     "aid": 396,
+     "swap": 79
     }
    ],
    "gaps": [
@@ -2228,28 +2481,384 @@
  ],
  "fuel": [
   {
-   "name": "쏘나타 휘발유",
+   "name": "아반떼",
+   "full": "현대 아반떼",
+   "slug": "현대-아반떼",
+   "cat": "products-vehicles-cars",
+   "kind": "gas",
+   "rank": 1,
+   "eff": 13.7,
+   "price": 2398
+  },
+  {
+   "name": "셀토스",
+   "full": "기아 셀토스",
+   "slug": "기아-셀토스",
+   "cat": "products-vehicles-suvs",
+   "kind": "gas",
+   "rank": 1,
+   "eff": 11.7,
+   "price": 2575
+  },
+  {
+   "name": "G80",
+   "full": "제네시스 G80",
+   "slug": "제네시스-g80",
+   "cat": "products-vehicles-cars",
+   "kind": "gas",
+   "rank": 2,
+   "eff": 9.8,
+   "price": 6185
+  },
+  {
+   "name": "팰리세이드",
+   "full": "Hyundai Palisade",
+   "slug": "hyundai-palisade-2",
+   "cat": "products-vehicles-suvs",
+   "kind": "gas",
+   "rank": 2,
+   "eff": 8.6,
+   "price": 4478
+  },
+  {
+   "name": "모닝",
+   "full": "기아 모닝",
+   "slug": "기아-모닝",
+   "cat": "products-vehicles-cars",
+   "kind": "gas",
+   "rank": 3,
+   "eff": 14.7,
+   "price": 1386
+  },
+  {
+   "name": "쏘렌토",
+   "full": "기아 쏘렌토",
+   "slug": "기아-쏘렌토",
+   "cat": "products-vehicles-suvs",
+   "kind": "gas",
+   "rank": 3,
+   "eff": 10.1,
+   "price": 3641
+  },
+  {
+   "name": "K8",
+   "full": "기아 K8",
+   "slug": "기아-k8",
+   "cat": "products-vehicles-cars",
+   "kind": "gas",
+   "rank": 4,
+   "eff": 10.3,
+   "price": 3731
+  },
+  {
+   "name": "싼타페",
+   "full": "현대 싼타페",
+   "slug": "현대-싼타페",
+   "cat": "products-vehicles-suvs",
+   "kind": "gas",
+   "rank": 4,
+   "eff": 10.1,
+   "price": 3856
+  },
+  {
+   "name": "아반떼 하이브리드",
+   "full": "현대 아반떼 하이브리드",
+   "slug": "현대-아반떼-하이브리드",
+   "cat": "products-vehicles-cars",
+   "kind": "hev",
+   "rank": 5,
+   "eff": 20.4,
+   "price": 2942
+  },
+  {
+   "name": "니로 하이브리드",
+   "full": "기아 니로 하이브리드",
+   "slug": "기아-니로-하이브리드",
+   "cat": "products-vehicles-suvs",
+   "kind": "hev",
+   "rank": 5,
+   "eff": 19.4,
+   "price": 2927
+  },
+  {
+   "name": "그랜저",
+   "full": "현대 그랜저",
+   "slug": "현대-그랜저",
+   "cat": "products-vehicles-cars",
+   "kind": "gas",
+   "rank": 6,
+   "eff": 10.2,
+   "price": 4245
+  },
+  {
+   "name": "스포티지",
+   "full": "기아 스포티지",
+   "slug": "기아-스포티지",
+   "cat": "products-vehicles-suvs",
+   "kind": "gas",
+   "rank": 6,
+   "eff": 11.4,
+   "price": 2944
+  },
+  {
+   "name": "레이",
+   "full": "기아 레이",
+   "slug": "기아-레이",
+   "cat": "products-vehicles-cars",
+   "kind": "gas",
+   "rank": 7,
+   "eff": 12.8,
+   "price": 1480
+  },
+  {
+   "name": "트랙스 크로스오버",
+   "full": "쉐보레 트랙스 크로스오버",
+   "slug": "쉐보레-트랙스-크로스오버",
+   "cat": "products-vehicles-suvs",
+   "kind": "gas",
+   "rank": 7,
+   "eff": 12.3,
+   "price": 2199
+  },
+  {
+   "name": "캐스퍼",
+   "full": "캐스퍼",
+   "slug": "캐스퍼",
+   "cat": "products-vehicles-cars",
+   "kind": "gas",
+   "rank": 8,
+   "eff": 13.4,
+   "price": 1546
+  },
+  {
+   "name": "투싼",
+   "full": "현대 투싼",
+   "slug": "현대-투싼",
+   "cat": "products-vehicles-suvs",
+   "kind": "gas",
+   "rank": 8,
+   "eff": 10.9,
+   "price": 3140
+  },
+  {
+   "name": "K5",
+   "full": "기아 K5",
+   "slug": "기아-k5",
+   "cat": "products-vehicles-cars",
+   "kind": "gas",
+   "rank": 9,
+   "eff": 12.6,
+   "price": 2763
+  },
+  {
+   "name": "쏘렌토 하이브리드",
+   "full": "기아 쏘렌토 하이브리드",
+   "slug": "기아-쏘렌토-하이브리드",
+   "cat": "products-vehicles-suvs",
+   "kind": "hev",
+   "rank": 9,
+   "eff": 14.3,
+   "price": 3963
+  },
+  {
+   "name": "쏘나타",
    "full": "현대 쏘나타",
    "slug": "현대-쏘나타",
    "cat": "products-vehicles-cars",
+   "kind": "gas",
    "rank": 10,
-   "eff": 12.4
+   "eff": 12.4,
+   "price": 2876
+  },
+  {
+   "name": "K5 하이브리드",
+   "full": "기아 K5 하이브리드",
+   "slug": "기아-k5-하이브리드",
+   "cat": "products-vehicles-cars",
+   "kind": "hev",
+   "rank": 11,
+   "eff": 18.6,
+   "price": 3334
+  },
+  {
+   "name": "BMW X3",
+   "full": "BMW X3",
+   "slug": "bmw-x3-2",
+   "cat": "products-vehicles-suvs",
+   "kind": "gas",
+   "rank": 11,
+   "eff": 10.9,
+   "price": 7040
   },
   {
    "name": "쏘나타 하이브리드",
    "full": "현대 쏘나타 하이브리드",
    "slug": "현대-쏘나타-하이브리드",
    "cat": "products-vehicles-cars",
+   "kind": "hev",
    "rank": 12,
-   "eff": 18.2
+   "eff": 18.2,
+   "price": 3328
   },
   {
-   "name": "쏘렌토 하이브리드",
-   "full": "기아 쏘렌토",
-   "slug": "기아-쏘렌토",
+   "name": "코나",
+   "full": "현대 코나",
+   "slug": "현대-코나",
    "cat": "products-vehicles-suvs",
-   "rank": 3,
-   "eff": 14.3
+   "kind": "gas",
+   "rank": 12,
+   "eff": 12.4,
+   "price": 2393
+  },
+  {
+   "name": "벤츠 E클래스",
+   "full": "메르세데스-벤츠 E클래스",
+   "slug": "메르세데스-벤츠-e클래스",
+   "cat": "products-vehicles-cars",
+   "kind": "gas",
+   "rank": 13,
+   "eff": 12.4,
+   "price": 7750
+  },
+  {
+   "name": "그랜저 하이브리드",
+   "full": "현대 그랜저 하이브리드",
+   "slug": "현대-그랜저-하이브리드",
+   "cat": "products-vehicles-cars",
+   "kind": "hev",
+   "rank": 14,
+   "eff": 17.2,
+   "price": 4833
+  },
+  {
+   "name": "스포티지 하이브리드",
+   "full": "기아 스포티지 하이브리드",
+   "slug": "기아-스포티지-하이브리드",
+   "cat": "products-vehicles-suvs",
+   "kind": "hev",
+   "rank": 14,
+   "eff": 15.4,
+   "price": 3436
+  },
+  {
+   "name": "코나 하이브리드",
+   "full": "현대 코나 하이브리드",
+   "slug": "현대-코나-하이브리드",
+   "cat": "products-vehicles-suvs",
+   "kind": "hev",
+   "rank": 15,
+   "eff": 18.9,
+   "price": 2938
+  },
+  {
+   "name": "BMW 5시리즈",
+   "full": "BMW 5시리즈",
+   "slug": "bmw-5시리즈",
+   "cat": "products-vehicles-cars",
+   "kind": "gas",
+   "rank": 15,
+   "eff": 12.1,
+   "price": 7200
+  },
+  {
+   "name": "K8 하이브리드",
+   "full": "기아 K8 하이브리드",
+   "slug": "기아-k8-하이브리드",
+   "cat": "products-vehicles-cars",
+   "kind": "hev",
+   "rank": 16,
+   "eff": 17.0,
+   "price": 4267
+  },
+  {
+   "name": "카니발",
+   "full": "기아 카니발",
+   "slug": "기아-카니발",
+   "cat": "products-vehicles-suvs",
+   "kind": "gas",
+   "rank": 16,
+   "eff": 8.8,
+   "price": 3686
+  },
+  {
+   "name": "볼보 XC60",
+   "full": "볼보 XC60",
+   "slug": "볼보-xc60",
+   "cat": "products-vehicles-suvs",
+   "kind": "gas",
+   "rank": 17,
+   "eff": 10.4,
+   "price": 6570
+  },
+  {
+   "name": "싼타페 하이브리드",
+   "full": "Hyundai Santa Fe Hybrid",
+   "slug": "hyundai-santa-fe-hybrid",
+   "cat": "products-vehicles-suvs",
+   "kind": "hev",
+   "rank": 18,
+   "eff": 14.4,
+   "price": 4214
+  },
+  {
+   "name": "베뉴",
+   "full": "현대 베뉴",
+   "slug": "현대-베뉴",
+   "cat": "products-vehicles-suvs",
+   "kind": "gas",
+   "rank": 19,
+   "eff": 13.5,
+   "price": 1994
+  },
+  {
+   "name": "투싼 하이브리드",
+   "full": "현대 투싼 하이브리드",
+   "slug": "현대-투싼-하이브리드",
+   "cat": "products-vehicles-suvs",
+   "kind": "hev",
+   "rank": 21,
+   "eff": 15.4,
+   "price": 3615
+  },
+  {
+   "name": "캠리 하이브리드",
+   "full": "토요타 캠리 하이브리드",
+   "slug": "토요타-캠리-하이브리드",
+   "cat": "products-vehicles-cars",
+   "kind": "hev",
+   "rank": 22,
+   "eff": 17.1,
+   "price": 4843
+  },
+  {
+   "name": "팰리세이드 하이브리드",
+   "full": "Hyundai Palisade Hybrid",
+   "slug": "hyundai-palisade-hybrid-2",
+   "cat": "products-vehicles-suvs",
+   "kind": "hev",
+   "rank": 25,
+   "eff": 11.9,
+   "price": 5077
+  },
+  {
+   "name": "프리우스",
+   "full": "토요타 프리우스",
+   "slug": "토요타-프리우스",
+   "cat": "products-vehicles-cars",
+   "kind": "hev",
+   "rank": 25,
+   "eff": 20.0,
+   "price": 4530
+  },
+  {
+   "name": "셀토스 하이브리드",
+   "full": "기아 셀토스 하이브리드",
+   "slug": "기아-셀토스-하이브리드",
+   "cat": "products-vehicles-suvs",
+   "kind": "hev",
+   "rank": 26,
+   "eff": 18.7,
+   "price": 2973
   }
  ]
 }
