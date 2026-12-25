@@ -53,13 +53,15 @@ async function bus(a, b) {
     return f ? { fare: f, min: Math.round(r.totalTime / 60) } : null
   } catch { return null }
 }
+// 역을 오가는 길이 열차로 가는 길의 3분의 2를 넘으면 기차로 다니는 길이 아니다 (서울역에서 용산역까지 타고 성남으로 가는 짝)
+export const worth = (a, b) => Math.hypot((a.x - b.x) * 88.8, (a.y - b.y) * 111) > 1.5 * (a.km + b.km)
 // 역까지 가는 시간(대략 1km에 2분), 열차 시간, 기다리는 시간(하루 18시간 배차 간격의 절반, 많아야 1시간)을 더해 가장 빠른 짝
 const door = t => t.min + 2 * (t.from.km + t.to.km) + Math.min(60, 540 / t.count)
 export const pickTrain = l => l.reduce((x, y) => door(y) < door(x) ? y : x)
 export default route(async b => {
   const h = point(b.home), w = point(b.work), date = weekday()
   const [A, B] = await Promise.all([near(h), near(w)])
-  const pairs = A.flatMap(a => B.filter(c => c.n !== a.n).map(c => [a, c]))
+  const pairs = A.flatMap(a => B.filter(c => c.n !== a.n && worth(a, c)).map(c => [a, c]))
   const got = await Promise.allSettled(pairs.map(([a, c]) => trains(a, c, date)))
   const ok = got.flatMap(g => g.status === 'fulfilled' && g.value ? [g.value] : [])
   // 일부라도 읽지 못했으면 기차가 없다고 말하지 않는다

@@ -12,7 +12,7 @@ export function weekdays(now = Date.now()) {
 }
 async function mean(a, b, hour, days) {
   const got = await Promise.allSettled(days.map(async d => {
-    const j = await kakao('https://apis-navi.kakaomobility.com/v1/future/directions', { origin: `${a.x},${a.y}`, destination: `${b.x},${b.y}`, departure_time: d + hour, priority: 'RECOMMEND', avoid: 'ferries', summary: 'true' })
+    const j = await kakao('https://apis-navi.kakaomobility.com/v1/future/directions', { origin: `${a.x},${a.y}`, destination: `${b.x},${b.y}`, departure_time: d + hour, priority: 'RECOMMEND', avoid: 'ferries', roadevent: 1, summary: 'true' })
     return j.routes[0].summary.duration / 60
   }))
   const v = got.filter(r => r.status === 'fulfilled' && r.value > 0).map(r => r.value)

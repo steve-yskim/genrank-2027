@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { best, driveCost, farOrder, judge, legText, payback, posAt, reach, span, stopAt, trainCost, burden, decide, extra, fade, life, tollCut, waiting } from '../src/logic.js'
-import { few, pickTrain, weekday } from '../api/train.js'
+import { few, pickTrain, weekday, worth } from '../api/train.js'
+import { why } from '../api/commute.js'
 import { nextDay } from '../api/weather.js'
 import { calendar, monday } from '../src/alarm.js'
 test('월요일 알림', () => {
@@ -107,3 +108,8 @@ test('전기차 통행료 할인은 2027년 말까지, 많아야 한 해만 받�
   assert.ok(Math.abs(tollCut(10000, 20, 5, at('2027-07-02')).mean - 4000) < 50)
   assert.deepEqual(tollCut(10000, 20, 5, at('2028-01-02')), { month: 0, mean: 0 })
 })
+test('역까지 가는 길이 더 긴 기차는 뺀다', () => {
+  const seoul = { x: 126.97, y: 37.555, km: 1 }, yongsan = { x: 126.965, y: 37.53, km: 20 }, daejeon = { x: 127.434, y: 36.332, km: 1 }
+  assert.equal(worth(seoul, yongsan), false); assert.equal(worth(seoul, daejeon), true)
+})
+test('길을 못 찾은 까닭', () => { assert.deepEqual([1, 104, 105, 102, undefined].map(why), ['no_route', 'same', 'no_road', 'no_road', 'no_route']) })
