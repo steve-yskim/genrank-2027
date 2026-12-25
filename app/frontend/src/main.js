@@ -110,7 +110,8 @@ function begin() {
   const s0 = $('#status'); s0.style.minHeight = ''
   if (narrow.matches) { status(verdict()); s0.style.minHeight = s0.offsetHeight + 'px' }
   const t0 = performance.now(), ms = 7000
-  status(`${cars.length}대가 함께 출발했습니다.<small>${ask.value ? '' : `편도 ${FAR}km ${go.km >= FAR ? '이상은' : '미만은'} `}${list.slug ? `“${esc(list.text)}”` : '전기차 종합'} 순위의 차로 달립니다.</small>`)
+  // 휴대폰은 결론이 나올 표지판에서 거리 숫자가 올라간다. 숫자는 화면 낭독기가 읽지 않는다
+  status(`${narrow.matches ? `<span class="pick" aria-hidden="true"><span id="leg">출근길</span><em id="km">0km</em></span> <span class="rest">${cars.length}대가 함께 달립니다</span>` : `${cars.length}대가 함께 출발했습니다.`}<small>${ask.value ? '' : `편도 ${FAR}km ${go.km >= FAR ? '이상은' : '미만은'} `}${list.slug ? `“${esc(list.text)}”` : '전기차 종합'} 순위의 차로 달립니다.</small>`)
   const tick = t => { const f = Math.min(1, (t - t0) / ms); frame(total() * f); if (f < 1) raf = requestAnimationFrame(tick); else finish() }
   raf = requestAnimationFrame(tick)
 }
@@ -129,7 +130,9 @@ function frame(d) {
       : st === 'trim' ? `<b>트림에 따라, ${at}</b><small>${esc(names[i] ?? '')} <span class="r">(${r})</span></small>`
       : st === 'back' ? `<b>돌아옴</b><small>${Math.floor(j.lo - limit)}km 넘게 남음 <span class="r">(${r})</span></small>` : `<b>${when} ${r}</b><small>&nbsp;</small>`
   })
-  $('#odo').textContent = home ? `왕복 ${Math.round(T)}km, 통행료 ${(route.go.toll + route.back.toll).toLocaleString()}원` : d < route.go.km ? `출근길 ${Math.round(d)}km` : `퇴근길 ${Math.round(d - route.go.km)}km`
+  const out = d < route.go.km, leg = out ? '출근길' : '퇴근길', km = `${Math.round(out ? d : d - route.go.km)}km`, big = $('#km')
+  if (big) { big.textContent = km; $('#leg').textContent = leg }
+  $('#odo').textContent = home ? `왕복 ${Math.round(T)}km, 통행료 ${(route.go.toll + route.back.toll).toLocaleString()}원` : big ? '' : `${leg} ${km}`
   drawMap()
 }
 // 줄을 새 순서로 놓는다. slide면 원래 자리에서 미끄러져 온다
@@ -173,8 +176,7 @@ const halt = () => pickd == null ? farOrder(js).find(i => js[i].at != null) : un
 const nextText = () => { $('#next').textContent = onCost() ? '멈추는 곳 보기' : halt() != null ? '가는 길 충전소 찾기' : '한 달 비용 보기' }
 $('#next').onclick = () => {
   if (!onCost() && halt() != null) return near(halt())
-  const t = tabs[onCost() ? 0 : 1]; show(t); t.focus({ preventScroll: true })
-  if (narrow.matches) $('.tabs').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' })
+  const t = tabs[onCost() ? 0 : 1]; show(t); t.focus({ preventScroll: true }); toPanel(true)
 }
 $('#status').onclick = e => { if (e.target.closest('.all')) { ask.value = 'all'; again() } }
 $('#lanes').onclick = e => { const b = e.target.closest('.near'); if (b) near(b.closest('.lane').dataset.i) }
@@ -209,7 +211,7 @@ function costs() {
   rows.sort((a, b) => a.c - b.c)
   const max = rows.at(-1).c, t = rows.find(r => r.t), car = rows.find(r => r.best) ?? rows.find(r => !r.t && !r.ref) ?? rows.find(r => !r.t)
   $('#cost-h').textContent = t && car ? (t.c < car.c ? `기차가 ${car.n}보다 한 달 ${man(car.c - t.c)} 쌉니다` : `${car.n}, 기차보다 한 달 ${man(t.c - car.c)} 쌉니다`) : '한 달에 드는 돈'
-  $('#bars').innerHTML = rows.map(r => `<li class="${r.t ? 't' : r.ref ? 'ref' : r.best ? 'best' : ''}"><div><b>${esc(r.n)}</b><small>${r.u ? `<a href="${G}e/${encodeURIComponent(r.u)}">${esc(r.d)}</a>` : esc(r.d)}${r.best ? ' <em>이 길 추천</em>' : ''}</small></div><div class="v"><i style="width:calc((100% - 92px) * ${(r.c / max).toFixed(3)})"></i>${man(r.c)}</div></li>`).join('')
+  $('#bars').innerHTML = rows.map(r => `<li class="${r.t ? 't' : r.ref ? 'ref' : r.best ? 'best' : ''}"><div><b>${esc(r.n)}</b><small>${r.u ? `<a href="${G}e/${encodeURIComponent(r.u)}">${esc(r.d)}</a>` : esc(r.d)}${r.best ? ' <em>이 길 추천</em>' : ''}</small></div><div class="v"><i style="--w:${(r.c / max).toFixed(3)}"></i><span>${man(r.c)}</span></div></li>`).join('')
   $('#cost-note').textContent = `${note}${cars.length > ev.length ? `길에서 멈추는 전기차 ${cars.length - ev.length}대는 뺐습니다. ` : ''}차값과 보험료도 뺐습니다. 이 사이트의 계산입니다.`
 }
 for (const id of ['days', 'park', 'unit', 'last']) $('#' + id).oninput = costs
@@ -272,11 +274,12 @@ $('#png').onclick = () => {
   c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = '겨울 출근길.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000) })
 }
 $('#cost-how').textContent = `차 비용은 연료비, 통행료, 넣은 주차료를 더한 값입니다. 휘발유는 1L ${P.gas.toLocaleString()}원(오피넷 전국 평균, ${P.gasDate.replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3')}), 전기는 공공 충전요금 완속 ${P.slow}원과 초급속 ${P.fast}원, 연비는 한국에너지공단 표시연비로, 트림이 3개 이상 등록된 가장 최근 연도의 평균입니다(그런 해가 없으면 최근 연도). 난방을 쓰는 겨울에는 더 듭니다. 기차 요금은 다음 평일 열차의 어른 요금(국토교통부 TAGO 열차정보)입니다.`
-// 탭
+// 탭. 휴대폰에서는 위에 붙어 있으므로, 누르면 그 탭의 처음으로 간다
+function toPanel(always) { const y = $('.top').getBoundingClientRect().bottom + scrollY + 12; if (narrow.matches && (always || scrollY > y)) scrollTo({ top: y, behavior: calm.matches ? 'auto' : 'smooth' }) }
 const tabs = [...document.querySelectorAll('[role=tab]')]
 function show(t) { for (const x of tabs) { const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; $('#' + x.getAttribute('aria-controls')).hidden = !on } nextText() }
 tabs.forEach((t, i) => {
-  t.onclick = () => show(t)
+  t.onclick = () => { show(t); toPanel() }
   t.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; show(n); n.focus() } }
 })
 $('#f').addEventListener('submit', () => show(tabs[0]))
