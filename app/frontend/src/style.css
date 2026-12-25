@@ -773,8 +773,7 @@ dialog button {
   width: calc((100% - 92px) * var(--w));
   height: 12px;
   --bar: #76807b;
-  /* 진한 부분은 달리는 데 드는 돈, 옅은 부분은 차값 */
-  background: linear-gradient(90deg,var(--bar) calc(100% - var(--c,0%)),color-mix(in srgb,var(--bar) 38%,#fff) 0);
+  background: var(--bar);
   border-radius: 6px;
 }
 
@@ -2039,6 +2038,12 @@ body:not(.intro) #intro {
   /* 이름 아래 글이 없어도 순위가 놓일 줄은 비워 둔다 */
   #end td:first-child small:empty::after {
     content: "\a0";
+  }
+
+  /* 차값은 금액 아랫줄에. 옆의 차이 금액과 겹치지 않게 한다 */
+  #end td:nth-child(3) small {
+    display: block;
+    margin-left: 0;
   }
 
   #end .rank:not(.none)::before {

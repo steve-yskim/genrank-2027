@@ -27,7 +27,7 @@ const found = d => {
 }
 // 지난주와 순위가 달라진 차
 export const moves = cars => cars.filter(c => c.prev && c.prev !== c.rank).map(c => `${esc(c.name)} ${c.prev}→${c.rank}위`)
-// 예시 길(서울시청~대전광역시청)이 편도 100km를 넘으므로 첫 화면도 장거리 질문의 차로 시작한다
+// 첫 HTML에 넣는 장거리 질문의 차 목록. 편도 100km 이상일 때도 자동으로 이 목록을 쓴다
 export const longList = d => d.lists.find(l => l.slug === LONG) ?? d
 // 첫 HTML에 들어가는 조각
 export const shell = d => ({
