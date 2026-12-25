@@ -349,6 +349,7 @@ dialog button {
 }
 
 #odo {
+  text-align: right;
   font-size: 15px;
   font-weight: 500;
   min-height: 24px;
@@ -2393,7 +2394,7 @@ body:not(.intro) #intro {
 /* 유지비와 결론의 흰 칸은 왕복 탭의 지도와 목록을 합친 너비와 같다 */
 @media (min-width:1280px) {
   #p-stop {
-    grid-template-columns: minmax(210px,1fr) minmax(0,920px);
+    grid-template-columns: minmax(210px,1fr) minmax(0,max(920px,60%));
     gap: 18px;
   }
 
