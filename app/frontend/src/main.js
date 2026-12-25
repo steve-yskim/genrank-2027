@@ -1,5 +1,5 @@
 import data from './data/cars.json'
-import { best, burden, COLD, decide, driveCost, eun, extra, fade, FARMIN, farOrder, judge, legText, life, LIFE, payback, posAt, ro, span, SPARE, tollCut, trainCost, waiting } from './logic.js'
+import { best, burden, COLD, decide, driveCost, eun, extra, fade, FARMIN, farOrder, judge, legText, life, LIFE, payback, posAt, ro, span, tollCut, trainCost, waiting } from './logic.js'
 import { copyImage, copyTable, table } from './copy.js'
 import { esc, FAR, G, lanesHtml, longList, moves, range, source } from './render.js'
 
@@ -154,7 +154,7 @@ function frame(d) {
   })
   const out = d < route.go.km, leg = out ? '출근길' : '퇴근길', km = `${Math.round(out ? d : d - route.go.km)}km`, big = $('#km')
   if (big) { big.textContent = km; $('#leg').textContent = leg }
-  $('#odo').textContent = home ? `왕복 ${Math.round(T)}km, 통행료 ${(route.go.toll + route.back.toll).toLocaleString()}원` : big ? '' : `${leg} ${km}`
+  $('#odo').textContent = `왕복 ${Math.round(T)}km, 통행료 ${(route.go.toll + route.back.toll).toLocaleString()}원`
   drawMap()
 }
 // 줄을 새 순서로 놓는다. slide면 원래 자리에서 미끄러져 온다
@@ -171,16 +171,16 @@ function arrange(order, slide) {
 // 결론 한 줄과 까닭
 function verdict() {
   const c = s => js.filter(j => j.state === s).length, stop = c('stop'), trim = c('trim'), n = js.length
-  const b = best(js, need()), left = i => Math.floor(js[i].lo - need())
-  pickd = b != null && left(b) >= SPARE ? b : null // 여유가 모자란 차는 권하지 않는다
-  const far = farOrder(js)[0], end = j => j.at == null ? `${Math.floor(j.lo - need())}km만 남습니다` : `${legText(j.at, route.go.km)}에서 ${j.state === 'trim' ? '트림에 따라 ' : ''}멈춥니다`
+  const left = i => Math.floor(js[i].lo - need())
+  pickd = best(js)
+  const far = farOrder(js)[0], end = j => `${legText(j.at, route.go.km)}에서 ${j.state === 'trim' ? '트림에 따라 ' : ''}멈춥니다`
   const head = stop ? `${n}대 중 ${stop}대는 돌아오지 못${trim ? `하고, ${trim}대는 트림에 따라 다릅니다` : '합니다'}` : trim ? `${n}대 중 ${trim}대는 트림에 따라 멈춥니다` : `${n}대 모두 돌아옵니다`
   // 종합 순위가 아닌 질문으로 달릴 때도 종합 1위가 이 길에서 어떻게 되는지 알려 준다
   const t = list.slug ? judge(data.cars[0], route.go.km, route.back.km, opt()) : null
   const same1 = t && data.cars[0].key === cars[0].key
-  const tail = t && !same1 ? ` 종합 1위 ${esc(data.cars[0].name)}${t.at == null && t.lo - need() >= SPARE ? '도 돌아옵니다' : `${eun(data.cars[0].name)} ${end(t)}`}.` : ''
-  const why = b != null && pickd == null ? `가장 나은 ${esc(cars[b].name)}도 ${left(b)}km만 남습니다. 가는 길에 충전하세요.` : pickd == null ? `가장 멀리 가는 ${esc(cars[far].name)}도 ${legText(js[far].at, route.go.km)}에서 ${js[far].state === 'stop' ? '멈춥니다' : '멈출 수 있습니다'}.` : `${head}. ${esc(cars[pickd].name)}${eun(cars[pickd].name)} ${list.slug ? '이 질문' : '종합'} 순위 ${cars[pickd].rank}위${pickd ? `이고, ${cars[0].rank}위 ${esc(cars[0].name)}${eun(cars[0].name)} ${end(js[0])}` : '입니다'}.`
-  return `${pickd != null ? `GenRank.com 전기차 추천 중에 왕복되고 순위가 가장 높은 것은 <em>${esc(cars[pickd].name)}</em>, ${left(pickd)}km 넘게 남음` : stop === n ? `${n}대 모두 충전 없이는 못 돌아옵니다` : b != null ? '여유 있게 돌아오는 차가 없습니다' : '확실히 돌아오는 차가 없습니다'}<small>${$('#workCharge').checked ? '집과 직장에서 충전하면' : '집에서만 충전하면'} ${why}${opt().season === 'temp' && temp.temp < COLD ? ' 영하 7도 아래라 실제로는 더 짧을 수 있습니다.' : ''}${stale()}${tail}</small>`
+  const tail = t && !same1 ? ` 종합 1위 ${esc(data.cars[0].name)}${t.at == null ? '도 돌아옵니다' : `${eun(data.cars[0].name)} ${end(t)}`}.` : ''
+  const why = pickd == null ? `가장 멀리 가는 ${esc(cars[far].name)}도 ${legText(js[far].at, route.go.km)}에서 ${js[far].state === 'stop' ? '멈춥니다' : '멈출 수 있습니다'}.` : `${head}. ${esc(cars[pickd].name)}${eun(cars[pickd].name)} ${list.slug ? '이 질문' : '종합'} 순위 ${cars[pickd].rank}위${pickd ? `이고, ${cars[0].rank}위 ${esc(cars[0].name)}${eun(cars[0].name)} ${end(js[0])}` : '입니다'}.`
+  return `${pickd != null ? `GenRank.com 전기차 추천 중에 왕복되고 순위가 가장 높은 것은 <em>${esc(cars[pickd].name)}</em>, ${left(pickd)}km 넘게 남음` : stop === n ? `${n}대 모두 충전 없이는 못 돌아옵니다` : '확실히 돌아오는 차가 없습니다'}<small>${$('#workCharge').checked ? '집과 직장에서 충전하면' : '집에서만 충전하면'} ${why}${opt().season === 'temp' && temp.temp < COLD ? ' 영하 7도 아래라 실제로는 더 짧을 수 있습니다.' : ''}${stale()}${tail}</small>`
 }
 function finish() {
   running = false
@@ -220,7 +220,7 @@ const off = (c, ev) => (ev && c.aid ? c.aid + (!anew() && $('#ice').checked ? c.
 const swap = (c, ev) => payback({ km: total(), days: days(), gas: P.gas, now: num('now', 10, 3, 40), eff: c.eff, unit: ev ? +$('#unit').value : P.gas, price: c.price && c.price * 1e4, off: off(c, ev) + trade() })
 const HEAD0 = ['cost-h', 'end-h'].map(i => [i, $('#' + i).innerHTML])
 let board = null // 유지비와 결론 탭에 지금 보이는 순위. 복사할 때 쓴다
-function noCost() { board = null; $('#bars').innerHTML = ''; for (const [i, h] of HEAD0) $('#' + i).innerHTML = h; $('#cost-note').textContent = ''; $('#last-l').hidden = true; $('#end-b').innerHTML = ''; $('#end-t').innerHTML = '' }
+function noCost() { board = null; $('#bars').innerHTML = ''; for (const [i, h] of HEAD0) $('#' + i).innerHTML = h; $('#cost-note').textContent = ''; $('#end-b').innerHTML = ''; $('#end-t').innerHTML = '' }
 // 내 비용 순위: 추천받은 차와 지금 차, 기차를 총비용으로 줄 세운다. 총비용은 차 한 대를 30만km나 15년까지 타는 동안의 차값과 유지비이고, 안에서는 한 달 값(cost)으로 견준다. 유지비 탭과 결론 탭이 이 계산 하나를 같이 쓴다. 유지비 탭은 차값을 뺀 run만, 결론 탭은 차값을 더한 cost를 보인다
 const KIND = { ev: '전기차', hev: '하이브리드', gas: '휘발유' }
 // 고르는 탭은 GenRank 분류(전기차, 승용차, SUV)에 하이브리드를 더했다. GenRank에서 하이브리드는 승용차와 SUV 안에 섞여 있어, 여기서도 두 탭에 함께 나온다
@@ -236,18 +236,18 @@ function ranking() {
   const run = (eff, u) => driveCost({ km: total(), toll, days: d, eff, unit: u }) + num('park', 0), years = life(total() * d * 12)
   const make = (c, k, i, j) => { const ev = k === 'ev', full = run(c.eff, ev ? unit : P.gas), cut = ev ? tollCut(toll, d, years, Date.now()) : { month: 0, mean: 0 }, net = Math.max(0, c.price * 1e4 - off(c, ev)); return { c, k, g: groupOf(c, k), i, years: swap(c, ev).years, cost: burden(net, full - cut.mean, years), run: Math.round(full - cut.month), full, net, ...(j && { late: Math.floor(fade(j.lo, years) - need()) }) } }
   const by = a => [...a].sort((x, y) => x.cost - y.cost)
-  // 전기차는 맨 위의 추천과 같은 기준으로, 왕복하고 30km 넘게 남는 차만
+  // 전기차는 맨 위의 추천과 같은 기준으로, 왕복하는 차만. 일부 트림만 왕복하는 차는 뺀다
   // 질문을 자동으로 두면 종합 순위의 차도 함께 견준다. 편도 100km 앞뒤에서 질문이 바뀌어도 결론이 뒤집히지 않는다
   const more = ask.value || !list.slug ? [] : data.cars.filter(c => !cars.some(x => x.key === c.key)).map(c => ({ c, i: -1, j: judge(c, route.go.km, route.back.km, opt()) }))
-  const pool = [...cars.map((c, i) => ({ c, i, j: js[i] })), ...more], can = pool.filter(({ j }) => j.state === 'back' && j.lo - need() >= SPARE), evs = can.filter(r => r.c.price).map(r => make(r.c, 'ev', r.i, r.j)), ev = by(evs)
+  const pool = [...cars.map((c, i) => ({ c, i, j: js[i] })), ...more], can = pool.filter(({ j }) => j.state === 'back'), evs = can.filter(r => r.c.price).map(r => make(r.c, 'ev', r.i, r.j)), ev = by(evs)
   // 휘발유와 하이브리드는 GenRank 순위가 앞선 세 대씩만 결론에 견준다. 값만 싼 작은 차가 늘 이기지 않게 한다
   const all = Object.fromEntries(['hev', 'gas'].map(k => [k, data.fuel.filter(f => f.kind === k).map(c => make(c, k))])), hev = by(all.hev.slice(0, 3)), gas = by(all.gas.slice(0, 3))
   // 새로 살 때는 지금 차 대신, GenRank 순위가 가장 앞선 휘발유 승용차를 기준으로 견준다
   const fresh = anew(), next = all.gas.find(r => r.g === 'cars') ?? all.gas[0], old = run(num('now', 10, 3, 40), P.gas)
   const now = { now: 1, run: old, end: num('mile', 10) + total() * d * 12 * years / 1e4, cost: burden(trade(), old, years) }, ref = fresh ? next : now
   if (fresh) for (const r of [...evs, ...all.hev, ...all.gas]) r.years = extra({ net: r.net, run: r.full }, { net: ref.net, run: ref.full }) // 곧 끝나는 통행료 할인은 본전 계산에 넣지 않는다
-  const t = train && typeof train === 'object' ? train : null, last = $('#last').value
-  const ride = t && { t: 1, from: t.from, to: t.to, count: t.count, min: (t.first?.min ?? 0) + waiting(t.count) + t.min + (last === 'car' ? Math.round((t.lastKm ?? 0) * 2) : t.last?.min ?? 0), cost: trainCost(t, d, { type: last, eff: ev[0]?.c.eff ?? 5, unit }) }
+  const t = train && typeof train === 'object' ? train : null
+  const ride = t && { t: 1, from: t.from, to: t.to, count: t.count, min: (t.first?.min ?? 0) + waiting(t.count) + t.min + (t.last?.min ?? Math.round((t.lastKm ?? 0) * 2)), cost: trainCost(t, d) }
   const top = evs.find(r => r.i === pickd), kind = document.querySelector('[name=kind]:checked').value, each = ['cars', 'suvs'].flatMap(g => [hev, gas].map(a => a.find(r => r.g === g))) // 전체에는 승용차와 SUV의 하이브리드와 휘발유차를 하나씩
   const rows = by([...new Set([...(kind === 'all' ? [...evs.slice(0, 5), ev[0], ...each] : kind === 'ev' ? ev : [...all.hev, ...all.gas].filter(r => inTab(r, kind))), ride, ref])].filter(Boolean))
   return { ...decide({ now: fresh ? Infinity : now.cost, train: ride, cars: [...ev.filter(r => r.late >= 0), ...hev, ...gas], min }), ...((train === undefined || rush === undefined) && { pick: 'wait' }), ref, fresh, low: by([...ev, ...all.hev, ...all.gas])[0], ride, pool, can, ev, top, rows, kind, min, years }
@@ -280,7 +280,8 @@ function ending(R) {
   if (move) { if (pick !== 'car' || fresh) h += '. 혹은 이사를 고려해 보세요'; p += ` 하루 왕복에 ${hours}이 걸립니다.` }
   // AI 추천 순위와 총비용 순위의 차이
   const cheap = R.ev.find(r => r.late >= 0) ?? R.ev[0], more = cheap && top && top !== cheap ? top.cost - cheap.cost : 0
-  const felt = !can.length ? `왕복 ${km}km를 ${SPARE}km 넘게 남기고 돌아오는 전기차가 이 목록에 없습니다.${opt().workCharge ? '' : ' 직장에서 충전할 수 있으면 “직장에서도 충전”을 켜 보세요.'}`
+  const felt = !can.length ? `왕복 ${km}km를 충전 없이 돌아오는 전기차가 이 목록에 없습니다.${opt().workCharge ? '' : ' 직장에서 충전할 수 있으면 “직장에서도 충전”을 켜 보세요.'}`
+    : top?.late < 0 && cheap?.late >= 0 ? `추천 차 ${n(top)}${eun(top.c.name)} ${year(years)} 뒤 배터리가 줄면 왕복하지 못할 수 있어, 전기차 가운데 ${n(cheap)}${ro(cheap.c.name)} 비교했습니다.`
     : more > 0 ? `추천 차는 ${n(top)}, 전기차 가운데 총비용이 가장 적은 것은 ${n(cheap)}. ${all(more)} 차이입니다.`
     : top ? `추천 차 ${n(top)}, 전기차 가운데 총비용도 가장 적습니다.` : `추천 차 ${esc(pickd != null ? cars[pickd].name : can[0].c.name)}, 차값을 확인하지 못해 총비용 순위에서 뺐습니다.`
   const felts = r => { if (r === ref) return '<span>기준</span>'; const g = gap(r); if (Math.abs(g) < 1000) return '<span>거의 같음</span>'; return `<span class="${g >= 0 ? 'less' : 'more'}">${sign(g)}${all(g)}</span><small>한 달 ${sign(g)}${won(g)}</small>` }
@@ -303,15 +304,13 @@ const etc = () => { const fresh = anew(); for (const k of ['now', 'mile', 'trade
 function costs() {
   etc()
   if (!route) return
-  const ok = train && typeof train === 'object', last = $('#last')
-  $('#last-l').hidden = !ok
-  if (ok) { last.options[1].disabled = !train.lastKm; if (!train.last) last.value = train.lastKm ? 'car' : 'bus' }
+  const ok = train && typeof train === 'object'
   const R = ranking(), { rows, kind, pool, can, ev } = R
   ending(R)
   let note = ''
   if (ok) {
-    const car = last.value === 'car'
-    note = `기차에는 ${train.first ? '역까지 버스·지하철 요금' : ''}${train.first && (car || train.last) ? '과 ' : ''}${car ? '내려서 전기차 충전비' : train.last ? '내려서 버스·지하철 요금' : ''}${train.first || car || train.last ? '을 더했고 ' : ''}정기권 할인은 뺐습니다. `
+    const add = [train.first && '역까지', train.last && '역에서 직장까지'].filter(Boolean).join(', ')
+    note = `기차는 ${add ? `${add} 버스·지하철 요금을 더하고 정기권 할인은` : '정기권 할인을'} 뺀 값입니다. ${!train.last && train.lastKm > 1.5 ? '역에서 직장까지 요금은 찾지 못해 뺐습니다. ' : ''}`
   } else note = train === undefined ? '기차 요금을 읽는 중입니다. ' : train === 'near' ? '25km 안쪽 출근길이라 기차 비교는 뺐습니다. ' : train === 'error' ? '기차 요금을 읽지 못했습니다. ' : '집과 직장 20km 안에 바로 이어지는 기차역이 없습니다. '
   const run = r => r.run ?? r.cost, bars = [...rows].sort((a, b) => run(a) - run(b)), max = run(bars.at(-1)), one = kind === 'all' ? bars[0] : bars.find(r => inTab(r, kind)) // 지금 차와 기차는 차값이 없어 cost가 곧 유지비
   $('#cost-h').innerHTML = one ? `${one.c ? `GenRank.com ${kind === 'all' ? '전체' : GROUP[kind]} 추천 중에` : '이 가운데'} 유지비가 가장 적은 것은 <em${one.t ? ' class="rail"' : ''}>${one.now ? '지금 차' : one.t ? '기차' : esc(one.c.name)}</em>, ${won(run(one))}<small>한 달 연료비, 통행료, 부대비용을 합한 예상치입니다. 결론에서는 이를 포함하여 차값, 수명 등을 고려합니다.</small>` : '한 달 유지비'
@@ -320,11 +319,11 @@ function costs() {
   if (one && R.pick !== 'wait' && !chosen(one, R)) $('#end-h').prepend('그러나, ')
   $('#bars').innerHTML = bars.map(r => { const [a, b] = label(r, R); return `<li class="${r.t ? 't' : r.now ? 'now' : r.k}${r === one ? ' best' : ''}"><div><b>${a}</b><small>${b}</small></div><div class="v"><i style="--w:${(run(r) / max).toFixed(3)}"></i><span>${won(run(r))}</span></div></li>` }).join('')
   const out = pool.length - can.length, blank = can.length - ev.length
-  $('#cost-note').textContent = `보험, 세금, 정비비는 뺐습니다. ${bars.some(r => r.k === 'ev' && r.run < r.full) ? '전기차는 통행료 20% 할인(2027년 말까지)을 받은 값입니다. ' : ''}${one?.t ? '' : '초록은 유지비가 가장 적은 것입니다. '}${ok ? '파랑은 기차입니다. ' : ''}${kind === 'all' ? '종류마다 몇 대만 놓았습니다. ' : ''}${kind === 'all' || kind === 'ev' ? `${out ? `왕복하고 ${SPARE}km 넘게 남지 않는 전기차 ${out}대는 뺐습니다. ` : ''}${blank ? `차값을 확인하지 못한 전기차 ${blank}대도 뺐습니다. ` : ''}` : ''}${note}이 사이트의 계산입니다.`
+  $('#cost-note').textContent = `보험, 세금, 정비비는 뺐습니다. ${bars.some(r => r.k === 'ev' && r.run < r.full) ? '전기차는 통행료 20% 할인(2027년 말까지)을 받은 값입니다. ' : ''}${one?.t ? '' : '초록은 유지비가 가장 적은 것입니다. '}${ok ? '파랑은 기차입니다. ' : ''}${kind === 'all' ? '종류마다 몇 대만 놓았습니다. ' : ''}${kind === 'all' || kind === 'ev' ? `${out ? `왕복하지 못하는 전기차 ${out}대는 뺐습니다(일부 트림만 못 하는 차 포함). ` : ''}${blank ? `차값을 확인하지 못한 전기차 ${blank}대도 뺐습니다. ` : ''}` : ''}${note}`.trim()
 }
 // 차 종류 고르기는 두 탭이 함께 움직인다
 for (const x of document.querySelectorAll('[name=kind],[name=kind2]')) x.onchange = () => { document.querySelectorAll(`[name=kind][value=${x.value}],[name=kind2][value=${x.value}]`).forEach(y => { y.checked = true }); costs() }
-for (const x of document.querySelectorAll('#mycar input,#buy,#unit,#last')) x.oninput = costs
+for (const x of document.querySelectorAll('#mycar input,#buy,#unit')) x.oninput = costs
 document.querySelectorAll('[name=season],#workCharge').forEach(x => { x.onchange = again })
 
 // 지도: OpenStreetMap 배경 위에 카카오 길 좌표를 그린다. 배경을 못 받으면 길만 보인다
@@ -398,7 +397,7 @@ function sheetStop() {
 // 표에 넣을 이름과 구분, 순위. 기차와 지금 차는 순위가 없다
 const who3 = r => r.c ? [r.c.name, r.k === 'ev' ? KIND.ev : `${GROUP[r.g]} ${KIND[r.k]}`, r.k === 'ev' ? r.c.all ?? '' : r.c.rank] : [r.t ? '기차' : '지금 차', '', '']
 const small = (r, R) => plain(label(r, R)[1]).textContent
-const COSTFOOT = () => `순위 출처: GenRank.com 전기차, 승용차, SUV 종합 순위, 측정 주 ${data.week}. ${title()}, 월 ${days()}일 출근. 금액은 이 사이트가 계산한 예상치입니다.`
+const COSTFOOT = () => `순위 출처: GenRank.com 전기차, 승용차, SUV 종합 순위, 측정 주 ${data.week}. ${title()}, 월 ${days()}일 출근. 금액은 예상치입니다.`
 const title = () => `${ran.home.short} ↔ ${ran.work.short} 왕복 ${Math.round(total())}km`
 function sheetCost() {
   const { R, bars, one, max, run } = board

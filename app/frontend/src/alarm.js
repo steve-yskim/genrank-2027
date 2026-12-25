@@ -1,5 +1,5 @@
 // 매주 월요일 07:30(한국) 캘린더 알림. 새 순위는 월요일 새벽에 올라온다. 집과 직장은 넣지 않는다
-const DAY = 864e5, TITLE = '전기차 출근길: 바뀐 순위와 기온 보기', TEXT = '이번 주 바뀐 AI 추천 순위와 다음 출근날 기온으로 내 길을 다시 달려 봅니다.'
+const DAY = 864e5, TITLE = '차바꾸까: 바뀐 순위와 기온 보기', TEXT = '이번 주 바뀐 AI 추천 순위와 다음 출근날 기온으로 내 길을 다시 달려 봅니다.'
 // built(YYYY-MM-DD) 다음에 오는 월요일 07:30 한국 시각
 export function monday(built) {
   const t = Date.parse(built + 'T07:30:00+09:00'), d = new Date(t + 9 * 36e5).getUTCDay()

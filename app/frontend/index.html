@@ -3,14 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI가 추천한 전기차, 나의 출근길에도 맞을까?</title>
+<title>차바꾸까 | 출퇴근용 차량 선택 도우미</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
 <meta name="description" content="집과 직장을 넣으면 AI 6곳이 추천한 전기차들이 내 출퇴근길을 달립니다. 겨울 인증 거리로 어디서 멈추는지, 한 달에 얼마가 드는지, 기차가 더 싼지 봅니다.">
 <link rel="canonical" href="<!--site-->/">
-<meta property="og:type" content="website"><meta property="og:title" content="AI가 추천한 전기차, 나의 출근길에도 맞을까?"><meta property="og:description" content="집과 직장을 넣으면 추천 차들이 내 출근길을 달립니다."><meta property="og:url" content="<!--site-->/"><meta property="og:image" content="<!--site-->/og/home.png"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:site_name" content="차바꾸까"><meta property="og:title" content="차바꾸까 | 출퇴근용 차량 선택 도우미"><meta property="og:description" content="GenRank.com에서 추천받은 차가 내 출근길에 맞는지 왕복, 유지비, 총비용으로 따져 봅니다."><meta property="og:url" content="<!--site-->/"><meta property="og:image" content="<!--site-->/og/home.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/src/style.css">
 </head>
 <body class="intro wait">
 <section id="intro">
+  <p class="brand"><img src="/logo-name.svg" alt="차바꾸까" width="152" height="93"><span>출퇴근용 차량 선택 도우미</span></p>
   <h1>AI가 추천한 전기차, 나의 출근길에도 맞을까?</h1>
   <p class="lead">GenRank.com에서 추천받은 차가 내 상황에 맞는지, 왕복, 유지비, 총비용으로 따져 봅니다.</p>
   <h2 id="ex-h">예시 결과 보기</h2>
@@ -70,6 +72,7 @@
     <label class="tick"><input type="checkbox" id="ice" checked>내연기관차를 처분하고 바꿈</label>
   </div>
   </details>
+  <img id="logo" src="/logo.svg" alt="차바꾸까, 출퇴근용 차량 선택 도우미" width="196" height="145">
   <p class="src" id="rank">순위: GenRank.com <a href="https://www.genrank.com/ko-kr/c/products-vehicles-ev">전기차</a>, <a href="https://www.genrank.com/ko-kr/c/products-vehicles-cars">승용차</a>, <a href="https://www.genrank.com/ko-kr/c/products-vehicles-suvs">SUV</a><br>측정 주 <!--week-->, 매주 월요일 갱신</p>
 </header>
 <main class="board">
@@ -88,7 +91,7 @@
     <button type="button" id="w-go">다시 시도</button>
   </section>
   <div class="panel" id="p-stop" role="tabpanel" aria-labelledby="t-stop">
-  <figure id="map" class="idle"><svg role="img" aria-label="출퇴근길과 차가 멈춘 자리"><g id="tiles"></g><g id="ink"></g><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"><text id="osm" text-anchor="end"></text></a></svg><figcaption id="odo"></figcaption></figure>
+  <figure id="map" class="idle"><figcaption id="odo"></figcaption><svg role="img" aria-label="출퇴근길과 차가 멈춘 자리"><g id="tiles"></g><g id="ink"></g><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"><text id="osm" text-anchor="end"></text></a></svg></figure>
   <section class="cars" aria-label="차마다 어디까지 가나">
     <div class="ends" id="ends"><span>집</span><span>직장</span><span>집</span></div>
     <ol id="lanes">
@@ -105,9 +108,6 @@
   </section>
   <section class="panel" id="cost" role="tabpanel" aria-labelledby="t-cost" hidden>
     <fieldset id="kinds"><legend>차 종류</legend><label><input type="radio" name="kind" value="all" checked><span>전체</span></label><label><input type="radio" name="kind" value="ev"><span>전기차</span></label><label><input type="radio" name="kind" value="hev"><span>하이브리드</span></label><label><input type="radio" name="kind" value="cars"><span>승용차</span></label><label><input type="radio" name="kind" value="suvs"><span>SUV</span></label></fieldset>
-    <div class="knobs">
-      <label id="last-l" hidden>역에서 직장 <select id="last"><option value="bus">버스·지하철</option><option value="car">전기차</option></select></label>
-    </div>
     <ol id="bars"></ol>
     <p class="src" id="cost-note"></p>
   </section>
@@ -126,7 +126,7 @@
     <div><dt>길</dt><dd>카카오 길찾기 왕복 거리. 배를 타는 길은 계산하지 않음</dd></div>
     <div><dt>차가 가는 거리</dt><dd>공공데이터포털 전기차 주행거리 인증정보. 겨울은 저온 인증 값, 완전 충전하고 출발</dd></div>
     <div><dt>멈춤</dt><dd>가장 멀리 가는 트림도 모자람. 일부 트림만 모자라면 “트림에 따라”</dd></div>
-    <div><dt>추천 차</dt><dd>왕복하고 30km 넘게 남는 전기차 가운데 순위가 가장 높은 차</dd></div>
+    <div><dt>추천 차</dt><dd>충전 없이 왕복하는 전기차 가운데 순위가 가장 높은 차</dd></div>
     <div><dt>출근날 기온</dt><dd>집 근처 다음 평일의 최저 기온(Open-Meteo). 25도와 영하 7도의 인증 거리 사이를 어림</dd></div>
   </dl></div>
   <div role="tabpanel" id="hp2" aria-labelledby="hw2" hidden><dl>
@@ -147,7 +147,7 @@
     <div><dt>차값 출처</dt><dd>제조사 사이트, 겟차, ev-vs.com, 네이트 자동차. 보조금은 무공해차 통합누리집 표를 옮긴 cacacar.com</dd></div>
   </dl></div>
   <div role="tabpanel" id="hp4" aria-labelledby="hw4" hidden><dl>
-    <div><dt>비교하는 것</dt><dd>왕복하고 30km 넘게 남는 전기차, GenRank 순위가 높은 휘발유차 3대와 하이브리드 3대, 기차, 지금 차. 48V 보조 모터만 있는 차는 휘발유차로 셈</dd></div>
+    <div><dt>비교하는 것</dt><dd>충전 없이 왕복하는 전기차, GenRank 순위가 높은 휘발유차 3대와 하이브리드 3대, 기차, 지금 차. 48V 보조 모터만 있는 차는 휘발유차로 셈</dd></div>
     <div><dt>고르는 법</dt><dd>총비용이 가장 적은 것</dd></div>
     <div><dt>기차 조건</dt><dd>하루 6번 이상 다니고, 기다리는 시간까지 차보다 30분 넘게 더 걸리지 않을 때만 고름</dd></div>
     <div><dt>둘 다 괜찮음</dt><dd>기차와 가장 싼 차가 모두 지금 차보다 싸고, 둘의 차이가 한 달 10만 원 안쪽</dd></div>

@@ -15,7 +15,7 @@ test('기온에 맞춘 거리', () => {
 })
 test('이 길에 권할 차', () => {
   const b = lo => ({ state: 'back', lo }), s = { state: 'stop', lo: 100 }
-  assert.equal(best([s, b(210), b(240), b(400)], 200), 2); assert.equal(best([s, b(205), b(210)], 200), 2); assert.equal(best([s, s], 200), null)
+  assert.equal(best([s, b(201), b(400)]), 1); assert.equal(best([s, { state: 'trim' }, b(210)]), 2); assert.equal(best([s, s]), null)
 })
 test('다음 출근날', () => { assert.equal(nextDay(Date.UTC(2026, 11, 24, 2)), 0); assert.equal(nextDay(Date.UTC(2026, 11, 24, 3)), 1); assert.equal(nextDay(Date.UTC(2026, 11, 24, 16)), 0); assert.equal(nextDay(Date.UTC(2026, 11, 25, 4)), 3); assert.equal(nextDay(Date.UTC(2026, 11, 26, 1)), 2); assert.equal(nextDay(Date.UTC(2026, 11, 27, 4)), 1) })
 test('왕복 중 멈춤', () => { assert.equal(stopAt(176, 137, 140, false), 176); assert.equal(stopAt(100, 137, 140, false), 100); assert.equal(stopAt(277, 137, 140, false), null) })
@@ -27,8 +27,8 @@ test('트림에 따라', () => {
 test('글', () => { assert.equal(legText(176, 137), '돌아오는 길 39km'); assert.equal(legText(100, 137), '가는 길 100km') })
 test('비용', () => {
   assert.equal(driveCost({ km: 100, toll: 1000, days: 20, eff: 5, unit: 300 }), 140000)
-  assert.equal(trainCost({ fare: 14700, first: { fare: 1650 }, last: { fare: 2050 } }, 22, { type: 'bus' }), 809600)
-  assert.equal(trainCost({ fare: 10000, first: null, last: null, lastKm: 10 }, 1, { type: 'car', eff: 5, unit: 300 }), 21200)
+  assert.equal(trainCost({ fare: 14700, first: { fare: 1650 }, last: { fare: 2050 } }, 22), 809600)
+  assert.equal(trainCost({ fare: 10000, first: null, last: null, lastKm: 10 }, 1), 20000)
 })
 test('길 위 좌표', () => {
   const r = { go: { km: 10, path: [[127, 37], [127, 36]] }, back: { km: 10, path: [[127, 36], [127, 37]] } }

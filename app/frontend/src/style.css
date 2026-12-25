@@ -352,7 +352,7 @@ dialog button {
   font-size: 15px;
   font-weight: 500;
   min-height: 24px;
-  margin-top: 4px;
+  margin-bottom: 4px;
   color: var(--dim);
 }
 
@@ -933,12 +933,11 @@ dialog .src {
   #map {
     position: relative;
     min-height: 300px;
-    justify-content: flex-end;
   }
 
   #map svg {
     position: absolute;
-    inset: 0;
+    inset: 28px 0 0;
     height: calc(100% - 28px);
   }
 
@@ -2727,5 +2726,86 @@ body:not(.intro) #intro {
 
   #ex i {
     display: block;
+  }
+}
+
+/* 로고: 첫 화면은 제목 위, 결과 화면은 왼쪽 아래(순위 출처 위). 자리가 모자라면 결과 화면에서는 숨긴다 */
+#intro {
+  padding-top: clamp(14px,4vh,56px);
+}
+
+.brand {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  margin: 0 0 14px;
+}
+
+.brand img,
+.up img {
+  display: block;
+}
+
+.brand span {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--dim);
+  padding-bottom: 5px;
+}
+
+#logo {
+  display: none;
+}
+
+@media (min-width:1280px) {
+  #logo {
+    display: block;
+    order: 4;
+    align-self: center;
+    margin-top: auto;
+  }
+
+  #rank {
+    margin-top: 0;
+  }
+}
+
+@media (min-width:1280px) and (max-height:700px) {
+  #logo {
+    width: 130px;
+    height: auto;
+  }
+}
+
+@media (min-width:701px) and (max-height:800px) {
+  .brand {
+    margin-bottom: 8px;
+  }
+
+  .brand img {
+    width: 124px;
+    height: auto;
+  }
+
+  #intro .lead {
+    margin: 4px 0 18px;
+  }
+}
+
+@media (min-width:1280px) and (min-height:861px) and (max-height:1120px) {
+  .screen .sign:has(#etc[open]) {
+    gap: 12px;
+    padding-block: 18px 14px;
+  }
+}
+
+@media (min-width:1280px) and (max-height:1280px) {
+  .sign:has(#etc[open]) #logo {
+    display: none;
+  }
+
+  .sign:has(#etc[open]) #rank {
+    margin-top: auto;
   }
 }

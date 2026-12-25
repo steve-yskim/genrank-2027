@@ -25,7 +25,7 @@ def card(name, head, rows, foot):
 
 every = D["cars"] + list({c["key"]: c for l in D["lists"] for c in l["cars"] if c["key"] not in {x["key"] for x in D["cars"]}}.values())
 by = {c["key"]: c for c in every}; foot = f"출처: GenRank.com {D['week']} · 막대는 겨울(저온) 인증 거리"
-card("home", ["AI가 추천한 전기차,", "나의 출근길에도 맞을까?"], [(c["name"], c) for c in D["cars"][:5]], foot)
+# 첫 화면의 공유 그림 home.png는 로고 그림이라 여기서 만들지 않는다
 for c in every:
     others = [o for o in D["cars"] if o is not c][:3]
     card(c["key"], [c["name"], f"겨울에 {km(c['cold'])} 갑니다"], [(o["name"], o) for o in [c, *others]], foot)

@@ -12,12 +12,8 @@ export function reach(car, season, temp) {
   const f = Math.min(1, Math.max(0, ((temp ?? COLD) - COLD) / (WARM - COLD)))
   return car.cold.map((c, i) => c + (car.warm[i] - c) * f)
 }
-// 이 길에 권할 차: 여유를 두고 돌아오는 차 가운데 추천 순위가 가장 앞선 것, 없으면 가장 많이 남는 것
-export const SPARE = 30
-export function best(js, need) {
-  const back = js.map((_, i) => i).filter(i => js[i].state === 'back')
-  return back.find(i => js[i].lo - need >= SPARE) ?? back.sort((a, b) => js[b].lo - js[a].lo)[0] ?? null
-}
+// 이 길에 권할 차: 왕복하는 차 가운데 추천 순위가 가장 앞선 것
+export const best = js => { const i = js.findIndex(j => j.state === 'back'); return i < 0 ? null : i }
 export function judge(car, go, back, { season, workCharge, temp }) {
   const [lo, hi] = reach(car, season, temp)
   const far = stopAt(hi, go, back, workCharge), near = stopAt(lo, go, back, workCharge)
@@ -73,9 +69,9 @@ export function extra(r, base) {
   return more <= 0 ? save >= 0 ? 0 : null : save > 0 ? more / (save * 12) : Infinity
 }
 export const span = y => y === 0 ? '바로' : y === null ? '차값이 더 쌈' :  y === undefined ? '차값 미확인' : y > LONG ? `${LONG}년 넘음` : y < 1 ? `약 ${Math.max(1, Math.ceil(y * 12))}개월` : `약 ${Math.round(y * 10) / 10}년`
-export function trainCost(t, days, last) {
-  const end = last.type === 'car' ? t.lastKm * 2 / last.eff * last.unit : (t.last?.fare ?? 0) * 2
-  return Math.round((t.fare * 2 + (t.first?.fare ?? 0) * 2 + end) * days)
+// 기차 한 달 비용: 기차표에 역까지, 역에서 직장까지의 버스·지하철 요금을 더한다
+export function trainCost(t, days) {
+  return (t.fare + (t.first?.fare ?? 0) + (t.last?.fare ?? 0)) * 2 * days
 }
 // 가는 길과 오는 길을 이은 선에서 달린 거리 d(km)의 좌표
 export function posAt(route, d) {
