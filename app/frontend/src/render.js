@@ -17,12 +17,16 @@ export const source = l => l.slug ? `<a href="${G}q/${l.slug}">“${esc(l.text)}
 export const moves = cars => cars.filter(c => c.prev && c.prev !== c.rank).map(c => `${esc(c.name)} ${c.prev}→${c.rank}위`)
 // 첫 HTML에 넣는 장거리 질문의 차 목록. 편도 100km 이상일 때도 자동으로 이 목록을 쓴다
 export const longList = d => d.lists.find(l => l.slug === LONG) ?? d
-// 첫 화면의 발견 한 문장: 종합 1위 차가 겨울 인증 거리로는 몇 등인가. 매주 순위가 바뀌면 문장도 바뀐다
+// 첫 화면의 발견: 종합 1위 차가 겨울 인증 거리로는 몇 등인가. 매주 순위가 바뀌면 문장과 팝업도 바뀐다
+const place = (cars, c) => cars.filter(x => x.cold[1] > c.cold[1]).length + 1
+const link = c => `<a href="${G}e/${encodeURIComponent(c.slug)}">${esc(c.name)}</a>`
+// 이름 끝소리에 맞춘 은/는
+const topic = w => { const c = w.at(-1), k = c.charCodeAt(0) - 0xAC00; return (k >= 0 && k < 11172 ? k % 28 : /[013678LMNR]/i.test(c)) ? '은' : '는' }
 export const fact = cars => {
   const top = cars.find(c => c.rank === 1); if (!top) return ''
-  const at = cars.filter(c => c.cold[1] > top.cold[1]).length + 1
-  return `AI 추천 1위 <a href="${G}e/${encodeURIComponent(top.slug)}">${esc(top.name)}</a>, 겨울에 가는 거리${at === 1 ? '도' : '는'} ${cars.length}대 중 <em>${at}등</em><small>한 번 충전에 겨울 ${range(top.cold)}. <a href="${G}c/products-vehicles-ev">GenRank.com 전기차 순위</a>에 오른 차의 저온 인증 거리로 비교</small>`
+  return `AI 추천 1위도 내 출근길에는 안 맞을 수 있습니다<small>1위 ${link(top)}${topic(top.name)} 겨울에 한 번 충전으로 ${range(top.cold)}를 갑니다. 순위에 오른 ${cars.length}대 중 <em>${place(cars, top)}등</em>입니다. 출근 거리를 넣어 확인해 보세요. <button type="button" id="cold-b" aria-haspopup="dialog">참고 순위 보기</button></small>`
 }
+export const coldRows = (cars, gaps) => [...cars].sort((a, b) => b.cold[1] - a.cold[1]).map(c => `<tr${c.rank === 1 ? ' class="ai1"' : ''}><td>${place(cars, c)}등</td><th scope="row">${link(c)}</th><td>${range(c.cold)}</td><td>${rankText(c, gaps)}</td></tr>`).join('')
 // 첫 HTML에 들어가는 조각
 export const shell = d => ({
   lanes: lanesHtml(longList(d)), source: source(longList(d)),
@@ -30,5 +34,5 @@ export const shell = d => ({
   long: esc(d.lists.find(l => l.slug === LONG)?.text ?? ''), moves: moves(d.cars).slice(0, 6).join(', ') || '지난주와 같음',
   // 순위에서 번호가 비는 까닭
   gaps: d.gaps.map(g => `${g.rank}위 ${esc(g.full)}: ${g.same ? `${g.same}위 ${esc(d.cars.find(c => c.rank === g.same).full)}의 트림이라 한 줄로 합침` : '국내 인증 거리 자료와 잇지 못해 뺌'}. `).join(''),
-  fact: fact(d.cars), week: esc(d.week), priced: esc(d.price.checked), n: d.cars.length,
+  fact: fact(d.cars), cold: coldRows(d.cars, d.gaps), week: esc(d.week), priced: esc(d.price.checked), n: d.cars.length,
 })

@@ -435,6 +435,9 @@ copying('#c-img', s => copyImage(s.pic())); copying('#c-tab', s => copyTable(tab
 $('#cost-how').textContent = `휘발유 1L ${P.gas.toLocaleString()}원(오피넷 전국 평균, ${P.gasDate.replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3')}), 전기 완속 ${P.slow}원, 초급속 ${P.fast}원(공공 충전요금)`
 // 계산 방법은 팝업으로 연다. 바깥을 누르면 닫힌다
 $('#how-b').onclick = () => { $('#how').showModal() }
+if ($('#cold-b')) $('#cold-b').onclick = () => { $('#cold').showModal() }
+// 어느 팝업이든 ESC로 닫는다
+addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelector('dialog[open]')?.close() })
 const parts = [...document.querySelectorAll('#how-t button')]
 const part = t => { for (const x of parts) { const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; $('#' + x.getAttribute('aria-controls')).hidden = !on } }
 parts.forEach((t, i) => {

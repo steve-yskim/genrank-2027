@@ -3127,3 +3127,100 @@ body:not(.intro) #intro {
     padding: 10px 0;
   }
 }
+
+/* 첫 화면의 발견과 겨울 거리 순위 팝업 */
+.fact {
+  text-wrap: balance;
+}
+
+.fact small {
+  line-height: 1.55;
+  text-wrap: wrap;
+}
+
+.fact em {
+  font-weight: 700;
+}
+
+.fact button {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+#cold {
+  width: min(520px,calc(100vw - 24px));
+}
+
+#cold h2 {
+  margin: 0 0 10px;
+}
+
+#cold table {
+  width: 100%;
+  margin-bottom: 12px;
+  border-collapse: collapse;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+#cold :is(th,td) {
+  padding: 7px 4px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+#cold :is(th,td):nth-child(2) {
+  text-align: left;
+}
+
+#cold td:first-child,
+#cold thead th:first-child {
+  text-align: left;
+}
+
+#cold thead th {
+  font-size: 13px;
+  color: var(--dim);
+}
+
+#cold .ai1 > * {
+  font-weight: 700;
+}
+
+#cold tbody a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+@media (max-width:380px) {
+  #cold {
+    padding: 18px 14px;
+  }
+
+  #cold :is(th,td) {
+    padding-inline: 2px;
+  }
+}
+
+/* 넓은 화면: 참고 순위 단추는 제목 줄 오른쪽 끝 */
+@media (min-width:701px) {
+  .fact {
+    position: relative;
+  }
+
+  .fact button {
+    position: absolute;
+    top: 24px;
+    right: 0;
+  }
+}
