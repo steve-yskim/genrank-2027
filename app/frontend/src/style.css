@@ -2314,6 +2314,12 @@ body:not(.intro) #intro {
   }
 }
 
+/* 배터리가 줄면 나중에 왕복하지 못하는 차는 흐리게 */
+#end .later td:first-child b,
+#end .later td:first-child b a {
+  color: var(--dim);
+}
+
 /* 기차는 어디서나 파랑: 제목, 막대, 표 */
 .head em.rail,
 #end .rail td:first-child b,

@@ -39,7 +39,7 @@
       <label>지금 차 연비<span><input id="n-now" type="number" min="3" max="40" step="0.1" value="10" placeholder="10" inputmode="decimal">km/L</span></label>
       <label>지금 차 중고 시세<span><input id="n-trade" type="number" min="0" step="50" value="0" placeholder="0" inputmode="numeric">만원</span></label>
       <label>한 달 출근일<span><input id="n-days" type="number" min="1" max="31" value="22" placeholder="22" inputmode="numeric">일</span></label>
-      <label>지방 보조금<span><input id="n-aid" type="number" min="0" step="10" value="0" placeholder="0" inputmode="numeric">만원</span></label>
+      <label>지방 보조금<span><input id="n-aid" type="number" min="0" max="2000" step="10" value="0" placeholder="0" inputmode="numeric">만원</span></label>
     </div>
     <label class="tick"><input type="checkbox" id="n-charge"><span>직장에서도 충전</span></label>
     </details>
@@ -65,10 +65,10 @@
   <div class="fields" id="mycar" role="group" aria-label="내 정보">
     <label>지금 차<span><select id="buy"><option value="have">있음</option><option value="new">없음, 새로 삼</option></select></span></label>
     <label>지금 차 연비<span><input id="now" type="number" min="3" max="40" step="0.1" value="10" inputmode="decimal"><i class="u">km/L</i></span></label>
-    <label>지금 차 주행거리<span><input id="mile" type="number" min="0" max="60" step="1" value="10" inputmode="decimal"><i class="u">만km</i></span></label>
+    <label><span class="nm">지금 차 주행거리 <i>(참고)</i></span><span><input id="mile" type="number" min="0" max="60" step="1" value="10" inputmode="decimal"><i class="u">만km</i></span></label>
     <label>지금 차 중고 시세<span><input id="trade" type="number" min="0" step="50" value="0" inputmode="numeric"><i class="u">만원</i></span></label>
     <label>한 달 출근일<span><input id="days" type="number" min="1" max="31" value="22" inputmode="numeric"><i class="u">일</i></span></label>
-    <label>지방 보조금<span><input id="aid" type="number" min="0" step="10" value="0" inputmode="numeric"><i class="u">만원</i></span></label>
+    <label>지방 보조금<span><input id="aid" type="number" min="0" max="2000" step="10" value="0" inputmode="numeric"><i class="u">만원</i></span></label>
     <label class="wide"><span class="nm">부대비용 <i>(한 달 기준, 주차료 등)</i></span><span><input id="park" type="number" min="0" step="10000" value="0" inputmode="numeric"><i class="u">원</i></span></label>
     <label class="wide">충전<span><select id="unit"></select></span></label>
     <label class="tick"><input type="checkbox" id="ice" checked>내연기관차를 처분하고 바꿈</label>
@@ -141,9 +141,9 @@
   <div role="tabpanel" id="hp3" aria-labelledby="hw3" hidden><dl>
     <div><dt>계산</dt><dd>차값 − 보조금 + 수명까지 타는 동안의 유지비</dd></div>
     <div><dt>수명</dt><dd>30만km 또는 15년 가운데 먼저 닿는 쪽. 30만km는 이 사이트가 정한 값이고, 국내 폐차 평균은 <a href="https://www.ddaily.co.kr/page/view/2026080415463351120" target="_blank" rel="noopener">약 21만km</a>, <a href="https://www.news1.kr/industry/auto-industry/5578450" target="_blank" rel="noopener">15년</a>. 58만km를 달린 <a href="https://www.hyundaimotorgroup.com/ko/story/CONT0000000000175355" target="_blank" rel="noopener">아이오닉 5 사례</a>도 있음</dd></div>
-    <div><dt>지금 차</dt><dd>바꾸지 않고 계속 탄다고 봄. 중고 시세는 지금 차 비용에 더함</dd></div>
+    <div><dt>지금 차</dt><dd>바꾸지 않고 계속 탄다고 봄. 중고 시세는 지금 차 비용에 더함. 주행거리는 끝까지 타면 몇 만km가 되는지 보일 때만 쓰고, 금액에는 쓰지 않음</dd></div>
     <div><dt>새로 살 때</dt><dd>GenRank 순위가 가장 높은 휘발유 승용차와 비교</dd></div>
-    <div><dt>배터리</dt><dd>해마다 2.3% 줄어듦(<a href="https://www.geotab.com/press-release/ev-battery-health-degradation-fast-charging-study/" target="_blank" rel="noopener">Geotab 조사</a>). 수명이 다할 때 왕복하지 못하는 차는 권하지 않음</dd></div>
+    <div><dt>배터리</dt><dd>해마다 2.3% 줄어듦(<a href="https://www.geotab.com/press-release/ev-battery-health-degradation-fast-charging-study/" target="_blank" rel="noopener">Geotab 조사</a>). 수명이 다할 때 겨울에 왕복하지 못하는 차는 권하지 않음</dd></div>
     <div><dt>통행료 할인</dt><dd>전기차 20% 할인은 2027년 말까지 한 해만 반영하고, 그 뒤에는 할인이 없다고 봄</dd></div>
     <div><dt>뺀 것</dt><dd>보험, 세금, 정비·수리비, 되팔 값</dd></div>
     <div><dt>차값 출처</dt><dd>제조사 사이트, 겟차, ev-vs.com, 네이트 자동차. 보조금은 무공해차 통합누리집 표를 옮긴 cacacar.com</dd></div>
