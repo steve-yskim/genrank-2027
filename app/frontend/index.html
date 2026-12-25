@@ -13,6 +13,12 @@
 <section id="intro">
   <h1>AI가 추천한 전기차, 나의 출근길에도 맞을까?</h1>
   <p class="lead">GenRank.com에서 추천받은 차가 내 상황에 맞는지, 왕복, 유지비, 총비용으로 따져 봅니다.</p>
+  <h2 id="ex-h">예시 결과 보기</h2>
+  <div id="ex" role="group" aria-labelledby="ex-h">
+    <button type="button" data-home="서울역" data-work="대전역"><b class="rail">기차가 <i>나은 길</i></b><span>서울역 <i>→ 대전역</i></span></button>
+    <button type="button" data-home="서울시청" data-work="성남시청"><b class="ev">전기차가 <i>나은 길</i></b><span>서울시청 <i>→ 성남시청</i></span></button>
+    <button type="button" data-home="서울시청" data-work="여의도역"><b>지금 차가 <i>나은 길</i></b><span>서울시청 <i>→ 여의도역</i></span></button>
+  </div>
   <div id="i-pick" hidden>
     <h2>기존 결과 불러오기</h2>
     <p id="i-news"></p>
@@ -147,6 +153,7 @@
     <div><dt>둘 다 괜찮음</dt><dd>기차와 가장 싼 차가 모두 지금 차보다 싸고, 둘의 차이가 한 달 10만 원 안쪽</dd></div>
     <div><dt>경계</dt><dd>가장 싼 차와 지금 차의 총비용 차이가 5% 안쪽</dd></div>
     <div><dt>먼 길</dt><dd>차로 편도 1시간 55분이 넘으면, 기차 조건에 맞을 때 비용과 상관없이 기차</dd></div>
+    <div><dt>이사</dt><dd>권하는 것으로 다녀도 하루 왕복 3시간이 넘으면 함께 권함</dd></div>
     <div><dt>차 시간</dt><dd>월~금 8시 출근, 18시 퇴근 예상 시간의 평균(카카오모빌리티)</dd></div>
     <div><dt>색</dt><dd>초록은 권하는 것과 덜 드는 금액, 파랑은 기차, 주황은 가는 길에 멈춘 자리, 빨강은 돌아오는 길에 멈춘 자리, 회색 줄은 비교 기준</dd></div>
   </dl></div>

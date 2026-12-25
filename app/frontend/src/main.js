@@ -227,6 +227,7 @@ const KIND = { ev: '전기차', hev: '하이브리드', gas: '휘발유' }
 const GROUP = { ev: '전기차', hev: '하이브리드', cars: '승용차', suvs: 'SUV' }, groupOf = (c, k) => k === 'ev' ? 'ev' : c.cat.endsWith('suvs') ? 'suvs' : 'cars'
 const inTab = (r, kind) => !!r.c && (kind === 'hev' ? r.k : r.g) === kind
 const fuelTag = r => r.k === 'ev' || r.c.name.includes(KIND[r.k]) ? '' : KIND[r.k]
+const MOVE = 180 // 하루 왕복 시간(분)이 이보다 길면 이사도 권한다
 // 차액의 부호: 비교 기준보다 덜 들면 -, 더 들면 +
 const sign = gap => gap >= 0 ? '-' : '+'
 const won = v => `${(Math.round(Math.abs(v) / 1000) / 10).toLocaleString()}만 원`
@@ -265,6 +266,8 @@ function ending(R) {
   const back = r => r.years > 0 && r.years <= years ? ` 차값은 ${span(r.years)}이면 아낀 연료비로 돌아옵니다.` : ''
   const but = ride && best && ride.cost < best.cost ? ` 기차가 더 싸지만 ${ride.count < 6 ? `하루 ${ride.count}번뿐입니다` : `편도 ${ride.min}분으로 차(${min}분)보다 오래 걸립니다`}.` : '', far = min > FARMIN ? ` 다만 편도 ${min}분을 매일 운전해야 합니다.` : ''
   const em = t => `<em${t === '기차' ? ' class="rail"' : ''}>${t}</em>` // 결론에서 권하는 것은 표와 같은 초록, 기차는 어디서나 파랑
+  // 권하는 것으로 다녀도 하루 왕복 3시간이 넘으면 이사도 권한다. 둘 다 괜찮을 때는 빠른 쪽으로 본다
+  const daily = 2 * (pick === 'train' ? ride.min : pick === 'both' ? Math.min(ride.min, min) : min), move = pick !== 'wait' && daily > MOVE, hours = `${Math.floor(daily / 60)}시간${daily % 60 ? ` ${daily % 60}분` : ''}`
   let h, p
   if (pick === 'wait') { h = '기차와 비교하고 있습니다'; p = '기차 요금과 출퇴근 시간을 읽는 중입니다. 아래 순위는 차끼리 먼저 비교한 것입니다.' }
   else if (pick === 'both') { h = fresh ? `${em('기차')}로 다니거나 ${em(n(best))}, 둘 다 괜찮습니다` : `${em('기차')}와 ${em(best.k === 'gas' ? '휘발유차' : KIND[best.k])}, 둘 다 괜찮습니다`; p = `${term}은 기차 ${all(ride.cost)}, ${n(best)} ${all(best.cost)}${fresh ? '' : `, 지금 차 ${all(ref.cost)}`}입니다. ${trip}` }
@@ -272,8 +275,9 @@ function ending(R) {
   else if (fresh) {
     h = `새로 산다면 ${em(n(best))}부터 보세요`
     p = `${term}이 ${all(best.cost)}으로 순위가 높은 차 가운데 가장 적습니다.${best === ref ? '' : ` ${less(best)}.`}${low !== best && low.cost < best.cost ? ` 순위가 낮은 차 중에는 ${n(low)}, ${all(low.cost)}으로 더 적습니다.` : ''}${far}${but}`
-  } else if (pick === 'car') { h = `${em(n(best))}${ro(best.c.name)} 바꾸는 것을 고려해 보세요`; p = `${term}이 ${all(best.cost)}으로 ${less(best)}.${back(best)}${far}${but}` }
+  } else if (pick === 'car') { h = `${em(n(best))}${ro(best.c.name)} 바꾸는 ${move ? '것, 혹은 이사를' : '것을'} 고려해 보세요`; p = `${term}이 ${all(best.cost)}으로 ${less(best)}.${back(best)}${far}${but}` }
   else { h = pick === 'near' ? '바꿀지 말지 경계입니다. 서두르지 않아도 됩니다' : `${em('지금 차')}를 계속 타는 편이 낫습니다`; p = best ? `지금 차의 ${term}은 ${all(ref.cost)}입니다. 순위가 높은 차 가운데 가장 싼 ${n(best)}${gap(best) > 0 ? `도 ${all(best.cost)}으로 ${all(gap(best))} 덜 드는 데 그칩니다` : `도 ${all(best.cost)}으로 ${all(gap(best))} 더 듭니다`}.${ride && ride.cost < ref.cost ? but : ''}` : '' }
+  if (move) { if (pick !== 'car' || fresh) h += '. 혹은 이사를 고려해 보세요'; p += ` 하루 왕복에 ${hours}이 걸립니다.` }
   // AI 추천 순위와 총비용 순위의 차이
   const cheap = R.ev.find(r => r.late >= 0) ?? R.ev[0], more = cheap && top && top !== cheap ? top.cost - cheap.cost : 0
   const felt = !can.length ? `왕복 ${km}km를 ${SPARE}km 넘게 남기고 돌아오는 전기차가 이 목록에 없습니다.${opt().workCharge ? '' : ' 직장에서 충전할 수 있으면 “직장에서도 충전”을 켜 보세요.'}`
@@ -546,6 +550,8 @@ $('#i-list').onclick = e => {
   if (b.dataset.x) { past.splice(+b.dataset.x, 1); keepPast(); return intro() }
   want = past[b.dataset.i]; place.home = place.work = null; open(want)
 }
+// 예시 결과: 결론이 기차, 전기차, 지금 차로 갈리는 길. 정해 둔 답이 아니라 누를 때 새로 계산한다
+$('#ex').onclick = e => { const b = e.target.closest('button'); if (b) { want = place.home = place.work = null; open({ home: { name: b.dataset.home }, work: { name: b.dataset.work } }) } }
 $('#back').onclick = () => history.back()
 onpopstate = e => { const run = !!e.state?.run; if (!run) intro(); view(!run) }
 history.replaceState(null, ''); etc(); intro(); document.body.classList.remove('wait')
