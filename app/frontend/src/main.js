@@ -253,6 +253,7 @@ function ranking() {
   return { ...decide({ now: fresh ? Infinity : now.cost, train: ride, cars: [...ev.filter(r => r.late >= 0), ...hev, ...gas], min }), ...((train === undefined || rush === undefined) && { pick: 'wait' }), ref, fresh, low: by([...ev, ...all.hev, ...all.gas])[0], ride, pool, can, ev, top, rows, kind, min, years }
 }
 // GenRank 종합 순위: 전기차, 승용차, SUV 목록에서 몇 위인가. 고른 질문의 순위는 쓰지 않는다
+const rankUrl = r => `${G}c/products-vehicles-${r.k === 'ev' ? 'ev' : r.g}`
 const ranked = r => r.k === 'ev' ? ['전기차', r.c.all ? `${r.c.all}위` : '100위 밖'] : [GROUP[r.g], `${r.c.rank}위`]
 const year = y => y < 1 ? `${Math.max(1, Math.round(y * 12))}개월` : `${Math.round(y * 10) / 10}년`
 const label = (r, R) => r.now ? ['지금 차', `${num('now', 10, 3, 40)}km/L`, `${year(R.years)} 뒤 ${Math.round(r.end)}만km`] : r.t ? ['기차', `${esc(r.from)}→${esc(r.to)}, 편도 ${r.min}분`] : [link(r.c.name, r.c.slug), `${fuelTag(r) && `${fuelTag(r)}, `}${ranked(r).join(' ')}${r === R.top ? ', 추천 차' : ''}${r === R.ref ? ', 비교 기준' : ''}`]
@@ -290,7 +291,7 @@ function ending(R) {
   const run = km * days() * 12, full = run * LIFE.years >= LIFE.km, why = full ? `수명을 ${LIFE.km / 1e4}만km로 가정하면 ${year(years)}을 타게 됩니다.` : `수명을 ${LIFE.years}년으로 가정하면 ${Math.round(run * LIFE.years / 1e4)}만km를 타게 됩니다.`
   const row = (r, i) => {
     const [a, b, c] = label(r, R), sub = r.c ? [fuelTag(r), r.late < 0 && `${year(years)} 뒤 배터리가 줄면 왕복 못 함`, r === top && '추천 차', r === ref && '비교 기준'].filter(Boolean).join(', ') : c ?? b
-    return `<tr class="${chosen(r, R) ? 'yes' : ''}${r.t ? ' rail' : ''}"${r === ref ? ' data-ref' : ''}><td><i>${i + 1}</i><b>${a}</b><small>${sub}</small></td><td class="rank${r.c ? '' : ' none'}">${r.c ? `${ranked(r)[1]}<small>${ranked(r)[0]}</small>` : '-'}</td>`
+    return `<tr class="${chosen(r, R) ? 'yes' : ''}${r.t ? ' rail' : ''}"${r === ref ? ' data-ref' : ''}><td><i>${i + 1}</i><b>${a}</b><small>${sub}</small></td><td class="rank${r.c ? '' : ' none'}">${r.c ? `<a href="${rankUrl(r)}" title="GenRank.com ${ranked(r)[0]} 순위 보기">${ranked(r)[1]}<small>${ranked(r)[0]}</small></a>` : '-'}</td>`
       + `<td><b>${all(r.cost)}</b>${r.c ? `<small>차값 ${Math.round(r.net / 1e4).toLocaleString()}만 원</small>` : ''}</td><td data-who="${fresh ? n(ref) : '지금 차'} 대비">${felts(r)}</td></tr>`
   }
   $('#end-h').innerHTML = `<span>${h}</span><small>${p}</small>`; $('#end-b').innerHTML = `<p>${time} ${why}</p><p>${felt}</p>`
@@ -317,7 +318,7 @@ function costs() {
   board = { R, bars, one, max, run }
   // 유지비 탭의 답과 결론이 다르면 이어 읽히게 잇는다. 저장한 목록과 복사한 그림에는 넣지 않는다
   if (one && R.pick !== 'wait' && !chosen(one, R)) $('#end-h').prepend('그러나, ')
-  $('#bars').innerHTML = bars.map(r => { const [a, b] = label(r, R); return `<li class="${r.t ? 't' : r.now ? 'now' : r.k}${r === one ? ' best' : ''}"><div><b>${a}</b><small>${b}</small></div><div class="v"><i style="--w:${(run(r) / max).toFixed(3)}"></i><span>${won(run(r))}</span></div></li>` }).join('')
+  $('#bars').innerHTML = bars.map(r => { const [a, b] = label(r, R); return `<li class="${r.t ? 't' : r.now ? 'now' : r.k}${r === one ? ' best' : ''}"><div><b>${a}</b><small>${r.c ? b.replace(ranked(r).join(' '), t => `<a href="${rankUrl(r)}" title="GenRank.com ${ranked(r)[0]} 순위 보기">GenRank ${t}</a>`) : b}</small></div><div class="v"><i style="--w:${(run(r) / max).toFixed(3)}"></i><span>${won(run(r))}</span></div></li>` }).join('')
   const out = pool.length - can.length, blank = can.length - ev.length
   $('#cost-note').textContent = `보험, 세금, 정비비는 뺐습니다. ${bars.some(r => r.k === 'ev' && r.run < r.full) ? '전기차는 통행료 20% 할인(2027년 말까지)을 받은 값입니다. ' : ''}${one?.t ? '' : '초록은 유지비가 가장 적은 것입니다. '}${ok ? '파랑은 기차입니다. ' : ''}${kind === 'all' ? '종류마다 몇 대만 놓았습니다. ' : ''}${kind === 'all' || kind === 'ev' ? `${out ? `왕복하지 못하는 전기차 ${out}대는 뺐습니다(일부 트림만 못 하는 차 포함). ` : ''}${blank ? `차값을 확인하지 못한 전기차 ${blank}대도 뺐습니다. ` : ''}` : ''}${note}`.trim()
 }

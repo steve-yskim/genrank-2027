@@ -2785,7 +2785,7 @@ body:not(.intro) #intro {
   }
 
   .brand img {
-    width: 124px;
+    width: 113px;
     height: auto;
   }
 
@@ -2975,5 +2975,155 @@ body:not(.intro) #intro {
 
   #after {
     padding-block: 8px calc(8px + env(safe-area-inset-bottom));
+  }
+}
+
+/* 첫 화면: 발견 한 문장을 크게, 나머지 입력은 접어 둔다 */
+#intro .lead {
+  margin-bottom: 18px;
+  font-size: 16px;
+}
+
+.fact {
+  margin: 0 0 26px;
+  padding: 16px 0;
+  border-block: 1px solid var(--edge);
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -.02em;
+}
+
+.fact em {
+  font-style: normal;
+  color: var(--err);
+}
+
+.fact small {
+  display: block;
+  margin-top: 5px;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--dim);
+}
+
+#n-etc {
+  margin-top: 6px;
+}
+
+#n-etc summary {
+  padding: 10px 0;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#n-etc summary small {
+  margin-left: 8px;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+#n-etc .fields {
+  margin-top: 4px;
+}
+
+/* GenRank로 가는 링크는 어디서나 밑줄로 보인다 */
+#intro .lead a,
+.fact a,
+.src a,
+.who small a,
+#bars small a,
+#end .rank a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: #9aa39e;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+:is(.lead,.fact,.src,.who small,#bars small,#end .rank) a:hover {
+  text-decoration-color: currentColor;
+}
+
+@media (max-width:700px) {
+  #intro .lead {
+    margin: 6px 0 12px;
+    font-size: 15px;
+  }
+
+  .fact {
+    margin-bottom: 18px;
+    padding: 12px 0;
+    font-size: 20px;
+  }
+}
+
+/* 휴대폰 첫 화면: 결과 보기 단추까지 내리지 않고 보이게 */
+@media (max-width:700px) {
+  #intro {
+    padding: 12px 16px 24px;
+  }
+
+  .brand {
+    margin-bottom: 6px;
+  }
+
+  .brand img {
+    width: 95px;
+    height: 64px;
+  }
+
+  #intro h1 {
+    font-size: 22px;
+  }
+
+  #intro h2 {
+    margin-bottom: 8px;
+    font-size: 18px;
+  }
+
+  #ex {
+    margin-bottom: 14px;
+  }
+
+  .two {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  #intro .place {
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 10px;
+  }
+
+  #intro .place input {
+    min-width: 0;
+    font-size: 16px;
+  }
+
+  #intro .place ul {
+    right: auto;
+    width: calc(200% + 8px);
+  }
+
+  #intro #n-work-list {
+    left: auto;
+    right: 0;
+  }
+
+  #n-etc {
+    margin-top: 2px;
+  }
+
+  #intro .acts {
+    margin-top: 4px;
+  }
+
+  .fact {
+    margin-bottom: 14px;
+    padding: 10px 0;
   }
 }

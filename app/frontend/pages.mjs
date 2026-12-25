@@ -6,7 +6,7 @@ import { driveCost, man } from './src/logic.js'
 import { esc, G, range } from './src/render.js'
 const D = JSON.parse(readFileSync(new URL('./src/data/cars.json', import.meta.url), 'utf8'))
 const at = p => new URL('./' + p, import.meta.url), ALL = [...D.cars, ...D.lists.flatMap(l => l.cars.map(c => ({ ...c, l })))].filter((c, i, a) => a.findIndex(x => x.key === c.key) === i), by = Object.fromEntries(ALL.map(c => [c.key, c])), P = D.price
-const src = `<p class="src">추천과 순위 출처: GenRank.com, 측정 주 ${esc(D.week)}. 거리는 전기차 주행거리 인증정보(공공데이터포털)이며 실제 거리는 속도, 난방, 눈길에 따라 달라집니다.</p>`
+const src = `<p class="src">추천과 순위 출처: <a href="https://www.genrank.com/ko-kr/">GenRank.com</a>, 측정 주 ${esc(D.week)}. 거리는 전기차 주행거리 인증정보(공공데이터포털)이며 실제 거리는 속도, 난방, 눈길에 따라 달라집니다.</p>`
 const page = ({ path, og, title, desc, h1, body }) => {
   mkdirSync(at(path), { recursive: true })
   writeFileSync(at(path + 'index.html'), `<!doctype html>
@@ -14,7 +14,7 @@ const page = ({ path, og, title, desc, h1, body }) => {
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${SITE}/${path}">
 <meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${SITE}/${path}"><meta property="og:image" content="${SITE}/og/${og}.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/src/style.css"></head>
-<body class="doc"><header class="sign"><a class="up" href="/"><img src="/logo-name.svg" alt="차바꾸까 첫 화면으로" width="104" height="64"></a><h1>${h1}</h1></header>
+<body class="doc"><header class="sign"><a class="up" href="/"><img src="/logo-name.svg" alt="차바꾸까 첫 화면으로" width="95" height="64"></a><h1>${h1}</h1></header>
 <main>${body}<p><a class="go" href="/">내 출근길로 달려 보기</a></p>
 <nav aria-label="다른 페이지"><h2>다른 차</h2><p class="links">${ALL.map(c => `<a href="/car/${c.key}/">${esc(c.name)}</a>`).join(' ')}</p><h2>AI에게 한 질문</h2><p class="links">${D.questions.map(q => `<a href="/q/${q.slug}/">${esc(q.text)}</a>`).join(' ')}</p></nav></main></body></html>
 `)
