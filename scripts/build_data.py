@@ -136,8 +136,13 @@ for m in PRICES["more"]:
     if e and v: fuel.append({"name": m["name"], "full": e["name"], "slug": e["slug"], "cat": cat, "kind": m["kind"], "rank": e["rank"], "eff": v["value"], "price": m["price"]})
     else: print("비용 비교에서 빠짐:", m["name"], "순위" if not e else "연비")
 fuel.sort(key=lambda f: f["rank"])
+overall = {}  # 전기차 종합 순위(100위까지). 이름이 여럿이면 가장 앞선 것
+for e in rank["rankings"]:
+    m = next((m for m in EV if re.search(m[1], e["name"], re.I)), None)
+    if m: overall.setdefault(KEY[m[0]], e["rank"])
 for l in [{"cars": cars}, *lists]:
     for c in l["cars"]:
+        c["all"] = overall.get(c["key"])
         if c["key"] in PRICES["ev"]: c.update({k: PRICES["ev"][c["key"]][k] for k in ("price", "trim", "aid", "swap")})
 print("차값 없는 전기차", sorted({c["name"] for l in [{"cars": cars}, *lists] for c in l["cars"] if "price" not in c}))
 for q in Q:

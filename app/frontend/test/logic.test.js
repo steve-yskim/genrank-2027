@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { best, driveCost, farOrder, judge, legText, payback, posAt, reach, span, stopAt, trainCost, burden, decide, waiting } from '../src/logic.js'
+import { best, driveCost, farOrder, judge, legText, payback, posAt, reach, span, stopAt, trainCost, burden, decide, extra, waiting } from '../src/logic.js'
 import { few, pickTrain, weekday } from '../api/train.js'
 import { nextDay } from '../api/weather.js'
 import { calendar, monday } from '../src/alarm.js'
@@ -45,7 +45,7 @@ test('본전', () => {
   assert.equal(payback({ ...base, off: 16800000 }).years, 5); assert.equal(payback({ ...base, off: 9e9 }).years, 0)
   assert.equal(payback({ ...base, now: 40 }).years, Infinity, '연료비가 늘면 돌아오지 않는다')
   assert.equal(payback({ ...base, price: undefined }).years, undefined)
-  assert.deepEqual([undefined, 0, .5, 4.13, 15.1, Infinity].map(span), ['차값 미확인', '약 1개월', '약 6개월', '약 4.1년', '15년 넘음', '15년 넘음'])
+  assert.deepEqual([undefined, 0, .5, 4.13, 15.1, Infinity].map(span), ['차값 미확인', '바로', '약 6개월', '약 4.1년', '15년 넘음', '15년 넘음'])
 })
 test('비용 순위: 차값을 7년으로 나누고, 7년에 본전이면 지금 차와 같아진다', () => {
   assert.equal(burden(840e4, 5e4), 15e4)
@@ -74,4 +74,14 @@ test('기차와 차가 비슷하면 둘 다', () => {
 test('출퇴근 평균은 월~금 다섯 날, 공휴일은 다음 주 같은 요일', async () => {
   const { weekdays } = await import('../api/rush.js')
   assert.deepEqual(weekdays(Date.UTC(2026, 11, 25, 3)), ['20261228', '20261229', '20261230', '20261231', '20270108'])
+})
+
+test('새로 살 때 본전은 기준 차보다 더 낸 차값만 따진다', () => {
+  const base = { car: 280000, run: 200000 }
+  assert.equal(extra({ car: 380000, run: 100000 }, base), 7)
+  assert.equal(extra({ car: 270000, run: 100000 }, base), 0)
+  assert.equal(extra({ car: 270000, run: 210000 }, base), null)
+  assert.equal(extra({ car: 380000, run: 210000 }, base), Infinity)
+  assert.equal(span(0), '바로')
+  assert.equal(decide({ now: Infinity, train: null, cars: [{ cost: 9 }, { cost: 5 }], min: 30 }).pick, 'car')
 })

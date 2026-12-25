@@ -1665,27 +1665,27 @@ td {
     padding: 0;
   }
 
-  #end td:nth-child(4) {
+  #end td:nth-child(5) {
     grid-area: 1/2;
     text-align: right;
   }
 
-  #end td:nth-child(2) small {
+  #end td:nth-child(3) small {
     display: inline;
     margin-left: 5px;
   }
 
-  #end td:nth-child(3) {
+  #end td:nth-child(4) {
     text-align: right;
   }
 
-  #end td:nth-child(3)::before {
-    content: "지금 차보다 ";
+  #end td:nth-child(4)::before {
+    content: attr(data-who) " ";
     color: var(--dim);
     font-size: 13px;
   }
 
-  #end td:nth-child(4)::before {
+  #end td:nth-child(5)::before {
     content: "본전 ";
     color: var(--dim);
     font-size: 13px;
@@ -2000,26 +2000,50 @@ body:not(.intro) #intro {
     margin-left: 1.9em;
   }
 
-  #end td:nth-child(4) {
+  #end td:nth-child(5) {
     grid-area: 1/2;
     justify-self: end;
   }
 
-  #end td:nth-child(3):has(>span:only-child)::before,
+  #end td:nth-child(4):has(>span:only-child)::before,
   #end .none {
     display: none;
   }
 }
 
 @media (max-width:700px) {
-  #end td:nth-child(2) {
+  #end td:nth-child(3) {
     white-space: nowrap;
   }
 }
 
 @media (max-width:374px) {
-  #end td:nth-child(3) small {
+  #end td:nth-child(4) small {
     display: block;
+  }
+}
+
+/* GenRank 순위: 휴대폰에서는 이름 아랫줄 오른쪽 끝 */
+#end .rank {
+  white-space: nowrap;
+}
+
+@media (max-width:700px) {
+  #end .rank {
+    grid-area: 1/2;
+    align-self: end;
+    justify-self: end;
+    font-size: 13px;
+  }
+
+  /* 이름 아래 글이 없어도 순위가 놓일 줄은 비워 둔다 */
+  #end td:first-child small:empty::after {
+    content: "\a0";
+  }
+
+  #end .rank:not(.none)::before {
+    content: "GenRank ";
+    color: var(--dim);
   }
 }
 
@@ -2042,6 +2066,14 @@ body:not(.intro) #intro {
   grid-template-columns: repeat(6,1fr);
   gap: 8px 12px;
   margin: 0;
+}
+
+#mycar .wide {
+  grid-column: 1/-1;
+}
+
+#mycar [hidden] {
+  display: none;
 }
 
 #mycar .tick {

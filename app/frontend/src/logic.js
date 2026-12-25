@@ -53,7 +53,13 @@ export function decide({ now, train, cars, min }) {
   if (best && best.cost < now) return { pick: 'car', best }
   return { pick: best?.years <= SOON ? 'near' : 'now', best }
 }
-export const span = y => y === undefined ? '차값 미확인' : y > LONG ? `${LONG}년 넘음` : y < 1 ? `약 ${Math.max(1, Math.ceil(y * 12))}개월` : `약 ${Math.round(y * 10) / 10}년`
+// 새로 살 때: 기준 차보다 더 낸 차값을 아낀 운행비로 몇 년 만에 되찾나. 차값도 운행비도 적으면 0, 차값은 적은데 운행비가 더 들면 null
+// car는 한 달 치 차값(7년 나눔), run은 한 달 운행비
+export function extra(r, base) {
+  const more = (r.car - base.car) * GOOD * 12, save = base.run - r.run
+  return more <= 0 ? save >= 0 ? 0 : null : save > 0 ? more / (save * 12) : Infinity
+}
+export const span = y => y === 0 ? '바로' : y === null ? '차값이 더 쌈' :  y === undefined ? '차값 미확인' : y > LONG ? `${LONG}년 넘음` : y < 1 ? `약 ${Math.max(1, Math.ceil(y * 12))}개월` : `약 ${Math.round(y * 10) / 10}년`
 export function trainCost(t, days, last) {
   const end = last.type === 'car' ? t.lastKm * 2 / last.eff * last.unit : (t.last?.fare ?? 0) * 2
   return Math.round((t.fare * 2 + (t.first?.fare ?? 0) * 2 + end) * days)
