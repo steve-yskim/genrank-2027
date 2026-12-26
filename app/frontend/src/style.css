@@ -3676,28 +3676,91 @@ body:not(.intro) #past-bg {
   }
 }
 
-/* 기타 정보에서 영향이 작은 칸은 '더 자세히'를 눌러야 보인다 */
+/* 기타 정보에서 영향이 작은 칸은 '더 자세히'를 누르면 묶음마다 같은 모양의 칸으로 한꺼번에 이어진다 */
 .fields:not(.all) .dp {
   display: none;
 }
 
-.fields .deep {
+.fields .chg {
   grid-column: 1/-1;
-  justify-self: start;
-  min-height: 36px;
-  padding: 0;
+  margin: 0;
+  color: var(--dim);
+  font-size: 13px;
+}
+
+/* 단추는 '기타 정보' 바로 옆에 둔다 */
+#etc,
+#n-etc {
+  position: relative;
+}
+
+.deep {
+  position: absolute;
+  top: 0;
+  left: var(--deep);
+  height: var(--sum);
+  min-height: 0;
+  padding: 0 6px;
   border: 0;
   background: none;
   color: var(--home);
   font-size: 14px;
   font-weight: 600;
-  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
   cursor: pointer;
 }
 
-.fields .deep small {
-  margin-left: 8px;
+#n-etc {
+  --deep: 124px;
+  --sum: 45px;
+}
+
+#etc {
+  --deep: 78px;
+  --sum: 40px;
+}
+
+details:not([open])>.deep {
+  display: none;
+}
+
+@media (max-width:700px) {
+  #n-etc {
+    --deep: 114px;
+    --sum: 40px;
+  }
+}
+
+@media (min-width:1280px) and (max-height:700px) {
+  #etc {
+    --sum: 32px;
+  }
+}
+
+/* '더 자세히'로 나온 칸은 구조는 같고 점선 테두리에 회색 글씨다 */
+.fields .dp :is(input:not([type=checkbox]),select) {
+  border: 1.5px dashed #7d8a84;
   color: var(--dim);
-  font-size: 13px;
-  font-weight: 400;
+}
+
+.fields .dp input[type=checkbox] {
+  outline: 1.5px dashed #7d8a84;
+  outline-offset: 2px;
+}
+
+.fields .dp :is(input,select):focus-visible {
+  outline: 3px solid var(--home);
+  outline-offset: 1px;
+}
+
+/* 유지비 탭에서도 결론처럼 기준 줄(내 차)에 회색 바탕을 깐다 */
+#bars li[data-ref] {
+  background: #dde2df;
+  border-color: #dde2df;
+  box-shadow: 10px 0 #dde2df, -10px 0 #dde2df;
+}
+
+#bars [data-ref] small {
+  color: #48524d;
 }

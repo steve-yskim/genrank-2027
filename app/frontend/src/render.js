@@ -37,7 +37,7 @@ export const fact = d => {
     return `<div class="trip${ok ? '' : ' stop'}" style="--at:${ok ? 100 : Math.round(at / (GO + BACK) * 1000) / 10}%"><div><span><b>${link(c)}</b><small>${tag}</small></span><strong>${ok ? `돌아옴, ${Math.floor(lo - GO - BACK)}km 남음` : `${state === 'trim' ? '일부 모델은 ' : ''}${legText(at, GO)}에서 멈춤`}</strong></div><div class="way"><i>${CAR}</i></div></div>`
   }
   return `<h2>AI 추천 1위도 내 출근길에는 안 맞을 수 있습니다</h2><p>겨울에 왕복 ${GO + BACK}km를 달리면</p>
-    <div class="ends3" aria-hidden="true"><span>집</span><span>직장</span><span>집</span></div>${row(top, 'AI 1위')}${other ? row(other, `장거리 ${other.rank}위`) : ''}
+    <div class="ends3" aria-hidden="true"><span>집</span><span>직장</span><span>집</span></div>${row(top, 'AI 1위')}${other ? row(other, other.all ? `AI ${other.all}위` : `장거리 ${other.rank}위`) : ''}
     <p><button type="button" id="cold-b" aria-haspopup="dialog">참고 순위 보기</button></p>`
 }
 export const coldRows = (cars, gaps) => [...cars].sort((a, b) => b.cold[1] - a.cold[1]).map(c => `<tr${c.rank === 1 ? ' class="ai1"' : ''}><td>${place(cars, c)}등</td><th scope="row">${link(c)}</th><td>${range(c.cold)}</td><td>${rankText(c, gaps)}</td></tr>`).join('')

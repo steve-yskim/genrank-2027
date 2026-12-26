@@ -76,7 +76,7 @@ test('자동차세: 셋째 해부터 5%씩, 열두째 해부터 절반', () => {
   assert.equal(carTax(2000, 3), Math.round(520000 * 2.95 / 3))
   assert.equal(carTax(2000, 4, 20), 260000)
 })
-test('비용 순위: 차값을 7년으로 나누고, 7년에 본전이면 지금 차와 같아진다', () => {
+test('비용 순위: 차값을 7년으로 나누고, 7년에 본전이면 내 차와 같아진다', () => {
   assert.equal(burden(840e4, 5e4, 7), 15e4)
   assert.equal(burden(-1, 5e4, 7), 5e4)
 })
@@ -97,7 +97,7 @@ test('기차와 차가 비슷하면 둘 다', () => {
   assert.equal(decide({ now: 101e4, train: t, cars: car(75e4), min: 97 }).pick, 'both')
   assert.equal(decide({ now: 101e4, train: t, cars: car(65e4), min: 97 }).pick, 'both') // 차가 조금 더 싸도
   assert.equal(decide({ now: 101e4, train: t, cars: car(85e4), min: 97 }).pick, 'train')
-  assert.equal(decide({ now: 72e4, train: t, cars: car(75e4), min: 97 }).pick, 'train') // 차가 지금 차보다 비쌈
+  assert.equal(decide({ now: 72e4, train: t, cars: car(75e4), min: 97 }).pick, 'train') // 차가 내 차보다 비쌈
   assert.equal(decide({ now: 400e4, train: t, cars: car(75e4), min: 280 }).pick, 'train') // 매일 운전하기에 멂
   assert.deepEqual([58, 14].map(waiting), [9, 20])
 })
@@ -117,7 +117,7 @@ test('새로 살 때 본전은 기준 차보다 더 낸 차값만 따진다', ()
   assert.equal(decide({ now: Infinity, train: null, cars: [{ cost: 9 }, { cost: 5 }], min: 30 }).pick, 'car')
 })
 
-test('총비용: 30만km와 15년 가운데 먼저 닿는 쪽까지, 지금 차는 바꾸지 않고 시세만 더한다', () => {
+test('총비용: 30만km와 15년 가운데 먼저 닿는 쪽까지, 내 차는 바꾸지 않고 시세만 더한다', () => {
   assert.equal(life(60000), 5); assert.equal(life(5000), 15)
   assert.equal(burden(0, 60e4, 5), 60e4); assert.equal(burden(600e4, 60e4, 5), 70e4)
   assert.equal(Math.round(fade(300, 8)), 245)

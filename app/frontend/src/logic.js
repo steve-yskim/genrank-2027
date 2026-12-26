@@ -52,18 +52,18 @@ export function carTax(cc, years, age = 0) {
   for (let i = 0; i < years; i++) sum += Math.min(1, years - i) * (1 - Math.min(.5, Math.max(0, age + i - 1) * .05))
   return Math.round(full * sum / years)
 }
-export const AGE = 1.3 // 지금 차가 몇 년 됐는지는 한 해 1.3만km씩 탔다고 보고 주행거리로 어림한다(국내 승용차 하루 평균 약 36km)
+export const AGE = 1.3 // 내 차가 몇 년 됐는지는 한 해 1.3만km씩 탔다고 보고 주행거리로 어림한다(국내 승용차 하루 평균 약 36km)
 // 차 한 대를 얼마나 타나: 30만km는 요즘 차가 오래 간다고 보고 정한 값(국내 폐차 평균은 약 21만km), 15년은 국내 폐차 평균 연수. 출근 거리로 먼저 닿는 쪽까지 탄다고 본다
 export const LIFE = { km: 30e4, years: 15 }
 export const life = year => Math.min(LIFE.years, LIFE.km / year)
-// 총비용을 그 기간의 달수로 나눈 한 달 값. 차값(보조금을 뺀 값)에 연료비, 통행료, 주차료를 더한다. 지금 차는 바꾸지 않고 끝까지 탄다고 보고, 차값 자리에 중고 시세(계속 타면 없어지는 값)를 넣는다
+// 총비용을 그 기간의 달수로 나눈 한 달 값. 차값(보조금을 뺀 값)에 연료비, 통행료, 주차료를 더한다. 내 차는 바꾸지 않고 끝까지 탄다고 보고, 차값 자리에 중고 시세(계속 타면 없어지는 값)를 넣는다
 export const burden = (net, run, years) => Math.round(Math.max(0, net) / (years * 12) + run)
 // 배터리는 해마다 평균 2.3% 준다(Geotab). years년 뒤의 겨울 거리
 export const FADE = 0.023
 export const fade = (km, years) => km * (1 - FADE * years)
-// 결론. now는 지금 차의 한 달 비용, train은 {cost, min, count}, cars는 {cost}의 목록, min은 차로 가는 편도 시간(분)
+// 결론. now는 내 차의 한 달 비용, train은 {cost, min, count}, cars는 {cost}의 목록, min은 차로 가는 편도 시간(분)
 // 기차는 하루 6번 넘게 다니고 차보다 30분 넘게 더 걸리지 않을 때만 고른다. 출퇴근 시간대로 편도 1시간 55분(약 100km)이 넘는 길을 매일 운전하라고 하지 않는다
-// 기차와 가장 싼 차의 차이가 한 달 10만 원 안쪽이면 둘 다 괜찮다고 한다. 가장 싼 차와 지금 차의 차이가 5% 안쪽이면 경계다
+// 기차와 가장 싼 차의 차이가 한 달 10만 원 안쪽이면 둘 다 괜찮다고 한다. 가장 싼 차와 내 차의 차이가 5% 안쪽이면 경계다
 export const FARMIN = 115, CLOSE = 1.05, ALIKE = 1e5
 // 역에서 기다리는 시간(분): 하루 18시간 배차 간격의 절반. 드문 열차는 시간표에 맞춰 나가므로 많아야 20분
 export const waiting = count => Math.round(Math.min(20, 540 / count))
