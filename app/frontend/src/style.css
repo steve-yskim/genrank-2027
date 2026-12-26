@@ -3172,24 +3172,19 @@ body:not(.intro) #intro {
   font-size: 19px;
 }
 
+/* 제목 한 줄과 길 세 줄. 세로로 채워 세 칸의 높이가 줄마다 같다 */
 #ex {
   display: grid;
-  grid-template-columns: repeat(3,1fr);
-  gap: 10px;
+  grid-template: auto repeat(3,auto)/repeat(3,1fr);
+  grid-auto-flow: column;
+  gap: 8px 12px;
 }
 
-/* 케이스마다 한 칸, 그 안에 지역이 다른 길 세 개 */
 #ex > div {
-  display: grid;
-  grid-template-columns: repeat(3,1fr);
-  gap: 6px;
-  padding: 10px 12px 12px;
-  border: 1px solid var(--edge);
-  border-radius: 12px;
+  display: contents;
 }
 
 #ex b {
-  grid-column: 1/-1;
   font-size: 17px;
 }
 
@@ -3206,20 +3201,27 @@ body:not(.intro) #intro {
 }
 
 #ex button {
-  min-height: 40px;
-  padding: 0 4px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--soft);
+  padding: 9px 16px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: #fff;
   color: var(--ink);
-  font-size: 15px;
-  font-weight: 500;
-  white-space: nowrap;
+  text-align: left;
+  line-height: 1.4;
   cursor: pointer;
 }
 
 #ex button:hover {
-  background: #dde2df;
+  border-color: var(--ink);
+}
+
+#ex span {
+  display: block;
+  font-weight: 600;
+}
+
+#ex small {
+  display: block;
 }
 
 #intro .src {
@@ -3411,26 +3413,33 @@ body:not(.intro) #intro {
   }
 
   #ex {
-    gap: 8px;
-  }
-
-  #ex i {
-    display: block;
-  }
-
-  #ex > div {
-    grid-template-columns: 1fr;
-    padding: 8px;
+    gap: 6px;
   }
 
   #ex b {
     font-size: 15px;
     line-height: 1.3;
-    text-align: center;
+  }
+
+  #ex :is(b,span) i {
+    display: block;
   }
 
   #ex button {
-    min-height: 44px;
+    padding: 8px;
+  }
+
+  #ex span {
     font-size: 14px;
+  }
+
+  #ex small {
+    font-size: 13px;
+    line-height: 1.35;
+  }
+
+  /* 좁은 화면에서는 왕복 거리를 뺀다 */
+  #ex small i {
+    display: none;
   }
 }
