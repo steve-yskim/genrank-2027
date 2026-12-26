@@ -17,10 +17,11 @@ async function mean(a, b, hour, days) {
   }))
   const v = got.filter(r => r.status === 'fulfilled' && r.value > 0).map(r => r.value)
   if (v.length < 5) throw new Fail('no_rush') // 하루라도 빠지면 월~금 평균이 아니다
-  return Math.round(v.reduce((s, x) => s + x, 0) / v.length)
+  return { mean: Math.round(v.reduce((s, x) => s + x, 0) / v.length), each: v.map(Math.round) }
 }
 export default route(async b => {
   const h = point(b.home), w = point(b.work), days = weekdays()
   const [go, back] = await Promise.all([mean(h, w, '0800', days), mean(w, h, '1800', days)])
-  return { go, back }
+  // days는 요일마다의 값. 화면에서 시간을 누르면 평균이 어떻게 나왔는지 보인다
+  return { go: go.mean, back: back.mean, days: days.map((d, i) => ({ d, go: go.each[i], back: back.each[i] })) }
 })

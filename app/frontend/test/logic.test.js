@@ -40,6 +40,11 @@ test('길 위 좌표', () => {
 })
 test('다음 평일', () => { assert.equal(weekday(Date.UTC(2026, 11, 24, 3)), '20261225'); assert.equal(weekday(Date.UTC(2026, 11, 25, 3)), '20261228'); assert.equal(weekday(Date.UTC(2026, 11, 24, 20)), '20261228') })
 test('가까운 두 역과 큰 역 하나', () => { const n = s => few(s.split(',').map(n => ({ n }))).map(x => x.n).join(); assert.equal(n('부전,동래,센텀,구포,부산'), '부전,동래,부산'); assert.equal(n('서울,용산,청량리,영등포'), '서울,용산,청량리'); assert.equal(n('강릉'), '강릉') })
+test('대중교통은 타는 구간마다 시간을 주고 걷는 구간은 뺀다', () => {
+  const step = (type, time, a, b) => ({ properties: { type, time, vehicles: [{ name: '5100' }], stops: [{ name: a }, { name: b }] } })
+  const got = pickTransit({ routes: [{ properties: { type: 'BUS', totalTime: 3600, transfers: 0, fare: { value: 3000 } }, steps: [step('WALKING', 600, 'ㄱ', 'ㄴ'), step('BUS', 2400, '영통', '서울역')] }] })
+  assert.deepEqual(got.rides, [{ by: '버스', name: '5100', from: '영통', to: '서울역', min: 40 }])
+})
 test('지하철·버스는 요금이 있는 길만 견준다', () => {
   const r = (type, totalTime, fare) => ({ properties: { type, totalTime, transfers: 1, ...(fare && { fare }) } })
   assert.equal(pickTransit({ status: 'NO_RESULTS' }), null)
@@ -159,7 +164,7 @@ test('첫 화면의 생각해볼 것 네 가지', () => {
   const d = JSON.parse(readFileSync(new URL('../src/data/cars.json', import.meta.url), 'utf8')), h = fact(d), t = near(d)
   assert.ok(!/NaN|undefined|Infinity/.test(h)); assert.equal((h.match(/<details/g) ?? []).length, 4); assert.ok(!/ open>/.test(h))
   // 유지비는 적고 총비용은 많을 때만 두 번째 사실을 보인다
-  assert.equal(h.includes('유지비가 저렴하다고'), !!t && t.ev < t.mine && t.evAll > t.mineAll)
+  assert.equal(h.includes('유지비가 저렴해도'), !!t && t.ev < t.mine && t.evAll > t.mineAll)
   assert.equal(near({ ...d, cars: d.cars.map(c => ({ ...c, lv: undefined })) }), null)
   // 하루 값은 비싼 순이고, 출근일을 모두 곱하면 총비용 차이가 된다. 값을 모르면 보이지 않는다
   const f = daily(d); assert.ok(f.cars.every((r, i) => !i || r.day <= f.cars[i - 1].day)); assert.ok(f.cars.every(r => Math.abs(r.day * DAYS * 12 * f.years - r.all) < 1))

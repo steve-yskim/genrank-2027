@@ -47,9 +47,13 @@ async function trains(a, b, date) {
 }
 // 집에서 직장까지 지하철·버스로만 가는 길. 카카오는 시내와 수도권에서만 요금을 준다. 먼 길은 요금이 없거나 결과가 없어 기차로 견준다
 const VIA = { SUBWAY: '지하철', BUS: '버스', BUS_AND_SUBWAY: '지하철·버스' }
+// rides는 타는 구간마다의 시간(분). 전체에서 이것을 뺀 나머지가 걷고 기다리는 시간이다
+const rides = l => (l ?? []).map(s => s.properties ?? s).filter(s => VIA[s.type] && s.time > 0).map(s => ({ by: VIA[s.type], name: s.vehicles?.[0]?.name ?? '', from: s.stops?.[0]?.name ?? '', to: s.stops?.at(-1)?.name ?? '', min: Math.round(s.time / 60) }))
 export function pickTransit(j) {
-  const r = (j.routes ?? []).map(r => r.properties ?? r).find(r => (r.fare?.value ?? r.fare?.min) > 0)
-  return r ? { fare: r.fare.value ?? r.fare.min, min: Math.round(r.totalTime / 60), via: VIA[r.type] ?? '지하철·버스', transfers: r.transfers ?? 0 } : null
+  const got = (j.routes ?? []).map(r => ({ ...(r.properties ?? r), steps: r.steps })).find(r => (r.fare?.value ?? r.fare?.min) > 0)
+  if (!got) return null
+  const l = rides(got.steps)
+  return { fare: got.fare.value ?? got.fare.min, min: Math.round(got.totalTime / 60), via: VIA[got.type] ?? '지하철·버스', transfers: got.transfers ?? 0, ...(l.length && { rides: l }) }
 }
 const transit = async (h, w) => pickTransit(await kakao('https://dapi.kakao.com/v2/routing/publictraffic', { start_x: h.x, start_y: h.y, end_x: w.x, end_y: w.y }))
 async function bus(a, b) {

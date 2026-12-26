@@ -275,16 +275,18 @@ const ranked = r => r.k === 'ev' ? ['전기차', r.c.all ? `${r.c.all}위` : '10
 // 이름 뒤에 붙는 말: 기차와/대중교통과, 기차가/대중교통이, 기차나/대중교통이나
 const wa = s => s + (eun(s) === '은' ? '과' : '와'), ga = s => s + (eun(s) === '은' ? '이' : '가'), na = s => eun(s) === '은' ? '이나' : '나', nun = s => s + eun(s)
 const year = y => y < 1 ? `${Math.max(1, Math.round(y * 12))}개월` : `${Math.round(y * 10) / 10}년`
-const label = (r, R) => r.now ? ['내 차', `${num('now', 10, 3, 40)}km/L`, `지금 ${num('mile', 10)}만km, 앞으로 ${r.more}만km 더`] : r.t ? [r.name, `${esc(r.sub)}, 편도 ${r.min}분${R.keep ? ', 내 차 유지' : ''}${r === R.ref ? ', 비교 기준' : ''}`] : [link(r.c.name, r.c.slug), `${fuelTag(r) && `${fuelTag(r)}, `}${ranked(r).join(' ')}${r === R.top ? ', 추천 차' : ''}${r === R.ref ? ', 비교 기준' : ''}`]
+// 시간을 누르면 어떻게 나온 값인지 보인다. 비용을 누를 때와 같은 창을 쓴다
+const mins = m => `<button type="button" class="why" data-time aria-haspopup="dialog" title="시간 계산 보기">${m}분</button>`
+const label = (r, R) => r.now ? ['내 차', `${num('now', 10, 3, 40)}km/L`, `지금 ${num('mile', 10)}만km, 앞으로 ${r.more}만km 더`] : r.t ? [r.name, `${esc(r.sub)}, 편도 ${mins(r.min)}${R.keep ? ', 내 차 유지' : ''}${r === R.ref ? ', 비교 기준' : ''}`] : [link(r.c.name, r.c.slug), `${fuelTag(r) && `${fuelTag(r)}, `}${ranked(r).join(' ')}${r === R.top ? ', 추천 차' : ''}${r === R.ref ? ', 비교 기준' : ''}`]
 // 대중교통 요금과 출퇴근 시간을 다 읽기 전(wait)에는 고른 것이 없다
 const chosen = (r, { pick, best }) => pick === 'wait' ? false : pick === 'both' ? r.t || r.c && r.c === best.c : pick === 'train' ? r.t : pick === 'car' ? r.c && r.c === best.c : r.now
 function ending(R) {
   const { pick, best, ref, fresh, low, ride, can, top, rows, min, years } = R, km = Math.round(total()), n = r => r.t ? r.name : esc(r.c.name), who = fresh ? `${n(ref)}보다` : '내 차보다'
   // 총비용: 한 달 값에 그 기간의 달수를 곱한다
   const all = v => `${Math.round(Math.abs(v) * years * 12 / 1e4).toLocaleString()}만 원`, gap = r => ref.cost - r.cost, less = r => `${who} ${all(gap(r))} ${gap(r) >= 0 ? '덜' : '더'} 듭니다`
-  const N = ride?.name, term = `${year(years)} 총비용`, trip = ride && `편도는 ${N} ${ride.min}분쯤${N === '기차' ? '(기다리는 시간 포함)' : ''}, 차 ${min}분(${rush?.go ? '출퇴근 평균' : '지금 교통 기준'})입니다.${fresh ? '' : R.keep ? ' 내 차는 팔지 않고 두어 자동차세를 더했습니다.' : ' 내 차는 처분한다고 보았습니다.'}`
+  const N = ride?.name, term = `${year(years)} 총비용`, trip = ride && `편도는 ${N} ${mins(ride.min)}쯤${N === '기차' ? '(기다리는 시간 포함)' : ''}, 차 ${mins(min)}(${rush?.go ? '출퇴근 평균' : '지금 교통 기준'})입니다.${fresh ? '' : R.keep ? ' 내 차는 팔지 않고 두어 자동차세를 더했습니다.' : ' 내 차는 처분한다고 보았습니다.'}`
   const back = r => r.years > 0 && r.years <= years ? ` 신차비용은 ${span(r.years)}이면 아낀 유지비로 돌아옵니다.` : ''
-  const but = ride && best && ride.cost < best.cost ? ` ${ga(N)} 더 싸지만 ${ride.count < 6 ? `하루 ${ride.count}번뿐입니다` : `편도 ${ride.min}분으로 차(${min}분)보다 오래 걸립니다`}.` : '', far = min > FARMIN ? ` 다만 편도 ${min}분을 매일 운전해야 합니다.` : ''
+  const but = ride && best && ride.cost < best.cost ? ` ${ga(N)} 더 싸지만 ${ride.count < 6 ? `하루 ${ride.count}번뿐입니다` : `편도 ${mins(ride.min)}으로 차(${mins(min)})보다 오래 걸립니다`}.` : '', far = min > FARMIN ? ` 다만 편도 ${min}분을 매일 운전해야 합니다.` : ''
   const em = t => `<em${t === N ? ' class="rail"' : ''}>${t}</em>` // 결론에서 권하는 것은 표와 같은 초록, 대중교통은 어디서나 파랑
   // 대중교통을 권할 때도, 차로 다닌다면 어느 차인지 함께 답한다
   const byCar = !best ? '' : fresh ? ` 차를 산다면 ${n(best)}부터 보세요. ${year(years)}에 ${all(best.cost)}입니다.` : best.cost < ref.cost * (2 - CLOSE) ? ` 차로 다닌다면 ${n(best)}${ro(best.c.name)} 바꾸는 편이 덜 듭니다.` : ' 차로 다닌다면 내 차를 계속 타도 됩니다.'
@@ -309,7 +311,7 @@ function ending(R) {
     : more > 0 ? `추천 차는 ${n(top)}, 전기차 가운데 총비용이 가장 적은 것은 ${n(cheap)}. ${all(more)} 차이입니다.`
     : top ? `추천 차 ${n(top)}, 전기차 가운데 총비용도 가장 적습니다.` : `추천 차 ${esc(pickd != null ? cars[pickd].name : can[0].c.name)}, 신차비용을 확인하지 못해 총비용 순위에서 뺐습니다.`
   const felts = r => { if (r === ref) return '<span>기준</span>'; const g = gap(r); if (Math.abs(g) < 1000) return '<span>거의 같음</span>'; return `<span class="${g >= 0 ? 'less' : 'more'}">${sign(g)}${all(g)}</span><small>한 달 ${sign(g)}${won(g)}</small>` }
-  const time = rush?.go ? `차로 출근 <b>${rush.go}분</b>(8시 출발), 퇴근 <b>${rush.back}분</b>(18시 출발). 월~금 예상 평균입니다.` : `차로 출근 <b>${route.go.min}분</b>, 퇴근 <b>${route.back.min}분</b>. ${rush ? MSG.rush : '지금 교통 기준, 월~금 평균을 읽는 중입니다.'}`
+  const time = rush?.go ? `차로 출근 ${mins(rush.go)}(8시 출발), 퇴근 ${mins(rush.back)}(18시 출발). 월~금 예상 평균입니다.` : `차로 출근 ${mins(route.go.min)}, 퇴근 ${mins(route.back.min)}. ${rush ? MSG.rush : '지금 교통 기준, 월~금 평균을 읽는 중입니다.'}`
   // 비교 기간이 어디서 나왔는지 첫 줄에 적는다
   const run = km * days() * 12, full = run * LIFE.years >= LIFE.km, why = full ? `수명을 ${LIFE.km / 1e4}만km로 가정하면 ${year(years)}을 타게 됩니다.` : `수명을 ${LIFE.years}년으로 가정하면 ${Math.round(run * LIFE.years / 1e4)}만km를 타게 됩니다.`
   const row = (r, i) => {
@@ -365,7 +367,28 @@ function why(r) {
     + '<p class="src">만 원 단위로 반올림해 합이 1~2만 원 다를 수 있습니다. 보험과 정비·수리비는 뺐습니다.</p>'
   $('#calc').showModal(); $('#calc').scrollTop = 0
 }
-$('#end-t').addEventListener('click', e => { const b = e.target.closest('.why'); if (b && board) why(board.R.rows[b.dataset.r]) })
+// 시간 하나를 항목으로 풀어 보인다: 차는 요일마다의 예상 시간, 대중교통은 타는 구간과 걷고 기다리는 시간
+const hm = m => m < 60 ? `${Math.round(m)}분` : `${Math.floor(Math.round(m) / 60)}시간${Math.round(m) % 60 ? ` ${Math.round(m) % 60}분` : ''}`
+function clock() {
+  const { R } = board, r = R.ride ?? R.slow, d = days(), li = l => `<ul>${l.map(([k, how, v]) => `<li><span>${k}${how ? `<small>${how}</small>` : ''}</span><span>${v}분</span></li>`).join('')}</ul>`
+  const each = k => rush?.days?.map(x => `${'일월화수목금토'[new Date(`${x.d.slice(0, 4)}-${x.d.slice(4, 6)}-${x.d.slice(6)}T00:00Z`).getUTCDay()]} ${x[k]}`).join(', ') ?? ''
+  const car = rush?.go ? [['출근', `8시 출발${rush.days ? `: ${each('go')}` : ''}`, rush.go], ['퇴근', `18시 출발${rush.days ? `: ${each('back')}` : ''}`, rush.back]] : [['출근', '지금 교통 기준', route.go.min], ['퇴근', '지금 교통 기준', route.back.min]]
+  let way = ''
+  if (r) {
+    const t = r.name === '기차' ? bill(r, R).time.map(([k, v]) => [k, k === '역에서 기다림' ? `하루 ${train.train.count}번, 배차 간격의 절반(많아야 20분)` : k === '기차' ? `${esc(train.train.from)} → ${esc(train.train.to)}, ${esc(train.train.grade)}` : '', v]) : (train.transit.rides ?? []).map(x => [`${x.by}${x.name ? ` ${esc(x.name)}` : ''}`, x.from && x.to ? `${esc(x.from)} → ${esc(x.to)}` : '', x.min])
+    const rest = r.min - t.reduce((a, x) => a + x[2], 0); if (r.name !== '기차' && rest > 0) t.push([t.length ? '걷기, 기다리기' : '타고, 걷고, 기다리는 시간', '', rest])
+    way = `<h3>${r.name}, 편도<b>${r.min}분</b></h3>${li(t)}`
+  }
+  const gap = r ? r.min - R.min : 0, month = m => hm(m * 2 * d)
+  $('#calc-h').textContent = '편도 출퇴근 시간'
+  $('#calc-b').innerHTML = `<h3>차, 출퇴근 평균<b>${R.min}분</b></h3>${li(car)}${way}`
+    + (r ? `<p class="sum3"><span>편도 차이</span><b>${gap ? `${r.name}${ga(r.name).slice(r.name.length)} ${Math.abs(gap)}분 ${gap < 0 ? '빠름' : '느림'}` : '같음'}</b></p>` : '')
+    + `<h3>한 달 출퇴근 시간<b>${d}일 왕복</b></h3><ul><li><span>차</span><span>${month(R.min)}</span></li>${r ? `<li><span>${r.name}</span><span>${month(r.min)}</span></li>` : ''}</ul>`
+    + `<p class="src">${rush?.go ? '차는 다가오는 월~금 예상 시간의 평균이고, 공휴일은 다음 주 같은 요일로 봅니다. ' : ''}시간은 카카오 길찾기${r?.name === '기차' ? '와 국토교통부 열차 시간표' : ''} 기준입니다.</p>`
+  $('#calc').showModal(); $('#calc').scrollTop = 0
+}
+document.addEventListener('click', e => { if (board && e.target.closest('[data-time]')) clock() })
+$('#end-t').addEventListener('click', e => { const b = e.target.closest('.why[data-r]'); if (b && board) why(board.R.rows[b.dataset.r]) })
 $('#calc').onclick = e => { if (e.target === e.currentTarget) e.currentTarget.close() }
 // 접어 둔 기타 정보에 지금 쓰는 값을 한 줄로 보인다
 const etc = () => { const fresh = anew(); deep(''); $('#etc-b').textContent = [fresh ? '차 없음' : `${num('now', 10, 3, 40)}km/L`, `월 ${days()}일`, !fresh && num('trade', 0) && `시세 ${num('trade', 0).toLocaleString()}만원`, num('park', 0) && `부대비용 ${num('park', 0).toLocaleString()}원`, lev() !== 1 && (lev() === 3 ? `옵션 ${num('opt', 0, 0, 9000).toLocaleString()}만원` : LEVEL[lev()]), changed('')].filter(Boolean).join(', ') }

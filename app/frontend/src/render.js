@@ -54,7 +54,7 @@ const saving = d => {
   const { c, years, ev, mine, evAll, mineAll } = t, m = v => `${(Math.round(v / 1000) / 10).toLocaleString('ko-KR')}만 원`, pct = (v, max) => `${Math.round(v / max * 1000) / 10}%`
   // 총비용 막대 하나에 유지비와 신차비용을 잇고, 한 달 유지비를 그 안에 적는다. 유지비가 적어도 전체는 더 길 수 있다
   const row = (name, run, all, win) => { const fuel = run * years * 12, car = all - fuel; return `<div class="sum2${win ? ' win' : ''}"><div><b>${name}</b></div><div class="way3"><i class="k2${fuel / evAll < .2 ? ' thin' : ''}" style="--at:${pct(fuel, evAll)}"><span>유지비 월 ${m(run)}<br>${years}년 ${man(fuel)}</span><span aria-hidden="true">월<br>${m(run).replace(' 원', '')}</span></i>${car > 0 ? `<i class="k3" style="--at:${pct(car, evAll)}"><span>신차비용·취득세<br>${man(car)}</span></i>` : ''}<strong>${man(all)}</strong></div></div>` }
-  return ['전기차 유지비가 저렴하다고 무조건 좋은 것은 아닙니다', `왕복 ${NEAR}km면 내 차가 덜 듦`, `<p class="say2">유지비는 ${esc(c.name)}${subject(c.name)} 덜 들지만, <span>신차비용까지 생각하면 바꾸지 <em>않는</em> 것이 나을 수도 있습니다.</span></p>
+  return ['유지비가 저렴해도 총비용은 더 클 수 있습니다', `왕복 ${NEAR}km면 내 차가 덜 듦`, `<p class="say2">유지비는 ${esc(c.name)}${subject(c.name)} 덜 들지만, <span>신차비용까지 생각하면 바꾸지 <em>않는</em> 것이 나을 수도 있습니다.</span></p>
     <p class="cap">${years}년 총비용(<i class="k2"></i>유지비 <i class="k3"></i>신차비용·취득세)</p>
     ${row(link(c), ev, evAll)}${row('내 차', mine, mineAll, true)}
     <p class="given">가정: 하루 왕복 ${NEAR}km, 한 달 ${DAYS}일, 내 차 연비 ${MINE.eff}km/L, 전기차 완속 충전·중간 트림</p>`]
@@ -63,7 +63,7 @@ const saving = d => {
 const five5 = v => Math.round(v / 5) * 5 // 막대 안의 거리는 5km 단위로 적는다
 const seasons = d => {
   const five = d.cars.slice(0, 5), max = Math.max(...five.map(c => c.warm[1])), cut = c => Math.round((1 - c.cold[1] / c.warm[1]) * 100), top = five[0], cuts = five.map(cut), at = 300
-  return ['전기차 차종이 같더라도 여름과 겨울 주행 가능 거리가 다릅니다', `겨울에 ${Math.min(...cuts)}~${Math.max(...cuts)}% 줄어듦`, `${top.warm[1] >= at && top.cold[1] < at ? `<p class="say2">왕복 ${at}km면 ${esc(top.name)}${topic(top.name)} 여름에 돌아와도 겨울에는 멈춥니다.</p>` : ''}<p class="cap">한 번 충전으로 가는 거리(<i class="k2"></i>겨울 -7도 <i class="k1"></i>여름 25도)</p>
+  return ['같은 전기차도 계절에 따라 왕복 여부가 달라질 수 있습니다', `겨울에 ${Math.min(...cuts)}~${Math.max(...cuts)}% 줄어듦`, `${top.warm[1] >= at && top.cold[1] < at ? `<p class="say2">왕복 ${at}km면 ${esc(top.name)}${topic(top.name)} 여름에 돌아와도 겨울에는 멈춥니다.</p>` : ''}<p class="cap">한 번 충전으로 가는 거리(<i class="k2"></i>겨울 -7도 <i class="k1"></i>여름 25도)</p>
     ${five.map(c => `<div class="cmp two"><b>${link(c)}<small>AI ${rankText(c, d.gaps)}</small></b><div class="way2 far2"><i style="--at:${Math.round(c.warm[1] / max * 1000) / 10}%"><em>${five5(c.warm[1])}km</em></i><i style="--at:${Math.round(c.cold[1] / max * 1000) / 10}%"><em>${five5(c.cold[1])}km</em></i></div></div>`).join('')}
     <p>AI 추천 상위 ${five.length}대의 인증 거리, 가장 멀리 가는 트림 기준, 5km 단위. <button type="button" id="cold-b" aria-haspopup="dialog">참고 순위 보기</button></p>`]
 }
@@ -86,7 +86,7 @@ const tollgate = d => {
   const t = daily(d); if (!t) return null
   const { top, cars } = t, years = Math.round(t.years * 10) / 10, dear = cars[0], n = c => esc(c.name)
   const won = v => `${(Math.round(Math.abs(v) / 100) * 100).toLocaleString('ko-KR')}원`, sign = v => v < 0 ? '-' : '+'
-  return ['저렴하다고 무조건 나에게 좋은 차는 아닐 수도 있습니다', `${n(dear.c)}의 기회비용 하루 ${won(dear.day)}`, `<p class="say2">오늘 ${n(dear.c)}${ro(dear.c.name)} 출근하시겠습니까? <span>하루 <em>${won(dear.day)}</em>으로 가심비를 채울 수도 있습니다. 나에게 맞는 신차, 숫자로 비교하고 가치로 선택하세요.</span></p>
+  return ['저렴하다고 무조건 나에게 좋은 차는 아닐 수도 있습니다', `${n(dear.c)}${topic(dear.c.name)} ${n(top.c)}보다 하루 ${won(dear.day)} 더`, `<p class="say2">오늘 ${n(dear.c)}${ro(dear.c.name)} 출근하시겠습니까? <span>하루 <em>${won(dear.day)}</em>으로 가심비를 채울 수도 있습니다. 나에게 맞는 신차, 숫자로 비교하고 가치로 선택하세요.</span></p>
     <table class="fare4"><caption>더 내는 돈과 겨울철 주행거리<small>AI 추천 상위 ${cars.length + 1}대</small></caption><thead><tr><th scope="col">차</th><th scope="col">하루 비용</th><th scope="col">${years}년 비용</th><th scope="col">겨울철 주행거리</th></tr></thead><tbody><tr class="base4"><th scope="row">${link(top.c)}</th><td>기준</td><td>기준</td><td>${top.cold}km</td></tr>${cars.map(r => `<tr><th scope="row">${link(r.c)}</th><td>${sign(r.day)}${won(r.day)}</td><td>${sign(r.all)}${man(Math.abs(r.all))}</td><td>${r.cold}km</td></tr>`).join('')}</tbody></table>
     <p class="given">가정: ${ROAD.name} 왕복 ${Math.round(ROAD.go + ROAD.back)}km, 한 달 ${DAYS}일</p>`]
 }
