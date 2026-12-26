@@ -3178,24 +3178,23 @@ body:not(.intro) #intro {
   gap: 10px;
 }
 
-#ex button {
-  padding: 12px 16px;
+/* 케이스마다 한 칸, 그 안에 지역이 다른 길 세 개 */
+#ex > div {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 6px;
+  padding: 10px 12px 12px;
   border: 1px solid var(--edge);
   border-radius: 12px;
-  background: #fff;
-  color: var(--ink);
-  text-align: left;
-  line-height: 1.4;
-  cursor: pointer;
-}
-
-#ex button:hover {
-  border-color: var(--ink);
 }
 
 #ex b {
-  display: block;
+  grid-column: 1/-1;
   font-size: 17px;
+}
+
+#ex i {
+  font-style: normal;
 }
 
 #ex .ev {
@@ -3206,13 +3205,21 @@ body:not(.intro) #intro {
   color: var(--train);
 }
 
-#ex span {
-  font-size: 14px;
-  color: var(--dim);
+#ex button {
+  min-height: 40px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
 }
 
-#ex i {
-  font-style: normal;
+#ex button:hover {
+  background: #dde2df;
 }
 
 #intro .src {
@@ -3407,19 +3414,23 @@ body:not(.intro) #intro {
     gap: 8px;
   }
 
-  #ex button {
-    padding: 8px 10px;
+  #ex i {
+    display: block;
+  }
+
+  #ex > div {
+    grid-template-columns: 1fr;
+    padding: 8px;
   }
 
   #ex b {
     font-size: 15px;
+    line-height: 1.3;
+    text-align: center;
   }
 
-  #ex span {
-    font-size: 13px;
-  }
-
-  #ex i {
-    display: block;
+  #ex button {
+    min-height: 44px;
+    font-size: 14px;
   }
 }
