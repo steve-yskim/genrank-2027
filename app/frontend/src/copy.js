@@ -1,4 +1,5 @@
 // 결과를 표나 그림으로 복사한다. 화면을 찍지 않고 같은 숫자로 새로 그린다
+import { pen, wide } from './brand.js'
 import { esc } from './render.js'
 
 // 표: 엑셀은 html을, 메모장이나 CSV 편집기는 탭으로 나눈 글을 붙인다. 숫자 칸은 단위 없이 숫자만 넣는다
@@ -22,19 +23,19 @@ export function paint({ title, sub, cols, rows, foot }) {
   const wrap = (runs, max) => {
     const lines = [[]]; let x = 0
     for (const [t, col] of runs) for (const w of t.split(/(?<= )/)) {
-      const n = g.measureText(w).width
-      if (x && x + g.measureText(w.trimEnd()).width > max) { lines.push([]); x = 0 }
+      const n = wide(g, w)
+      if (x && x + wide(g, w.trimEnd()) > max) { lines.push([]); x = 0 }
       lines.at(-1).push([w, col, x]); x += n
     }
     return lines
   }
-  const put = (lines, y, h) => { for (const l of lines) { for (const [t, col, x] of l) { g.fillStyle = col ?? INK; g.fillText(t, P + x, y) } y += h } }
+  const put = (lines, y, h) => { for (const l of lines) { for (const [t, col, x] of l) { g.fillStyle = col ?? INK; pen(g, t, P + x, y) } y += h } }
   font(700, 26); const a = wrap(title, W - P * 2); font(400, 15); const b = wrap([[sub, DIM]], W - P * 2); font(400, 13); const f = wrap([[foot, DIM]], W - P * 2)
   const top = 30 + a.length * 35 + b.length * 23 + 14, R = 40, H = top + 30 + rows.length * R + 20 + f.length * 20 + 14
   c.width = W * 2; c.height = H * 2; g.scale(2, 2); g.textBaseline = 'middle'
   g.fillStyle = '#fff'; g.fillRect(0, 0, W, H)
   font(700, 26); put(a, 44, 35); font(400, 15); put(b, 30 + a.length * 35 + 12, 23)
-  let x = P; font(400, 13); g.fillStyle = DIM; for (const k of cols) { g.fillText(k.h, x, top + 15); x += k.w }
+  let x = P; font(400, 13); g.fillStyle = DIM; for (const k of cols) { pen(g, k.h, x, top + 15); x += k.w }
   rows.forEach((r, i) => {
     const y = top + 30 + i * R, m = y + R / 2 + 1; x = P
     if (r.band) { g.fillStyle = BAND; g.fillRect(P - 10, y, W - P * 2 + 20, R) } else { g.fillStyle = LINE; g.fillRect(P, y, W - P * 2, 1) }
@@ -46,10 +47,10 @@ export function paint({ title, sub, cols, rows, foot }) {
         g.fillStyle = d.c; g.fillRect(x, m - 5, len, 10)
         if (d.turn) { g.fillStyle = '#fff'; g.fillRect(x + full * d.turn - 1, m - 5, 2, 10) }
         if (d.mark) { g.fillStyle = d.out ? OUT : STOP; g.fillRect(x + full * d.mark - 3, m - 9, 7, 18); if (d.maybe) { g.fillStyle = '#fff'; g.fillRect(x + full * d.mark - 1, m - 7, 3, 14) } }
-        if (d.t) { font(700, 15); g.fillStyle = INK; g.fillText(d.t, x + len + 8, m) }
+        if (d.t) { font(700, 15); g.fillStyle = INK; pen(g, d.t, x + len + 8, m) }
       } else {
-        font(d.b ? 700 : 400, 15); g.fillStyle = d.c ?? INK; g.fillText(d.t ?? '', x, m); const n = g.measureText(d.t ?? '').width
-        if (d.s) { font(400, 13); g.fillStyle = DIM; g.fillText(d.s, x + n + 7, m, Math.max(20, w - n - 14)) }
+        font(d.b ? 700 : 400, 15); g.fillStyle = d.c ?? INK; pen(g, d.t ?? '', x, m); const n = wide(g, d.t ?? '')
+        if (d.s) { font(400, 13); g.fillStyle = DIM; pen(g, d.s, x + n + 7, m, Math.max(20, w - n - 14)) }
       }
       x += w
     })

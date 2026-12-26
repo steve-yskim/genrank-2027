@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { DAYS, base, pair, twins, best, driveCost, farOrder, judge, legText, buyTax, carTax, posAt, reach, span, stopAt, trainCost, burden, decide, extra, fade, life, pickRide, tollCut, waiting } from '../src/logic.js'
 import { few, pickTrain, pickTransit, weekday, worth } from '../api/train.js'
 import { why } from '../api/commute.js'
+import { readFileSync } from 'node:fs'
+import { fact, near } from '../src/render.js'
 import { nextDay } from '../api/weather.js'
 import { calendar, monday } from '../src/alarm.js'
 test('월요일 알림', () => {
@@ -59,7 +61,7 @@ test('지하철·버스를 먼저, 못 다닐 만하면 기차', () => {
 test('배차가 잦은 역을 고른다', () => { const at = (n, km, min, count) => ({ from: { km: 3 }, to: { n, km }, min, count }); assert.equal(pickTrain([at('구포', 7.7, 144, 8), at('부산', 7.8, 130, 42)]).to.n, '부산'); assert.equal(pickTrain([at('가까움', 2, 76, 3), at('잦음', 5, 90, 60)]).to.n, '잦음') })
 test('멀리 간 순서', () => { assert.deepEqual(farOrder([{ state: 'stop', at: 254 }, { state: 'back', at: null, lo: 354 }, { state: 'stop', at: 176 }, { state: 'trim', at: 200 }, { state: 'back', at: null, lo: 443 }, { state: 'stop', at: 254 }]), [4, 1, 3, 0, 5, 2]) })
 test('본전까지 걸리는 햇수를 말로', () => {
-  assert.deepEqual([undefined, 0, .5, 4.13, 15.1, Infinity].map(span), ['차값 미확인', '바로', '약 6개월', '약 4.1년', '15년 넘음', '15년 넘음'])
+  assert.deepEqual([undefined, 0, .5, 4.13, 15.1, Infinity].map(span), ['신차비용 미확인', '바로', '약 6개월', '약 4.1년', '15년 넘음', '15년 넘음'])
 })
 test('취득세: 7%, 경차 4%, 전기차 감면은 해마다 다르다', () => {
   const y = d => Date.parse(d + 'T12:00:00+09:00')
@@ -76,7 +78,7 @@ test('자동차세: 셋째 해부터 5%씩, 열두째 해부터 절반', () => {
   assert.equal(carTax(2000, 3), Math.round(520000 * 2.95 / 3))
   assert.equal(carTax(2000, 4, 20), 260000)
 })
-test('비용 순위: 차값을 7년으로 나누고, 7년에 본전이면 내 차와 같아진다', () => {
+test('비용 순위: 신차비용을 7년으로 나누고, 7년에 본전이면 내 차와 같아진다', () => {
   assert.equal(burden(840e4, 5e4, 7), 15e4)
   assert.equal(burden(-1, 5e4, 7), 5e4)
 })
@@ -107,7 +109,7 @@ test('출퇴근 평균은 월~금 다섯 날, 공휴일은 다음 주 같은 요
   assert.deepEqual(weekdays(Date.UTC(2026, 11, 25, 3)), ['20261228', '20261229', '20261230', '20261231', '20270108'])
 })
 
-test('새로 살 때 본전은 기준 차보다 더 낸 차값만 따진다', () => {
+test('새로 살 때 본전은 기준 차보다 더 낸 신차비용만 따진다', () => {
   const base = { net: 2352e4, run: 200000 }
   assert.equal(extra({ net: 3192e4, run: 100000 }, base), 7)
   assert.equal(extra({ net: 2268e4, run: 100000 }, base), 0)
@@ -152,4 +154,11 @@ test('같은 이름의 곳은 상대쪽에 가까운 도시로', () => {
   const co = [{ name: '셀트리온제약 본사', sub: '충북 청주시' }, { name: '셀트리온 본사', sub: '인천 연수구' }, { name: '셀트리온', sub: '서울 금천구' }]
   assert.equal(twins('셀트리온', co)[0], co[1]); assert.equal(twins('토스', [{ name: '토스뱅크', sub: '서울 강남구' }, { name: '토스', sub: '경기 이천시' }])[0].name, '토스뱅크')
   assert.deepEqual(twins('평양', [{ name: '평양고깃집', sub: '서울 종로구' }]).length, 1)
+})
+test('첫 화면의 사실 세 가지', () => {
+  const d = JSON.parse(readFileSync(new URL('../src/data/cars.json', import.meta.url), 'utf8')), h = fact(d), t = near(d)
+  assert.ok(!/NaN|undefined|Infinity/.test(h)); assert.equal((h.match(/<details/g) ?? []).length, 3); assert.ok(!/ open>/.test(h))
+  // 유지비는 적고 총비용은 많을 때만 두 번째 사실을 보인다
+  assert.equal(h.includes('유지비가 저렴하다고'), !!t && t.ev < t.mine && t.evAll > t.mineAll)
+  assert.equal(near({ ...d, cars: d.cars.map(c => ({ ...c, lv: undefined })) }), null)
 })

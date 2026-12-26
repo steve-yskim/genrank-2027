@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>차바꾸까 | 출퇴근용 차량 선택 도우미</title>
+<title>차바꾸까 | 출퇴근용 신차 구매 길라잡이</title>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <meta name="description" content="집과 직장을 넣으면 AI 6곳이 추천한 전기차들이 내 출퇴근길을 달립니다. 겨울 인증 거리로 어디서 멈추는지, 한 달에 얼마가 드는지, 대중교통이 더 싼지 봅니다.">
 <link rel="canonical" href="<!--site-->/">
-<meta property="og:type" content="website"><meta property="og:site_name" content="차바꾸까"><meta property="og:title" content="차바꾸까 | 출퇴근용 차량 선택 도우미"><meta property="og:description" content="GenRank.com에서 추천받은 차가 내 출근길에 맞는지 왕복, 유지비, 총비용으로 따져 봅니다."><meta property="og:url" content="<!--site-->/"><meta property="og:image" content="<!--site-->/og/home.png"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:site_name" content="차바꾸까"><meta property="og:title" content="차바꾸까 | 출퇴근용 신차 구매 길라잡이"><meta property="og:description" content="GenRank.com에서 추천받은 차가 내 출근길에 맞는지 왕복, 유지비, 총비용으로 따져 봅니다."><meta property="og:url" content="<!--site-->/"><meta property="og:image" content="<!--site-->/og/home.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/src/style.css">
 </head>
 <body class="intro wait">
 <section id="intro">
-  <p class="brand"><img src="/logo-name.svg" alt="차바꾸까" width="138" height="93"><span>출퇴근용 차량 선택 도우미</span></p>
+  <p class="brand"><img src="/logo-name.svg" alt="차바꾸까" width="138" height="93"><span>출퇴근용 신차 구매 길라잡이</span></p>
   <h1>AI가 추천한 전기차, 나의 출근길에도 맞을까?</h1>
   <p class="lead">집과 직장만 넣으세요. <a href="https://www.genrank.com/ko-kr/">GenRank.com</a> 추천 차를 왕복, 유지비, 총비용으로 비교해 드립니다.</p>
   <form id="n-f" autocomplete="off" novalidate>
@@ -43,14 +43,14 @@
     </details><button type="button" id="n-old" aria-controls="past" aria-expanded="false" hidden></button></div>
     <p id="i-news"></p>
   </form>
-  <div class="show"><!--fact--></div>
   <h2 id="ex-h">예시 결과 보기</h2>
   <div id="ex" role="group" aria-labelledby="ex-h">
-    <div role="group" aria-label="전기차가 나은 길"><b class="ev">전기차가 <i>나은 길</i></b><button type="button" data-home="김포 양촌읍" data-work="파주 LG디스플레이"><span>김포 양촌읍 <i>→ 파주 LG디스플레이</i></span><small>레이 EV</small></button><button type="button" data-home="태백 철암동" data-work="강릉시청"><span>태백 철암동 <i>→ 강릉시청</i></span><small>캐스퍼 일렉트릭</small></button><button type="button" data-home="서산 동문동" data-work="대전시청"><span>서산 동문동 <i>→ 대전시청</i></span><small>돌핀</small></button></div>
-    <div role="group" aria-label="대중교통이 나은 길"><b class="rail">대중교통이 <i>나은 길</i></b><button type="button" data-home="수원 영통동" data-work="서울시청"><span>수원 영통동 <i>→ 서울시청</i></span><small>차보다 버스가 빠름</small></button><button type="button" data-home="청주 오송읍" data-work="서울 중구청"><span>청주 오송읍 <i>→ 서울 중구청</i></span><small>차보다 기차가 빠름</small></button><button type="button" data-home="부산 초량동" data-work="대구 동구청"><span>부산 초량동 <i>→ 대구 동구청</i></span><small>차보다 기차가 빠름</small></button></div>
-    <div role="group" aria-label="내 차가 나은 길"><b class="now">내 차가 <i>나은 길</i></b><button type="button" data-home="서울 아현동" data-work="여의도 LG트윈타워"><span>서울 아현동 <i>→ 여의도 LG트윈타워</i></span><small>바꾸면 더 듦</small></button><button type="button" data-home="대구 범어동" data-work="경북대학교병원"><span>대구 범어동 <i>→ 경북대학교병원</i></span><small>바꾸면 더 듦</small></button><button type="button" data-home="대전 둔산동" data-work="카이스트 본원"><span>대전 둔산동 <i>→ 카이스트 본원</i></span><small>바꾸면 더 듦</small></button></div>
+    <div role="group" aria-label="전기차가 유리"><b class="ev">전기차가 <i>유리</i></b><button type="button" data-home="김포 양촌읍" data-work="파주 LG디스플레이"><span>김포 양촌읍 <i><svg class="arrow2" viewBox="0 0 18 8" role="img" aria-label="왕복"><path d="M0 4 5.500 .5v2.700h7V.5L18 4l-5.500 3.500V4.800h-7v2.700z"/></svg>파주 LG디스플레이</i></span><small>레이 EV</small></button><button type="button" data-home="태백 철암동" data-work="강릉시청"><span>태백 철암동 <i><svg class="arrow2" viewBox="0 0 18 8" role="img" aria-label="왕복"><path d="M0 4 5.500 .5v2.700h7V.5L18 4l-5.500 3.500V4.800h-7v2.700z"/></svg>강릉시청</i></span><small>캐스퍼 일렉트릭</small></button><button type="button" data-home="서산 동문동" data-work="대전시청"><span>서산 동문동 <i><svg class="arrow2" viewBox="0 0 18 8" role="img" aria-label="왕복"><path d="M0 4 5.500 .5v2.700h7V.5L18 4l-5.500 3.500V4.800h-7v2.700z"/></svg>대전시청</i></span><small>돌핀</small></button></div>
+    <div role="group" aria-label="대중교통이 유리"><b class="rail">대중교통이 <i>유리</i></b><button type="button" data-home="수원 영통동" data-work="서울시청"><span>수원 영통동 <i><svg class="arrow2" viewBox="0 0 18 8" role="img" aria-label="왕복"><path d="M0 4 5.500 .5v2.700h7V.5L18 4l-5.500 3.500V4.800h-7v2.700z"/></svg>서울시청</i></span><small>차보다 버스가 빠름</small></button><button type="button" data-home="청주 오송읍" data-work="서울 중구청"><span>청주 오송읍 <i><svg class="arrow2" viewBox="0 0 18 8" role="img" aria-label="왕복"><path d="M0 4 5.500 .5v2.700h7V.5L18 4l-5.500 3.500V4.800h-7v2.700z"/></svg>서울 중구청</i></span><small>차보다 기차가 빠름</small></button><button type="button" data-home="부산 초량동" data-work="대구 동구청"><span>부산 초량동 <i><svg class="arrow2" viewBox="0 0 18 8" role="img" aria-label="왕복"><path d="M0 4 5.500 .5v2.700h7V.5L18 4l-5.500 3.500V4.800h-7v2.700z"/></svg>대구 동구청</i></span><small>차보다 기차가 빠름</small></button></div>
+    <div role="group" aria-label="내 차가 유리"><b class="now">내 차가 <i>유리</i></b><button type="button" data-home="서울 아현동" data-work="여의도 LG트윈타워"><span>서울 아현동 <i><svg class="arrow2" viewBox="0 0 18 8" role="img" aria-label="왕복"><path d="M0 4 5.500 .5v2.700h7V.5L18 4l-5.500 3.500V4.800h-7v2.700z"/></svg>여의도 LG트윈타워</i></span><small>바꾸면 비용 증가 예상됨</small></button><button type="button" data-home="대구 범어동" data-work="경북대학교병원"><span>대구 범어동 <i><svg class="arrow2" viewBox="0 0 18 8" role="img" aria-label="왕복"><path d="M0 4 5.500 .5v2.700h7V.5L18 4l-5.500 3.500V4.800h-7v2.700z"/></svg>경북대학교병원</i></span><small>바꾸면 비용 증가 예상됨</small></button><button type="button" data-home="대전 둔산동" data-work="카이스트 본원"><span>대전 둔산동 <i><svg class="arrow2" viewBox="0 0 18 8" role="img" aria-label="왕복"><path d="M0 4 5.500 .5v2.700h7V.5L18 4l-5.500 3.500V4.800h-7v2.700z"/></svg>카이스트 본원</i></span><small>바꾸면 비용 증가 예상됨</small></button></div>
   </div>
-  <p class="src">순위는 매주 월요일에 바뀝니다. 이번 주 종합 순위: <!--moves-->.<br>출처: <a href="https://www.genrank.com/ko-kr/">GenRank.com</a> <a href="https://www.genrank.com/ko-kr/c/products-vehicles-ev">전기차</a>, <a href="https://www.genrank.com/ko-kr/c/products-vehicles-cars">승용차</a>, <a href="https://www.genrank.com/ko-kr/c/products-vehicles-suvs">SUV</a>, 측정 주 <!--week-->. 저장한 결과는 이 브라우저에만 남습니다.</p>
+  <p class="src">AI 추천 차량 순위 출처: <a href="https://www.genrank.com/ko-kr/">GenRank.com</a> <a href="https://www.genrank.com/ko-kr/c/products-vehicles-ev">전기차</a>, <a href="https://www.genrank.com/ko-kr/c/products-vehicles-cars">승용차</a>, <a href="https://www.genrank.com/ko-kr/c/products-vehicles-suvs">SUV</a>, 측정 주 <!--week--> (매주 월요일 업데이트)<br>저장 결과는 이 브라우저에만 남습니다.</p>
+  <div class="show"><h2 id="know">차 바꾸기 전에 생각해볼 것들</h2><!--fact--></div>
 </section>
 <div class="screen">
 <header class="sign">
@@ -85,8 +85,7 @@
     <p class="chg" id="chg" hidden></p>
   </div>
   </details>
-  <img id="logo" src="/logo.svg" alt="차바꾸까, 출퇴근용 차량 선택 도우미" width="190" height="145">
-  <p class="src" id="rank">순위: <a href="https://www.genrank.com/ko-kr/">GenRank.com</a> <a href="https://www.genrank.com/ko-kr/c/products-vehicles-ev">전기차</a>, <a href="https://www.genrank.com/ko-kr/c/products-vehicles-cars">승용차</a>, <a href="https://www.genrank.com/ko-kr/c/products-vehicles-suvs">SUV</a><br>측정 주 <!--week-->, 매주 월요일 갱신</p>
+  <div id="mark"><img id="logo" src="/logo.svg" alt="차바꾸까, 출퇴근용 신차 구매 길라잡이" width="100" height="76">  <p class="src" id="rank">순위: <a href="https://www.genrank.com/ko-kr/">GenRank.com</a> <a href="https://www.genrank.com/ko-kr/c/products-vehicles-ev">전기차</a>, <a href="https://www.genrank.com/ko-kr/c/products-vehicles-cars">승용차</a>, <a href="https://www.genrank.com/ko-kr/c/products-vehicles-suvs">SUV</a><br>측정 주 <!--week-->, 매주 월요일 갱신</p></div>
 </header>
 <main class="board">
   <div class="top"><div class="acts" id="after" inert><button id="next" aria-label="다음: 한 달 유지비">다음: 유지비</button><button type="button" class="sum"></button><button id="save">내 길 저장·알림</button><button id="keep">결과 저장</button></div></div>
@@ -116,9 +115,9 @@
   <section class="panel" id="end" role="tabpanel" aria-labelledby="t-end" hidden>
     <div id="end-b"></div>
     <div id="pickrow"><fieldset id="kinds2"><legend>차 종류</legend><label><input type="radio" name="kind2" value="all" checked><span>전체</span></label><label><input type="radio" name="kind2" value="ev"><span>전기차</span></label><label><input type="radio" name="kind2" value="hev"><span>하이브리드</span></label><label><input type="radio" name="kind2" value="cars"><span>승용차</span></label><label><input type="radio" name="kind2" value="suvs"><span>SUV</span></label></fieldset>
-    <p id="lv"><label>새 차 가격<select id="trim"><option value="0">가장 싼 트림</option><option value="1" selected>중간 트림</option><option value="2">가장 비싼 트림</option><option value="3">기타: 옵션값 직접 넣기</option></select></label><label hidden>중간 트림에 더할 값<input id="opt" type="number" min="0" max="9000" step="50" value="0" inputmode="numeric">만원</label></p></div>
+    <p id="lv"><label>신차비용<select id="trim"><option value="0">가장 싼 트림</option><option value="1" selected>중간 트림</option><option value="2">가장 비싼 트림</option><option value="3">기타: 옵션값 직접 넣기</option></select></label><label hidden>중간 트림에 더할 값<input id="opt" type="number" min="0" max="9000" step="50" value="0" inputmode="numeric">만원</label></p></div>
     <div id="end-t"></div>
-    <p class="src" id="end-note">GenRank 순위는 전기차, 승용차, SUV마다 따로 매긴 종합 순위입니다. 하이브리드는 승용차와 SUV에 들어 있습니다. <span id="end-term"></span>차값은 <span id="end-trim">중간 트림 출고가, 옵션 뺌</span>(<!--priced--> 확인), 국비 보조금은 2026년 차종별 금액. 지방 보조금은 <a href="https://ev.or.kr" target="_blank" rel="noopener">ev.or.kr</a>에서 찾아 넣으세요. 탁송료, 공채, 충전기 설치비, 보험, 정비·수리비는 뺐습니다.</p>
+    <p class="src" id="end-note">GenRank 순위는 전기차, 승용차, SUV마다 따로 매긴 종합 순위입니다. 하이브리드는 승용차와 SUV에 들어 있습니다. <span id="end-term"></span>신차비용은 <span id="end-trim">중간 트림 출고가, 옵션 뺌</span>(<!--priced--> 확인), 국비 보조금은 2026년 차종별 금액. 지방 보조금은 <a href="https://ev.or.kr" target="_blank" rel="noopener">ev.or.kr</a>에서 찾아 넣으세요. 탁송료, 공채, 충전기 설치비, 보험, 정비·수리비는 뺐습니다.</p>
   </section>
   <section class="panel" id="cost" role="tabpanel" aria-labelledby="t-cost" hidden>
     <fieldset id="kinds"><legend>차 종류</legend><label><input type="radio" name="kind" value="all" checked><span>전체</span></label><label><input type="radio" name="kind" value="ev"><span>전기차</span></label><label><input type="radio" name="kind" value="hev"><span>하이브리드</span></label><label><input type="radio" name="kind" value="cars"><span>승용차</span></label><label><input type="radio" name="kind" value="suvs"><span>SUV</span></label></fieldset>
@@ -153,15 +152,15 @@
     <div><dt>기차</dt><dd>차로 25km가 넘는 길에서만 찾음. 다음 평일 어른 요금(국토교통부 TAGO). 정기권 할인은 뺌. 차보다 두 배 넘게, 30분 넘게 더 걸리거나 역을 오가는 길이 열차 거리만큼 길거나 멀리 돌아가는 기차는 견주지 않음</dd></div>
   </dl></div>
   <div role="tabpanel" id="hp3" aria-labelledby="hw3" hidden><dl>
-    <div><dt>계산</dt><dd>차값 − 보조금 + 취득세 + 수명까지 타는 동안의 유지비</dd></div>
+    <div><dt>계산</dt><dd>신차비용 − 보조금 + 취득세 + 수명까지 타는 동안의 유지비</dd></div>
     <div><dt>수명</dt><dd>30만km 또는 15년 가운데 먼저 닿는 쪽. 30만km는 이 사이트가 정한 값이고, 국내 폐차 평균은 <a href="https://www.ddaily.co.kr/page/view/2026080415463351120" target="_blank" rel="noopener">약 21만km</a>, <a href="https://www.news1.kr/industry/auto-industry/5578450" target="_blank" rel="noopener">15년</a>. 58만km를 달린 <a href="https://www.hyundaimotorgroup.com/ko/story/CONT0000000000175355" target="_blank" rel="noopener">아이오닉 5 사례</a>도 있음</dd></div>
     <div><dt>내 차</dt><dd>바꾸지 않고 계속 탄다고 봄. 중고 시세는 내 차 비용에 더함. 주행거리는 끝까지 타면 몇 만km가 되는지 보일 때만 쓰고, 금액에는 쓰지 않음</dd></div>
     <div><dt>차가 없을 때</dt><dd>대중교통(먼 길은 기차)을 기준으로 비교. 다닐 만한 대중교통이 없으면 GenRank 순위가 가장 높은 휘발유 승용차와 비교</dd></div>
     <div><dt>배터리</dt><dd>해마다 2.3% 줄어듦(<a href="https://www.geotab.com/press-release/ev-battery-health-degradation-fast-charging-study/" target="_blank" rel="noopener">Geotab 조사</a>). 수명이 다할 때 겨울에 왕복하지 못하는 차는 권하지 않음</dd></div>
     <div><dt>통행료 할인</dt><dd>전기차 20% 할인은 2027년 말까지 한 해만 반영하고, 그 뒤에는 할인이 없다고 봄</dd></div>
     <div><dt>뺀 것</dt><dd>옵션, 탁송료, 공채, 등록 대행, 충전기 설치비, 보험, 정비·수리비, 되팔 값</dd></div>
-    <div><dt>취득세</dt><dd>부가세를 뺀 차값의 7%, 경차 4%. 전기차는 2026년 140만 원, 2027년 90만 원까지 깎는 것으로 계산(2027년은 <a href="https://www.sidae.com/article/2026122210341650770" target="_blank" rel="noopener">국회 상임위 의결안</a>, 본회의 전)</dd></div>
-    <div><dt>차값 출처</dt><dd>트림별 출고가는 <a href="https://web.getcha.kr/discount-price" target="_blank" rel="noopener">겟차</a>, 가장 싼 트림은 제조사 사이트와 견줌. 중간은 가운데 등급이고 전기차는 롱레인지가 있으면 롱레인지. 전기차의 왕복은 고른 트림의 거리로 다시 봄. 보조금은 무공해차 통합누리집 표를 옮긴 cacacar.com</dd></div>
+    <div><dt>취득세</dt><dd>부가세를 뺀 신차비용의 7%, 경차 4%. 전기차는 2026년 140만 원, 2027년 90만 원까지 깎는 것으로 계산(2027년은 <a href="https://www.sidae.com/article/2026122210341650770" target="_blank" rel="noopener">국회 상임위 의결안</a>, 본회의 전)</dd></div>
+    <div><dt>신차비용 출처</dt><dd>트림별 출고가는 <a href="https://web.getcha.kr/discount-price" target="_blank" rel="noopener">겟차</a>, 가장 싼 트림은 제조사 사이트와 견줌. 중간은 가운데 등급이고 전기차는 롱레인지가 있으면 롱레인지. 전기차의 왕복은 고른 트림의 거리로 다시 봄. 보조금은 무공해차 통합누리집 표를 옮긴 cacacar.com</dd></div>
   </dl></div>
   <div role="tabpanel" id="hp4" aria-labelledby="hw4" hidden><dl>
     <div><dt>비교하는 것</dt><dd>충전 없이 왕복하는 전기차, GenRank 순위가 높은 휘발유차 3대와 하이브리드 3대, 대중교통(먼 길은 기차), 내 차. 48V 보조 모터만 있는 차는 휘발유차로 셈</dd></div>

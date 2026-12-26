@@ -1,6 +1,7 @@
 import { globSync, readFileSync } from 'node:fs'
 import { defineConfig, loadEnv } from 'vite'
 import { SITE } from './site.mjs'
+import { brand } from './src/brand.js'
 import { calendar } from './src/alarm.js'
 import { esc, shell } from './src/render.js'
 
@@ -27,7 +28,7 @@ const first = () => ({
   name: 'first-html',
   transformIndexHtml: html => {
     const data = JSON.parse(readFileSync(new URL('./src/data/cars.json', import.meta.url), 'utf8')), parts = { ...shell(data), google: esc(calendar(SITE, data.built).google) }
-    return html.replace(/<!--(\w+)-->/g, (m, k) => ({ ...parts, site: SITE })[k] ?? m)
+    return brand(html.replace(/<!--(\w+)-->/g, (m, k) => ({ ...parts, site: SITE })[k] ?? m))
   },
 })
 export default defineConfig(({ mode }) => {

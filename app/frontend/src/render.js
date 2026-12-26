@@ -1,4 +1,4 @@
-import { judge, legText } from './logic.js'
+import { AGE, burden, buyTax, carTax, DAYS, driveCost, judge, legText, life } from './logic.js'
 export const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
 export const G = 'https://www.genrank.com/ko-kr/'
 // 질문을 고르지 않으면 편도 100km부터 장거리 질문의 순위를 쓴다
@@ -26,20 +26,49 @@ const link = c => `<a href="${G}e/${encodeURIComponent(c.slug)}">${esc(c.name)}<
 // 이름 끝소리에 맞춘 은/는
 export const subject = w => topic(w) === '은' ? '이' : '가'
 export const topic = w => { const c = w.at(-1), k = c.charCodeAt(0) - 0xAC00; return (k >= 0 && k < 11172 ? k % 28 : /[013678LMNR]/i.test(c)) ? '은' : '는' }
-// 첫 화면의 그림: 편도 150km 출근길을 겨울에 왕복한다고 가정하면 종합 1위 차와 장거리 질문에서 왕복되는 차가 어디까지 가나
-const GO = 150, BACK = 150
+// 첫 화면의 새로 알게 된 사실 세 가지. 가정한 거리로 계산하고, 순위와 신차비용이 바뀌면 숫자도 바뀐다
+// 1. 편도 175km를 상온에서 왕복하면 종합 1위 차와 장거리 질문에서 왕복되는 차가 어디까지 가나
+const GO = 175, BACK = 175
 const CAR = '<svg viewBox="0 0 58 26" aria-hidden="true"><path d="M3 20v-6c0-2 1-3 3-3.500l6-1.500 6-6c1-1 2-1.500 4-1.500h12c2 0 3 .5 4.500 1.700L45 9l8 1.500c2 .4 3 1.500 3 3.500v6z" fill="#fff"/><path d="M16 9.500l5-5c.6-.6 1-.8 2-.8h4v5.800zM30 3.700h4c1 0 1.700.2 2.500.9l5 4.900H30z" fill="#3b4340"/><circle cx="15" cy="20" r="5" fill="#1a1f1c" stroke="#fff" stroke-width="1.500"/><circle cx="44" cy="20" r="5" fill="#1a1f1c" stroke="#fff" stroke-width="1.500"/></svg>'
-export const fact = d => {
-  const { cars } = d, top = cars.find(c => c.rank === 1); if (!top) return ''
-  const run = c => judge(c, GO, BACK, { season: 'cold' }), other = longList(d).cars.find(c => c.key !== top.key && run(c).state === 'back')
+const man = v => `${Math.round(v / 1e4).toLocaleString('ko-KR')}만 원`
+const going = d => {
+  const top = d.cars.find(c => c.rank === 1), run = c => judge(c, GO, BACK, { season: 'warm' }), other = longList(d).cars.find(c => c.key !== top.key && run(c).state === 'back')
   const row = (c, tag) => {
     const { state, at, lo } = run(c), ok = state === 'back'
     return `<div class="trip${ok ? '' : ' stop'}" style="--at:${ok ? 100 : Math.round(at / (GO + BACK) * 1000) / 10}%"><div><span><b>${link(c)}</b><small>${tag}</small></span><strong>${ok ? `돌아옴, ${Math.floor(lo - GO - BACK)}km 남음` : `${state === 'trim' ? '일부 모델은 ' : ''}${legText(at, GO)}에서 멈춤`}</strong></div><div class="way"><i>${CAR}</i></div></div>`
   }
-  return `<h2>AI 추천 1위도 내 출근길에는 안 맞을 수 있습니다</h2><p>겨울에 왕복 ${GO + BACK}km를 달리면</p>
-    <div class="ends3" aria-hidden="true"><span>집</span><span>직장</span><span>집</span></div>${row(top, 'AI 1위')}${other ? row(other, other.all ? `AI ${other.all}위` : `장거리 ${other.rank}위`) : ''}
-    <p><button type="button" id="cold-b" aria-haspopup="dialog">참고 순위 보기</button></p>`
+  return ['AI 추천 1위도 내 출근길에는 안 맞을 수 있습니다', `왕복 ${GO + BACK}km면 ${run(top).state === 'back' ? '돌아옴' : '멈춤'}`, `<p>충전 없이 왕복 ${GO + BACK}km를 달리면(상온 인증 거리)</p>
+    <div class="ends3" aria-hidden="true"><span>집</span><span>직장</span><span>집</span></div>${row(top, 'AI 1위')}${other ? row(other, other.all ? `AI ${other.all}위` : `장거리 ${other.rank}위`) : ''}`]
 }
+// 2. 가까운 길을 다니면 종합 1위 차는 유지비가 적어도 신차비용 때문에 총비용이 더 든다. 유지비 탭과 결론 탭의 기본값과 같은 식이다
+export const NEAR = 10, MINE = { eff: 10, cc: 1598, km: 10 }
+export function near(d, km = NEAR) {
+  const top = d.cars.find(c => c.rank === 1), c = { ...top, ...top.lv?.[1] }, years = life(km * DAYS * 12); if (!c.price) return null
+  const run = (eff, unit, cc, age) => driveCost({ km, toll: 0, days: DAYS, eff, unit }) + Math.round(carTax(cc, years, age) / 12), price = c.price * 1e4
+  const net = Math.max(0, price - (c.aid ? c.aid + c.swap : 0) * 1e4) + buyTax(price, { ev: true, mini: c.key === 'ray-ev', now: Date.parse(d.built) })
+  const ev = run(c.eff, d.price.slow), mine = run(MINE.eff, d.price.gas, MINE.cc, Math.round(MINE.km / AGE)), all = (n, m) => burden(n, m, years) * years * 12
+  return { c, years, ev, mine, evAll: all(net, ev), mineAll: all(0, mine) }
+}
+const saving = d => {
+  const t = near(d); if (!t || t.ev >= t.mine || t.evAll <= t.mineAll) return null
+  const { c, years, ev, mine, evAll, mineAll } = t, m = v => `${(Math.round(v / 1000) / 10).toLocaleString('ko-KR')}만 원`, pct = (v, max) => `${Math.round(v / max * 1000) / 10}%`
+  // 총비용 막대 하나에 유지비와 신차비용을 잇고, 한 달 유지비를 그 안에 적는다. 유지비가 적어도 전체는 더 길 수 있다
+  const row = (name, run, all, win) => { const fuel = run * years * 12, car = all - fuel; return `<div class="sum2${win ? ' win' : ''}"><div><b>${name}</b></div><div class="way3"><i class="k2${fuel / evAll < .2 ? ' thin' : ''}" style="--at:${pct(fuel, evAll)}"><span>유지비 월 ${m(run)}<br>${years}년 ${man(fuel)}</span><span aria-hidden="true">월<br>${m(run).replace(' 원', '')}</span></i>${car > 0 ? `<i class="k3" style="--at:${pct(car, evAll)}"><span>신차비용·취득세<br>${man(car)}</span></i>` : ''}<strong>${man(all)}</strong></div></div>` }
+  return ['전기차 유지비가 저렴하다고 무조건 좋은 것은 아닙니다', `왕복 ${NEAR}km면 내 차가 덜 듦`, `<p class="say2">유지비는 ${esc(c.name)}${subject(c.name)} 덜 들지만, <span>신차비용까지 생각하면 바꾸지 <em>않는</em> 것이 나을 수도 있습니다.</span></p>
+    <p class="cap">${years}년 총비용(<i class="k2"></i>유지비 <i class="k3"></i>신차비용·취득세)</p>
+    ${row(link(c), ev, evAll)}${row('내 차', mine, mineAll, true)}
+    <p class="given">가정: 하루 왕복 ${NEAR}km, 한 달 ${DAYS}일, 내 차 연비 ${MINE.eff}km/L, 전기차 완속 충전·중간 트림</p>`]
+}
+// 3. 같은 차의 상온(25도)과 겨울(영하 7도) 인증 거리. 가장 멀리 가는 트림끼리 견준다
+const five5 = v => Math.round(v / 5) * 5 // 막대 안의 거리는 5km 단위로 적는다
+const seasons = d => {
+  const five = d.cars.slice(0, 5), max = Math.max(...five.map(c => c.warm[1])), cut = c => Math.round((1 - c.cold[1] / c.warm[1]) * 100), top = five[0], cuts = five.map(cut), at = 300
+  return ['전기차 차종이 같더라도 여름과 겨울 주행 가능 거리가 다릅니다', `겨울에 ${Math.min(...cuts)}~${Math.max(...cuts)}% 줄어듦`, `${top.warm[1] >= at && top.cold[1] < at ? `<p class="say2">왕복 ${at}km면 ${esc(top.name)}${topic(top.name)} 여름에 돌아와도 겨울에는 멈춥니다.</p>` : ''}<p class="cap">한 번 충전으로 가는 거리(<i class="k2"></i>겨울 -7도 <i class="k1"></i>여름 25도)</p>
+    ${five.map(c => `<div class="cmp two"><b>${link(c)}<small>AI ${rankText(c, d.gaps)}</small></b><div class="way2 far2"><i style="--at:${Math.round(c.warm[1] / max * 1000) / 10}%"><em>${five5(c.warm[1])}km</em></i><i style="--at:${Math.round(c.cold[1] / max * 1000) / 10}%"><em>${five5(c.cold[1])}km</em></i></div></div>`).join('')}
+    <p>AI 추천 상위 ${five.length}대의 인증 거리, 가장 멀리 가는 트림 기준, 5km 단위. <button type="button" id="cold-b" aria-haspopup="dialog">참고 순위 보기</button></p>`]
+}
+// 처음에는 모두 접어 두고, 하나를 펴면 나머지는 접힌다(details의 name)
+export const fact = d => d.cars.some(c => c.rank === 1) ? [going, saving, seasons].map(f => f(d)).filter(Boolean).map(([h, s, b]) => `<details class="fx" name="fact"><summary><h2>${h}</h2><small>${s}</small></summary><div>${b}</div></details>`).join('') : ''
 export const coldRows = (cars, gaps) => [...cars].sort((a, b) => b.cold[1] - a.cold[1]).map(c => `<tr${c.rank === 1 ? ' class="ai1"' : ''}><td>${place(cars, c)}등</td><th scope="row">${link(c)}</th><td>${range(c.cold)}</td><td>${rankText(c, gaps)}</td></tr>`).join('')
 // 첫 HTML에 들어가는 조각
 export const shell = d => ({

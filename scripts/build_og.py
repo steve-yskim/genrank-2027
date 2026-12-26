@@ -1,5 +1,5 @@
 """페이지마다 공유 그림(1200x630)을 만든다: app/frontend/public/og/*.png"""
-import json, pathlib, sys
+import json, pathlib, re, sys
 from PIL import Image, ImageDraw, ImageFont
 from fetch_genrank import ROOT
 
@@ -8,6 +8,7 @@ D = json.loads((ROOT / "app/frontend/src/data/cars.json").read_text(encoding="ut
 OUT = ROOT / "app/frontend/public/og"; OUT.mkdir(parents=True, exist_ok=True)
 FONT = next((p for p in ("C:/Windows/Fonts/malgunbd.ttf", "/usr/share/fonts/truetype/nanum/NanumGothicBold.ttf") if pathlib.Path(p).exists()), None) or sys.exit("한글 글꼴이 없음")
 F = lambda s: ImageFont.truetype(FONT, s)
+BRAND = str(ROOT / "app/frontend/public/fonts/newsreader-genrank.ttf")  # GenRank.com은 그 사이트 로고와 같은 글씨체로 적는다
 km = lambda r: f"{r[0]:.0f}km" if r[0] == r[1] else f"{r[0]:.0f}~{r[1]:.0f}km"
 
 
@@ -20,7 +21,11 @@ def card(name, head, rows, foot):
     for i, (label, c) in enumerate(rows):
         y = 246 + i * 62; w = 520 * c["cold"][1] / top
         d.text((60, y), label, font=F(34), fill="#17211c"); d.rounded_rectangle((400, y + 6, 400 + w, y + 40), 4, fill="#3b4340"); d.text((418 + w, y), km(c["cold"]), font=F(32), fill="#17211c")
-    d.text((60, 575), foot, font=F(25), fill="#56635c"); im.save(OUT / f"{name}.png", optimize=True)
+    x = 60
+    for t in re.split(r"(GenRank\.com)", foot):
+        f = ImageFont.truetype(BRAND, 29) if t == "GenRank.com" else F(25)
+        d.text((x, 600), t, font=f, fill="#56635c", anchor="ls"); x += d.textlength(t, font=f)
+    im.save(OUT / f"{name}.png", optimize=True)
 
 
 every = D["cars"] + list({c["key"]: c for l in D["lists"] for c in l["cars"] if c["key"] not in {x["key"] for x in D["cars"]}}.values())

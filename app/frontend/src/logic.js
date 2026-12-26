@@ -37,7 +37,7 @@ export function tollCut(toll, days, years, now) {
   return { month, mean: month * Math.min(1, left / (years * 12)) }
 }
 export const LONG = 15 // 본전까지 15년이 넘으면 회수가 어렵다고 본다
-// 취득세(지방세법): 부가세를 뺀 차값의 7%, 경차 4%. 경차는 75만 원까지, 전기차는 해마다 정한 금액까지 깎아 준다
+// 취득세(지방세법): 부가세를 뺀 신차비용의 7%, 경차 4%. 경차는 75만 원까지, 전기차는 해마다 정한 금액까지 깎아 준다
 // 전기차 감면: 2026년 말까지 140만 원. 2027년 90만, 2028~2029년 70만 원은 국회 행정안전위원회가 2026-12-21에 의결한 안이고 본회의 처리 전이다. 확정되면 여기를 고친다
 export const EVCUT = [['2027-01-01', 140e4], ['2028-01-01', 90e4], ['2030-01-01', 70e4]]
 export const evCut = now => EVCUT.find(([end]) => now < Date.parse(end + 'T00:00:00+09:00'))?.[1] ?? 0
@@ -56,7 +56,7 @@ export const AGE = 1.3 // 내 차가 몇 년 됐는지는 한 해 1.3만km씩 �
 // 차 한 대를 얼마나 타나: 30만km는 요즘 차가 오래 간다고 보고 정한 값(국내 폐차 평균은 약 21만km), 15년은 국내 폐차 평균 연수. 출근 거리로 먼저 닿는 쪽까지 탄다고 본다
 export const LIFE = { km: 30e4, years: 15 }
 export const life = year => Math.min(LIFE.years, LIFE.km / year)
-// 총비용을 그 기간의 달수로 나눈 한 달 값. 차값(보조금을 뺀 값)에 연료비, 통행료, 주차료를 더한다. 내 차는 바꾸지 않고 끝까지 탄다고 보고, 차값 자리에 중고 시세(계속 타면 없어지는 값)를 넣는다
+// 총비용을 그 기간의 달수로 나눈 한 달 값. 신차비용(보조금을 뺀 값)에 연료비, 통행료, 주차료를 더한다. 내 차는 바꾸지 않고 끝까지 탄다고 보고, 신차비용 자리에 중고 시세(계속 타면 없어지는 값)를 넣는다
 export const burden = (net, run, years) => Math.round(Math.max(0, net) / (years * 12) + run)
 // 배터리는 해마다 평균 2.3% 준다(Geotab). years년 뒤의 겨울 거리
 export const FADE = 0.023
@@ -77,13 +77,13 @@ export function decide({ now, train, cars, min }) {
   if (best && best.cost < now * (2 - CLOSE)) return { pick: 'car', best }
   return { pick: best && best.cost <= now * CLOSE ? 'near' : 'now', best }
 }
-// 새로 살 때: 기준 차보다 더 낸 차값을 아낀 운행비로 몇 년 만에 되찾나. 차값도 운행비도 적으면 0, 차값은 적은데 운행비가 더 들면 null
-// net은 보조금을 뺀 차값, run은 한 달 운행비
+// 새로 살 때: 기준 차보다 더 낸 신차비용을 아낀 운행비로 몇 년 만에 되찾나. 신차비용도 운행비도 적으면 0, 신차비용은 적은데 운행비가 더 들면 null
+// net은 보조금을 뺀 신차비용, run은 한 달 운행비
 export function extra(r, base) {
   const more = r.net - base.net, save = base.run - r.run
   return more <= 0 ? save >= 0 ? 0 : null : save > 0 ? more / (save * 12) : Infinity
 }
-export const span = y => y === 0 ? '바로' : y === null ? '차값이 더 쌈' :  y === undefined ? '차값 미확인' : y > LONG ? `${LONG}년 넘음` : y < 1 ? `약 ${Math.max(1, Math.ceil(y * 12))}개월` : `약 ${Math.round(y * 10) / 10}년`
+export const span = y => y === 0 ? '바로' : y === null ? '신차비용이 더 쌈' :  y === undefined ? '신차비용 미확인' : y > LONG ? `${LONG}년 넘음` : y < 1 ? `약 ${Math.max(1, Math.ceil(y * 12))}개월` : `약 ${Math.round(y * 10) / 10}년`
 // 기차 한 달 비용: 기차표에 역까지, 역에서 직장까지의 버스·지하철 요금을 더한다
 export function trainCost(t, days) {
   return (t.fare + (t.first?.fare ?? 0) + (t.last?.fare ?? 0)) * 2 * days
