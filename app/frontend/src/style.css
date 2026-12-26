@@ -1180,328 +1180,6 @@ td {
   padding: 8px 14px 8px 0;
 }
 
-/* 휴대폰(700px 이하)
-   1. 입력: 집과 직장이 맨 위, 조건은 그 아래
-   2. 결과: 출발하면 여기로 내려온다. 결론 칸(거리, 권하는 차), 지도, 목록 순서
-   3. 화면 아래에 붙은 버튼 두 개 */
-@media (max-width:700px) {
-  .sign {
-    grid-template-columns: 1fr;
-    gap: 10px;
-    padding-block: 14px 16px;
-  }
-
-  h1 {
-    font-size: 24px;
-    text-wrap: balance;
-  }
-
-  #f {
-    order: 1;
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
-
-  .place label {
-    width: 2.4em;
-  }
-
-  #start {
-    min-height: 50px;
-  }
-
-  .opts {
-    order: 2;
-    gap: 8px 12px;
-  }
-
-  .ask {
-    width: 100%;
-    flex-wrap: wrap;
-    gap: 2px 10px;
-  }
-
-  .ask select {
-    width: 100%;
-  }
-
-  fieldset label span {
-    padding: 0 6px;
-  }
-
-  fieldset {
-    width: 100%;
-  }
-
-  fieldset label {
-    flex: 1;
-  }
-
-  #rank {
-    display: none;
-  }
-
-  .board {
-    display: flex;
-    flex-direction: column;
-    padding-block: 14px 24px;
-  }
-
-  .board:not(:has(.idle)) {
-    padding-bottom: 88px;
-    min-height: 100vh;
-  }
-
-  .top {
-    display: block;
-  }
-
-  /* 달리기 시작하면 결론이 흰 칸에 담긴다 */
-  .who small a {
-    position: relative;
-  }
-
-  .who small a::after {
-    content: "";
-    position: absolute;
-    inset: -5px 0 -8px;
-  }
-
-  h2 {
-    text-wrap: balance;
-  }
-
-  .tabs {
-    position: sticky;
-    top: 0;
-    z-index: 3;
-    background: var(--bg);
-    margin-inline: calc(-1 * var(--g));
-    padding: 6px var(--g) 0;
-  }
-
-  .tabs button {
-    flex: auto;
-    white-space: nowrap;
-    padding: 0 clamp(4px,2.4vw,10px);
-    font-size: 15px;
-  }
-
-  #map svg {
-    height: 230px;
-    flex: none;
-  }
-
-  .ends {
-    margin-inline: 0;
-  }
-
-  .lane {
-    grid-template-columns: auto minmax(0,1fr) auto;
-    gap: 0 8px;
-    padding: 9px 0 11px;
-    line-height: 1.4;
-  }
-
-  .lane.pick {
-    margin-inline: -10px;
-    padding-inline: 10px;
-    border-radius: 10px;
-  }
-
-  .who,
-.say {
-    display: contents;
-  }
-
-  .who>a {
-    grid-area: 1/1/2/4;
-    justify-self: start;
-  }
-
-  .who small {
-    grid-area: 2/1;
-  }
-
-  .say b {
-    grid-area: 1/1/2/4; /* 아래 줄의 순위 글 길이에 눌려 꺾이지 않게 */
-    justify-self: end;
-    white-space: nowrap;
-  }
-
-  .stop .say small,
-.trim .say small {
-    grid-area: 2/2;
-  }
-
-  .say small {
-    grid-area: 2/2/3/4;
-    text-align: right;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .near {
-    grid-area: 2/3;
-    position: relative;
-    min-height: 0;
-    padding: 0;
-    border: 0;
-    background: none;
-    font-size: 13.5px;
-    text-decoration: underline;
-    color: var(--ink);
-  }
-
-  .near::after {
-    content: "";
-    position: absolute;
-    inset: -14px -10px -14px -8px;
-  }
-
-  .lane .road {
-    grid-area: 3/1/4/4;
-    height: 12px;
-    margin-top: 7px;
-  }
-
-  #after {
-    position: fixed;
-    z-index: 4;
-    inset: auto 0 0;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
-    background: #fff;
-    border-top: 1px solid var(--line);
-  }
-
-  /* 결론 표: 이름과 본전이 위, 차값과 절약이 아래 */
-  #end.panel {
-    padding: 16px 18px;
-  }
-
-  #end thead,
-  #end thead th {
-    display: block;
-    padding: 0;
-    border: 0;
-  }
-
-  #end thead th:not(:first-child) {
-    display: none;
-  }
-
-  #end :is(table,tbody) {
-    display: block;
-  }
-
-  #end tr {
-    display: grid;
-    grid-template-columns: minmax(0,1fr) auto;
-    gap: 2px 10px;
-    padding: 10px 0;
-    border-top: 1px solid var(--soft);
-  }
-
-  #end thead tr {
-    display: block;
-    padding: 0 0 8px;
-    border: 0;
-  }
-
-  #end td {
-    border: 0;
-    padding: 0;
-  }
-
-  #end td:nth-child(3) small {
-    display: inline;
-    margin-left: 5px;
-  }
-
-  #end td:nth-child(4) {
-    text-align: right;
-  }
-
-  #end td:nth-child(4)::before {
-    content: attr(data-who) " ";
-    color: var(--dim);
-    font-size: 13px;
-  }
-
-  /* 멈추는 곳 목록과 같은 모양: 이름과 값이 위, 막대가 아래 */
-  #bars li {
-    grid-template-columns: minmax(0,1fr) auto;
-    padding: 9px 0 11px;
-    line-height: 1.4;
-  }
-
-  #bars .v {
-    display: contents;
-  }
-
-  #bars .v span {
-    grid-area: 1/2;
-    font-size: 17px;
-    font-weight: 700;
-  }
-
-  #bars .ref .v span {
-    font-weight: 400;
-  }
-
-  #bars .v i {
-    grid-area: 2/1/3/3;
-    width: calc(100% * var(--w));
-    height: 12px;
-    margin-top: 7px;
-  }
-
-  .knobs {
-    grid-template-columns: 1fr 1fr;
-    gap: 10px 14px;
-    margin-bottom: 14px;
-  }
-
-  .knobs label {
-    display: grid;
-    gap: 3px;
-    justify-content: stretch;
-  }
-
-  .knobs label span {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  #days,
-#park,
-.knobs select {
-    width: 100%;
-  }
-
-  .knobs input,
-.knobs select {
-    min-height: 44px;
-    font-size: 16px;
-  }
-}
-
-/* 폭이 좁은 휴대폰: 차 이름과 멈춘 자리가 한 줄에 들어가게 */
-@media (max-width:374px) {
-  .say b {
-    font-size: 13.5px;
-    letter-spacing: -.02em;
-  }
-
-  .who>a {
-    font-size: 15px;
-  }
-}
-
 /* 첫 화면 */
 .intro .screen,
 body:not(.intro) #intro {
@@ -1564,23 +1242,6 @@ body:not(.intro) #intro {
   cursor: pointer;
 }
 
-@media (max-width:700px) {
-
-  .fields {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  #back {
-    position: relative;
-  }
-
-  #back::after {
-    content: "";
-    position: absolute;
-    inset: -8px -12px;
-  }
-}
-
 /* 내 비용 순위 */
 #end td i {
   display: inline-block;
@@ -1617,63 +1278,9 @@ body:not(.intro) #intro {
   max-width: none;
 }
 
-@media (max-width:700px) {
-  /* 이름은 줄 전체를 쓰고 본전은 같은 줄 오른쪽 끝에 둔다 */
-  #end td:first-child {
-    grid-area: 1/1/2/3;
-  }
-
-  #end td:first-child small {
-    display: block;
-    margin-left: 1.9em;
-  }
-
-  #end td:nth-child(4):has(>span:only-child)::before,
-#end .none {
-    display: none;
-  }
-}
-
-@media (max-width:700px) {
-  #end td:nth-child(3) {
-    white-space: nowrap;
-  }
-}
-
-@media (max-width:700px) {
-  #end td:nth-child(4) small {
-    display: block;
-  }
-}
-
 /* GenRank 순위: 휴대폰에서는 이름 아랫줄 오른쪽 끝 */
 #end .rank {
   white-space: nowrap;
-}
-
-@media (max-width:700px) {
-  #end .rank {
-    grid-area: 1/2;
-    align-self: end;
-    justify-self: end;
-    font-size: 13px;
-  }
-
-  /* 이름 아래 글이 없어도 순위가 놓일 줄은 비워 둔다 */
-  #end td:first-child small:empty::after {
-    content: "\a0";
-  }
-
-  /* 차값은 금액 아랫줄에. 옆의 차이 금액과 겹치지 않게 한다 */
-  #end td:nth-child(3) small {
-    display: block;
-    margin-left: 0;
-  }
-
-  #end .rank:not(.none)::before {
-    content: "GenRank ";
-    color: var(--dim);
-  }
 }
 
 /* 결론과 비용에 함께 쓰는 내 정보. 넓은 화면에서는 왼쪽 칸에 있고, 바꾸면 바로 다시 계산한다 */
@@ -1801,16 +1408,6 @@ body:not(.intro) #intro {
   }
 }
 
-@media (max-width:700px) {
-  #mycar {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  #etc {
-    order: 3;
-  }
-}
-
 @media (min-width:1280px) and (max-height:700px) {
   .screen .sign {
     gap: 6px;
@@ -1925,18 +1522,6 @@ body:not(.intro) #intro {
   }
 }
 
-/* 차 종류는 다섯 칸이라, 휴대폰에서는 글자 길이대로 폭을 나눈다 */
-@media (max-width:700px) {
-  :is(#kinds,#kinds2) label {
-    flex: 1 1 auto;
-  }
-
-  :is(#kinds,#kinds2) span {
-    padding-inline: 2px;
-    font-size: 14px;
-  }
-}
-
 /* 비교 기준(지금 차, 새로 살 때는 기준 차): 회색 띠로 위아래를 가른다. 위는 덜 들고 아래는 더 든다 */
 #end [data-ref],
 #end [data-ref] td {
@@ -1968,12 +1553,6 @@ body:not(.intro) #intro {
 
   #end [data-ref] td:last-child {
     box-shadow: 10px 0 var(--band);
-  }
-}
-
-@media (max-width:700px) {
-  #end [data-ref] {
-    box-shadow: -10px 0 var(--band),10px 0 var(--band);
   }
 }
 
@@ -2120,29 +1699,6 @@ body:not(.intro) #intro {
   margin: 4px 0 0;
 }
 
-@media (max-width:700px) {
-  #how {
-    padding-inline: 16px;
-  }
-
-  #how dl div {
-    grid-template-columns: 5.6em minmax(0,1fr);
-    gap: 10px;
-  }
-}
-
-/* 휴대폰은 탭 여섯 개를 세 개씩 두 줄로 */
-@media (max-width:700px) {
-  #how[open] {
-    height: min(86dvh,600px);
-  }
-
-  #how-t {
-    display: grid;
-    grid-template-columns: repeat(3,1fr);
-  }
-}
-
 /* 세 탭의 제목: 탭 바로 아래 같은 자리, 같은 크기. 한 줄 결론과 회색 설명 */
 .head {
   margin: 0;
@@ -2182,58 +1738,6 @@ body:not(.intro) #intro {
   .head small {
     margin-top: 2px;
     font-size: 14px;
-  }
-}
-
-@media (max-width:700px) {
-  .head {
-    font-size: 21px;
-    text-wrap: balance;
-  }
-
-  .head small {
-    line-height: 1.4;
-  }
-
-  .board:not(:has(.idle)) .head:not(.err) {
-    padding: 14px 18px;
-    background: #fff;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-  }
-
-  .board:has(.idle) #after {
-    display: none;
-  }
-}
-
-/* 휴대폰: 다음은 엄지가 닿는 아래 단추 줄의 왼쪽 칸에 둔다 */
-@media (max-width:700px) {
-  .tabs {
-    z-index: 5;
-  }
-
-  .tabs #next {
-    position: fixed;
-    left: 16px;
-    bottom: calc(8px + env(safe-area-inset-bottom));
-    width: calc((100% - 48px)/3);
-    min-height: 44px;
-    margin: 0;
-    font-size: 14.5px;
-    letter-spacing: -.03em;
-  }
-
-  #save {
-    grid-column: 2;
-  }
-
-  #keep {
-    grid-column: 3;
-  }
-
-  .board:has(.idle) #next {
-    display: none;
   }
 }
 
@@ -2314,12 +1818,6 @@ body:not(.intro) #intro {
 .board:has(.idle) .copy,
 .board:has(#after[inert]) .copy {
   display: none;
-}
-
-@media (max-width:700px) {
-  .copy button {
-    min-height: 44px;
-  }
 }
 
 @media (min-width:1280px) {
@@ -2560,30 +2058,6 @@ body:not(.intro) #intro {
   }
 }
 
-@media (max-width:700px) {
-  .tabs [role=tab] {
-    flex: 1 1 0;
-    width: auto;
-    font-size: 14.5px;
-    letter-spacing: -.03em;
-  }
-
-  .tabs #how-b {
-    flex: none;
-  }
-
-  #after {
-    grid-template-columns: repeat(3,1fr);
-  }
-
-  #after button {
-    min-width: 0;
-    padding-inline: 0;
-    font-size: 14.5px;
-    letter-spacing: -.03em;
-  }
-}
-
 /* 멈춘 자리: 지도, 막대 위 표시, 범례 */
 #map .pin {
   fill: var(--err);
@@ -2752,173 +2226,6 @@ body:not(.intro) #intro {
   }
 }
 
-/* 휴대폰을 촘촘하게: 입력은 두 칸씩, 줄마다 여백을 줄이고, 글자가 겹치지 않게 한다 */
-@media (max-width:700px) {
-  .screen .sign {
-    gap: 8px;
-    padding-block: 10px;
-  }
-
-  .screen h1 {
-    font-size: clamp(16px,4.9vw,24px);
-    line-height: 1.3;
-    white-space: nowrap;
-  }
-
-  .screen h1 br {
-    display: none;
-  }
-
-  #f {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  #f .place {
-    gap: 8px;
-    padding: 0 10px;
-  }
-
-  #f .place label {
-    width: auto;
-    font-size: 13px;
-  }
-
-  #f .place input {
-    min-width: 0;
-    min-height: 44px;
-    font-size: 16px;
-  }
-
-  /* 고를 주소는 두 칸 너비로 편다 */
-  #f .place ul {
-    right: auto;
-    width: calc(200% + 8px);
-  }
-
-  #f #work-list {
-    left: auto;
-    right: 0;
-  }
-
-  #start {
-    grid-column: 1/-1;
-    min-height: 44px;
-    font-size: 16px;
-  }
-
-  .screen .opts {
-    gap: 6px 12px;
-  }
-
-  .screen .opts .tick {
-    min-height: 36px;
-  }
-
-  .board {
-    gap: 10px;
-    padding-top: 0;
-  }
-
-  /* 탭 너비는 글자 길이대로 */
-  .tabs [role=tab] {
-    flex: 1 1 auto;
-    padding: 0 4px;
-    font-size: 14px;
-  }
-
-  .tabs #how-b {
-    padding: 0 0 0 4px;
-    font-size: 13px;
-  }
-
-  .head {
-    font-size: 19px;
-  }
-
-  .board:not(:has(.idle)) .head:not(.err) {
-    padding: 11px 14px;
-  }
-
-  .head small {
-    font-size: 14px;
-    text-wrap: wrap;
-    word-break: keep-all;
-  }
-
-  .copy {
-    margin: 0 0 -8px;
-  }
-
-  .copy button {
-    min-height: 36px;
-    font-size: 13px;
-  }
-
-  #map svg {
-    height: 200px;
-  }
-
-  .lane {
-    padding: 7px 0 9px;
-    line-height: 1.35;
-  }
-
-  .lane .road {
-    height: 10px;
-    margin-top: 5px;
-  }
-
-  .say small {
-    min-width: 0;
-  }
-
-  #bars li {
-    padding: 7px 0 9px;
-    line-height: 1.35;
-  }
-
-  #bars .v i {
-    height: 10px;
-    margin-top: 5px;
-  }
-
-  #end.panel {
-    gap: 10px;
-    padding: 12px 14px;
-  }
-
-  #end-b p {
-    margin-bottom: 6px;
-    font-size: 14px;
-    line-height: 1.5;
-    word-break: keep-all;
-  }
-
-  /* 순위는 이름과 같은 줄에 두어, 이름 아래 설명과 겹치지 않는다 */
-  #end tr {
-    gap: 1px 10px;
-    padding: 7px 0;
-    line-height: 1.4;
-  }
-
-  #end .rank {
-    align-self: start;
-    line-height: 1.75;
-  }
-
-  #end td:first-child small {
-    white-space: normal;
-  }
-
-  #end td:first-child small:empty {
-    display: none;
-  }
-
-  #after {
-    padding-block: 8px calc(8px + env(safe-area-inset-bottom));
-  }
-}
-
 /* GenRank로 가는 링크는 어디서나 밑줄로 보인다 */
 .src a,
 .who small a,
@@ -2980,16 +2287,6 @@ body:not(.intro) #intro {
 #cold tbody a {
   color: inherit;
   text-underline-offset: 3px;
-}
-
-@media (max-width:380px) {
-  #cold {
-    padding: 18px 14px;
-  }
-
-  #cold :is(th,td) {
-    padding-inline: 2px;
-  }
 }
 
 /* 첫 화면: 제목과 입력칸, 길 그림, 예시. 입력칸은 늘 맨 위에 있다 */
@@ -3602,147 +2899,6 @@ body:not(.intro) #past-bg {
   }
 }
 
-@media (max-width:700px) {
-  #intro > * {
-    padding-inline: 16px;
-  }
-
-  .brand {
-    gap: 10px;
-    padding-top: 10px;
-  }
-
-  .brand img {
-    width: 77px;
-    height: 52px;
-  }
-
-  .brand span {
-    padding-bottom: 2px;
-    font-size: 14px;
-  }
-
-  #intro h1 {
-    margin-top: 8px;
-  }
-
-  #intro .lead {
-    margin: 6px 0 12px;
-    font-size: 15px;
-    line-height: 1.45;
-  }
-
-  #n-f .go3 {
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-
-  #n-f .place {
-    gap: 8px;
-    min-height: 50px;
-    padding: 0 10px;
-  }
-
-  #n-f .place input {
-    font-size: 16px;
-  }
-
-  #n-work-list {
-    left: auto;
-    right: -2px;
-  }
-
-  #n-f .place ul {
-    width: calc(100vw - 32px);
-  }
-
-  #n-f .big {
-    grid-column: 1/-1;
-    min-height: 50px;
-  }
-
-  #n-etc summary {
-    padding: 9px 0;
-    font-size: 14px;
-  }
-
-  #n-etc summary small {
-    font-size: 13px;
-  }
-
-  #n-old {
-    min-height: 40px;
-    font-size: 14px;
-  }
-
-  .show {
-    padding-block: 14px 12px;
-  }
-
-  .show p,
-  .show button {
-    font-size: 14px;
-  }
-
-  .show .ends3 {
-    margin-top: 8px;
-  }
-
-  .trip {
-    margin-top: 6px;
-  }
-
-  .trip div:first-child {
-    font-size: 15px;
-  }
-
-  .trip .way {
-    height: 34px;
-  }
-
-  .trip .way svg {
-    top: 5px;
-    width: 52px;
-    height: 24px;
-  }
-
-  #ex-h {
-    margin: 12px 0 6px;
-    font-size: 17px;
-  }
-
-  #ex {
-    gap: 6px;
-  }
-
-  #ex b {
-    font-size: 15px;
-    line-height: 1.3;
-  }
-
-  #ex :is(b,span) i {
-    display: block;
-  }
-
-  #ex button {
-    padding: 8px;
-  }
-
-  #ex span {
-    font-size: 14px;
-  }
-
-  #ex small {
-    font-size: 13px;
-    line-height: 1.35;
-  }
-
-  /* 좁은 화면에서는 왕복 거리를 뺀다 */
-  #ex small i {
-    display: none;
-  }
-}
-
 /* 기타 정보에서 영향이 작은 칸은 '더 자세히'를 누르면 묶음마다 같은 모양의 칸으로 한꺼번에 이어진다 */
 .fields:not(.all) .dp {
   display: none;
@@ -3790,13 +2946,6 @@ body:not(.intro) #past-bg {
 
 details:not([open])>.deep {
   display: none;
-}
-
-@media (max-width:700px) {
-  #n-etc {
-    --deep: 114px;
-    --sum: 40px;
-  }
 }
 
 @media (min-width:1280px) and (max-height:700px) {
@@ -3930,12 +3079,6 @@ details:not([open])>.deep {
   background-color: var(--ink);
 }
 
-@media (max-width:700px) {
-  #n-etc .fields {
-    padding: 12px;
-  }
-}
-
 /* 새로 알게 된 사실: 한 번에 하나만 편다 */
 .fx+.fx {
   margin-top: 10px;
@@ -4031,28 +3174,6 @@ details:not([open])>.deep {
   margin: 0 0 0 6px;
 }
 
-@media (max-width:700px) {
-  .fx summary {
-    flex-wrap: wrap;
-  }
-
-  .fx summary h2 {
-    flex: 1;
-  }
-
-  .fx summary small {
-    flex-basis: 100%;
-    margin-left: 25px;
-    font-size: 13px;
-  }
-
-  .cmp {
-    grid-template-columns: 6.8em 1fr 6.4em;
-    gap: 8px;
-    font-size: 14px;
-  }
-}
-
 .fx .k3 {
   background: #bf6209;
 }
@@ -4131,16 +3252,6 @@ details:not([open])>.deep {
   }
 }
 
-@media (max-width:700px) {
-  .way3 .k2 span {
-    display: none;
-  }
-
-  .way3 .k2 span[aria-hidden] {
-    display: block;
-  }
-}
-
 .cmp b small {
   margin-left: 6px;
   font-weight: 400;
@@ -4149,17 +3260,6 @@ details:not([open])>.deep {
 
 .cmp.two {
   grid-template-columns: 12em 1fr;
-}
-
-@media (max-width:700px) {
-  .cmp.two {
-    grid-template-columns: 6.8em 1fr;
-  }
-
-  .cmp.two b small {
-    display: block;
-    margin: 0;
-  }
 }
 
 /* 처음 펼칠 때 유지비를 먼저 보이고, 잠깐 쉰 뒤 신차비용과 총비용을 보인다 */
@@ -4270,13 +3370,6 @@ details:not([open])>.deep {
   color: #7fdc9f;
 }
 
-@media (max-width:700px) {
-  #know {
-    margin-bottom: 12px;
-    font-size: 22px;
-  }
-}
-
 /* GenRank.com 로고와 같은 글씨체. 이 이름의 열 글자만 담았다. 한글 옆에서 작아 보이지 않게 조금 키운다 */
 @font-face {
   font-family: GenRankName;
@@ -4318,16 +3411,6 @@ gen-rank {
   }
 }
 
-@media (max-width:700px) {
-  #ex button {
-    padding-block: 12px;
-  }
-
-  #ex small {
-    margin-top: 5px;
-  }
-}
-
 /* 오가는 길을 뜻하는 작은 채운 화살표 */
 .arrow2 {
   display: inline-block;
@@ -4337,14 +3420,6 @@ gen-rank {
   vertical-align: 2px;
   fill: currentColor;
   opacity: .75;
-}
-
-@media (max-width:700px) {
-  #ex .arrow2 {
-    width: 14px;
-    height: 7px;
-    margin: 0 4px 0 0;
-  }
 }
 
 /* 막대그래프의 제목 */
@@ -4530,36 +3605,3 @@ gen-rank {
   vertical-align: -1px;
 }
 
-@media (max-width:700px) {
-  #how {
-    padding: 0 14px 10px;
-  }
-
-  #how[open] {
-    max-height: calc(100dvh - 12px);
-  }
-
-  #how form {
-    min-height: 52px;
-    padding: 6px 0 0;
-  }
-
-  #how-t button {
-    min-height: 38px;
-  }
-
-  #how dl {
-    font-size: 14px;
-    line-height: 1.35;
-  }
-
-  #how dl div {
-    grid-template-columns: 4.9em minmax(0,1fr);
-    gap: 8px;
-    padding: 5px 0;
-  }
-
-  #how dd small {
-    font-size: 12.5px;
-  }
-}

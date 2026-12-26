@@ -13,7 +13,7 @@ const page = ({ path, og, title, desc, h1, body }) => {
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${SITE}/${path}">
 <meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${SITE}/${path}"><meta property="og:image" content="${SITE}/og/${og}.png"><meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="/src/style.css"></head>
+<link rel="stylesheet" href="/src/style.css"><link rel="stylesheet" href="/src/phone.css"></head>
 <body class="doc"><header class="sign"><a class="up" href="/"><img src="/logo-name.svg" alt="차바꾸까 첫 화면으로" width="95" height="64"></a><h1>${h1}</h1></header>
 <main>${body}<p><a class="go" href="/">내 출근길로 달려 보기</a></p>
 <nav aria-label="다른 페이지"><h2>다른 차</h2><p class="links">${ALL.map(c => `<a href="/car/${c.key}/">${esc(c.name)}</a>`).join(' ')}</p><h2>AI에게 한 질문</h2><p class="links">${D.questions.map(q => `<a href="/q/${q.slug}/">${esc(q.text)}</a>`).join(' ')}</p></nav></main></body></html>
@@ -38,7 +38,7 @@ const made = ALL.map(c => {
   h1: `“${esc(q.text)}”<br>AI 답에 겨울 거리를 붙이면`,
   body: `<p class="lead">AI ${q.answers}곳이 추천한 전기차에 겨울 인증 거리를 붙였습니다.</p><p><a href="${G}q/${q.slug}">GenRank.com에서 이 질문의 답 보기</a></p>
 <div class="scroll"><table><thead><tr><th>차</th><th>꼽은 AI</th><th>겨울</th><th>겨울 편도 한계</th></tr></thead><tbody>${q.cars.map(h => [h, by[h.key]]).map(([h, c]) => `<tr><td><a href="/car/${c.key}/">${esc(c.name)}</a> <a class="g" href="${G}e/${encodeURIComponent(c.slug)}">GenRank</a></td><td>${h.ais.length}곳</td><td>${range(c.cold)}</td><td>${Math.floor(c.cold[0] / 2)}km</td></tr>`).join('')}</tbody></table></div>
-<p class="src">전기차 순위 앞쪽 ${D.cars.length}대와 질문별 순위에 든 차만 실었습니다. 편도 한계는 가장 짧은 트림으로 충전 없이 왕복할 때의 계산값입니다. 겨울 언급은 겨울, 저온, 영하, 한파, 추위 가운데 한 낱말이라도 있으면 세었습니다.</p>${src}` })))
+<p class="src">전기차 순위 앞쪽 ${D.cars.length}대와 질문별 순위에 든 차만 실었습니다. 편도 한계는 가장 짧은 트림으로 충전 없이 왕복할 때의 계산값입니다.</p>${src}` })))
 // 이번 주에 빠진 차의 페이지는 지운다
 for (const d of ['car', 'q']) for (const n of readdirSync(at(d))) if (!made.includes(`${d}/${n}/`)) rmSync(at(`${d}/${n}/index.html`), { force: true })
 mkdirSync(at('public'), { recursive: true })

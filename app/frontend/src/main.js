@@ -1,7 +1,9 @@
+// 화면의 동작. 순위, 질문, 측정 주는 모두 cars.json에서 온다. cars.json은 scripts/build_data.py가 GenRank.com API 응답으로 만든다
 import data from './data/cars.json'
 import { AGE, base, best, burden, buyTax, carTax, CLOSE, COLD, DAYS, decide, driveCost, eun, evCut, extra, fade, FARMIN, farOrder, handy, judge, legText, life, LIFE, pair, pickRide, posAt, ro, span, tollCut, town, trainCost, twins, waiting } from './logic.js'
 import { watchBrand } from './brand.js'
 import { copyImage, copyTable, table } from './copy.js'
+import { call, MSG, rest, status, tellSlow } from './messages.js' // 비거나, 늦거나, 실패했을 때의 글
 import { esc, FAR, G, guestOf, lanesHtml, longList, moves, range, source } from './render.js'
 
 watchBrand(); document.fonts?.load('16px GenRankName', 'GenRank.com').catch(() => {}) // 복사하는 그림이 쓰기 전에 읽어 둔다
@@ -23,28 +25,6 @@ try { kept = JSON.parse(localStorage.getItem(KEEP)) } catch { /* 저장을 막�
 let route = null, train, rush, js = [], guest = null, // guest: 비교용 종합 1위 차
    names = {}, raf = 0, turn = 0, lap = 0, dist = 0
 
-const WHY = { too_many: 'API 한도에 도달했습니다', quota: '오늘 쓸 수 있는 길찾기 횟수를 다 썼습니다. 내일 다시 열어 주세요.', same: '집과 직장이 같은 곳입니다. 한쪽을 다른 곳으로 바꿔 주세요.', no_road: '집이나 직장 바로 앞에서 찻길을 찾지 못했습니다. 가까운 역이나 주차장 이름으로 넣어 보세요.', no_route: '두 곳을 잇는 찻길이 없습니다. 배를 타야 하는 길은 계산하지 않습니다.', upstream_timeout: '길찾기가 9초 안에 답하지 않았습니다. 출발을 다시 눌러 주세요.', no_key: '길찾기 키가 서버에 없습니다.' }
-async function call(name, body) {
-  let r, j
-  try { r = await fetch('/api/' + name, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); j = await r.json() }
-  catch { throw new Error('인터넷 연결을 확인하고 출발을 다시 눌러 주세요.') }
-  if (!r.ok) throw Object.assign(new Error(WHY[j.error] ?? '길을 읽지 못했습니다. 출발을 다시 눌러 주세요.'), { wait: j.error === 'too_many' ? j.wait ?? 60 : 0 })
-  return j
-}
-function status(html, err) { $('#status').innerHTML = html; $('#status').className = err ? 'head err' : 'head' }
-
-// API 한도에 닿으면 풀릴 때까지 남은 시간을 보인다. 세 탭에 똑같이 나온다
-let clock = 0
-function rest(sec) {
-  clearInterval(clock); $('#wait').hidden = !sec; if (!sec) return
-  const end = Date.now() + sec * 1000, all = Math.max(sec, 60), say = t => { for (const i of ['status', 'cost-h', 'end-h']) $('#' + i).innerHTML = `API 한도에 도달했습니다<small>${t}</small>` }
-  const tick = () => {
-    const left = Math.max(0, Math.ceil((end - Date.now()) / 1000))
-    $('#w-sec').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`; $('#w-arc').style.strokeDashoffset = 100 - left / all * 100
-    $('#w-go').disabled = left > 0; if (!left) { clearInterval(clock); say('이제 다시 시도할 수 있습니다.') }
-  }
-  say('1분 뒤에 다시 시도해주세요.'); $('#status').className = 'head'; clock = setInterval(tick, 250); tick()
-}
 $('#w-go').onclick = () => $('#f').requestSubmit()
 
 // 장소 고르기
@@ -57,7 +37,7 @@ for (const box of ['home', 'work', 'n-home', 'n-work']) {
     t = setTimeout(async () => {
       try {
         const { items } = await call('search', { q: input.value }); if (n !== seq || m !== turn) return // 그사이 출발을 눌렀으면 목록을 띄우지 않는다
-        list.innerHTML = items.length ? items.map((p, i) => `<li><button type="button" data-i="${i}">${esc(p.name)}<small>${esc(p.sub)}</small></button></li>`).join('') : '<li><button type="button">찾는 곳이 없습니다. 동네나 역 이름으로 넣어 보세요.</button></li>'
+        list.innerHTML = items.length ? items.map((p, i) => `<li><button type="button" data-i="${i}">${esc(p.name)}<small>${esc(p.sub)}</small></button></li>`).join('') : `<li><button type="button">${MSG.noPlace}</button></li>`
         list.hidden = false
         list.onclick = e => { const b = e.target.closest('button'), p = b && items[b.dataset.i]; if (p) { place[id] = p; input.value = p.name } hide() }
       } catch { hide() }
@@ -72,9 +52,9 @@ const guess = { home: '', work: '' }
 async function find(id) {
   if (place[id]) return { l: [place[id]], keep: true }
   const q = $('#' + id).value.trim()
-  if (q.length < 2) throw new Error(`${id === 'home' ? '집' : '직장'}을 두 글자 이상 넣어 주세요. 동네나 역 이름이면 됩니다.`)
+  if (q.length < 2) throw new Error(MSG.short(id === 'home' ? '집' : '직장'))
   const { items } = await call('search', { q })
-  if (!items.length) throw new Error(`“${esc(q)}” 찾는 곳이 없습니다. 동네나 역 이름으로 넣어 보세요.`)
+  if (!items.length) throw new Error(`“${esc(q)}” ${MSG.noPlace}`)
   const known = items.find(p => [want, kept].some(k => k?.[id]?.sub === p.sub && k[id].name === p.name))
   return known ? { l: [known] } : { l: twins(q, items), q, same: items.filter(p => p.sub !== '주소' && base(p.name) === base(q)) }
 }
@@ -95,13 +75,13 @@ $('#f').onsubmit = async e => {
   rest(0); lap++
   if (!asked && ask.value === 'all' && typed() !== opened) ask.value = ''
   const n = ++turn, btn = $('#start'); btn.disabled = true; cancelAnimationFrame(raf)
-  $('#home-list').hidden = $('#work-list').hidden = true; lock(true); running = false; noCost(); $('#cost-h').innerHTML = $('#end-h').innerHTML = '길을 찾고 있습니다<small>찾는 대로 보여 드립니다.</small>'
-  status('길을 찾고 있습니다<small>찾는 대로 보여 드립니다.</small>')
-  const slow = setTimeout(() => n === turn && status('길을 찾고 있습니다<small>4초가 넘었습니다. 연결이 느린 것 같아요.</small>'), 4000)
+  $('#home-list').hidden = $('#work-list').hidden = true; lock(true); running = false; noCost(); $('#cost-h').innerHTML = $('#end-h').innerHTML = MSG.finding
+  status(MSG.finding)
+  const slow = tellSlow(() => n === turn)
   try {
     const [home, work] = await ends()
     const [r, t] = await Promise.all([call('commute', { home, work }), call('weather', { home }).catch(() => null)]); if (n !== turn) return
-    temp = t; $('#temp').textContent = t ? `${t.day} 예보 ${t.temp}도` : '기온 못 읽음'
+    temp = t; $('#temp').textContent = t ? `${t.day} 예보 ${t.temp}도` : MSG.weather
     const radio = document.querySelector('[value=temp]'); radio.disabled = !t; if (!t && radio.checked) document.querySelector('[value=cold]').checked = true
     route = r; ran = { home, work }; train = undefined; rush = undefined
     $('#ends').innerHTML = [home, work, home].map(p => `<span>${esc(p.short)}</span>`).join('')
@@ -200,7 +180,7 @@ function verdict() {
   const same1 = t && data.cars[0].key === cars[0].key
   const tail = t && !same1 ? ` 종합 1위 ${esc(data.cars[0].name)}${t.at == null ? '도 돌아옵니다' : `${eun(data.cars[0].name)} ${end(t)}`}.` : ''
   const why = pickd == null ? `가장 멀리 가는 ${esc(cars[far].name)}도 ${legText(js[far].at, route.go.km)}에서 ${js[far].state === 'stop' ? '멈춥니다' : '멈출 수 있습니다'}.` : `${head}. ${esc(cars[pickd].name)}${eun(cars[pickd].name)} ${list.slug ? '이 질문' : '종합'} 순위 ${cars[pickd].rank}위${pickd ? `이고, ${cars[0].rank}위 ${esc(cars[0].name)}${eun(cars[0].name)} ${end(js[0])}` : '입니다'}.`
-  return `${pickd != null ? `GenRank.com 전기차 추천 중에 왕복되고 순위가 가장 높은 것은 <em>${esc(cars[pickd].name)}</em>, ${left(pickd)}km 넘게 남음` : stop === n ? `${n}대 모두 충전 없이는 못 돌아옵니다` : '확실히 돌아오는 차가 없습니다'}<small>${$('#workCharge').checked ? '집과 직장에서 충전하면' : '집에서만 충전하면'} ${why}${opt().season === 'temp' && temp.temp < COLD ? ' 영하 7도 아래라 실제로는 더 짧을 수 있습니다.' : ''}${pickd != null && later(cars[pickd]) < need() ? ` 지금은 돌아오지만 ${year(life(total() * days() * 12))} 뒤 배터리가 줄면 겨울에는 어렵습니다.` : ''}${stale()}${tail}${guess.home}${guess.work}</small>`
+  return `${pickd != null ? `GenRank.com 전기차 추천 중에 왕복되고 순위가 가장 높은 것은 <em>${esc(cars[pickd].name)}</em>, ${left(pickd)}km 넘게 남음` : stop === n ? MSG.noCar(n) : '확실히 돌아오는 차가 없습니다'}<small>${$('#workCharge').checked ? '집과 직장에서 충전하면' : '집에서만 충전하면'} ${why}${opt().season === 'temp' && temp.temp < COLD ? ' 영하 7도 아래라 실제로는 더 짧을 수 있습니다.' : ''}${pickd != null && later(cars[pickd]) < need() ? ` 지금은 돌아오지만 ${year(life(total() * days() * 12))} 뒤 배터리가 줄면 겨울에는 어렵습니다.` : ''}${stale()}${tail}${guess.home}${guess.work}</small>`
 }
 function finish() {
   running = false
@@ -211,7 +191,7 @@ function finish() {
   nextText(); saveText()
   costs()
 }
-const stale = () => (Date.now() - Date.parse(data.week)) / 864e5 > 9 ? ` 새 측정을 아직 받지 못해 ${data.week} 순위를 보여 줍니다.` : ''
+const stale = () => (Date.now() - Date.parse(data.week)) / 864e5 > 9 ? MSG.old(data.week) : ''
 let pickd = null, running = false // running: 차가 달리는 중
 // 다음 할 일: 멈추는 곳, 결론, 비용 차례로 넘어간다
 const step = () => (Math.min(2, tabs.findIndex(t => t.getAttribute('aria-selected') === 'true')) + 1) % 3
@@ -223,8 +203,8 @@ async function near(i) {
   $('#dlg-h').textContent = `${(cars[i] ?? guest.c).name}, 멈춘 곳에서 가까운 충전소`; $('#dlg-b').textContent = '찾고 있습니다.'; $('#dlg').showModal()
   try {
     const { items } = await call('chargers', { x, y })
-    $('#dlg-b').innerHTML = items.length ? `<ul>${items.map(c => `<li><a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name)}</a> ${(c.m / 1000).toFixed(1)}km</li>`).join('')}</ul>` : '가까운 곳에서 누구나 쓸 만한 충전소를 찾지 못했습니다.'
-  } catch (x) { $('#dlg-b').textContent = '충전소를 읽지 못했습니다. 닫고 다시 눌러 주세요.' }
+    $('#dlg-b').innerHTML = items.length ? `<ul>${items.map(c => `<li><a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name)}</a> ${(c.m / 1000).toFixed(1)}km</li>`).join('')}</ul>` : MSG.noCharger
+  } catch (x) { $('#dlg-b').textContent = MSG.charger }
 }
 
 // 한 달 유지비
@@ -329,7 +309,7 @@ function ending(R) {
     : more > 0 ? `추천 차는 ${n(top)}, 전기차 가운데 총비용이 가장 적은 것은 ${n(cheap)}. ${all(more)} 차이입니다.`
     : top ? `추천 차 ${n(top)}, 전기차 가운데 총비용도 가장 적습니다.` : `추천 차 ${esc(pickd != null ? cars[pickd].name : can[0].c.name)}, 신차비용을 확인하지 못해 총비용 순위에서 뺐습니다.`
   const felts = r => { if (r === ref) return '<span>기준</span>'; const g = gap(r); if (Math.abs(g) < 1000) return '<span>거의 같음</span>'; return `<span class="${g >= 0 ? 'less' : 'more'}">${sign(g)}${all(g)}</span><small>한 달 ${sign(g)}${won(g)}</small>` }
-  const time = rush?.go ? `차로 출근 <b>${rush.go}분</b>(8시 출발), 퇴근 <b>${rush.back}분</b>(18시 출발). 월~금 예상 평균입니다.` : `차로 출근 <b>${route.go.min}분</b>, 퇴근 <b>${route.back.min}분</b>. ${rush ? '출퇴근 시간 예상을 읽지 못해 지금 교통 기준입니다.' : '지금 교통 기준, 월~금 평균을 읽는 중입니다.'}`
+  const time = rush?.go ? `차로 출근 <b>${rush.go}분</b>(8시 출발), 퇴근 <b>${rush.back}분</b>(18시 출발). 월~금 예상 평균입니다.` : `차로 출근 <b>${route.go.min}분</b>, 퇴근 <b>${route.back.min}분</b>. ${rush ? MSG.rush : '지금 교통 기준, 월~금 평균을 읽는 중입니다.'}`
   // 비교 기간이 어디서 나왔는지 첫 줄에 적는다
   const run = km * days() * 12, full = run * LIFE.years >= LIFE.km, why = full ? `수명을 ${LIFE.km / 1e4}만km로 가정하면 ${year(years)}을 타게 됩니다.` : `수명을 ${LIFE.years}년으로 가정하면 ${Math.round(run * LIFE.years / 1e4)}만km를 타게 됩니다.`
   const row = (r, i) => {
@@ -340,7 +320,7 @@ function ending(R) {
   $('#end-h').innerHTML = `<span>${h}</span><small>${p}</small>`; $('#end-b').innerHTML = `<p>${time} ${why}</p><p>${felt}</p>`
   // 순위 링크는 고른 차 종류의 GenRank 목록으로. 하이브리드는 순위가 가장 앞선 차가 있는 목록(같으면 총비용이 적은 쪽), 전체는 전기차
   const lead = R.kind === 'hev' ? rows.filter(r => r.c && r.k === 'hev').sort((a, b) => a.c.rank - b.c.rank || a.cost - b.cost)[0]?.g ?? 'cars' : R.kind === 'all' ? 'ev' : R.kind
-  $('#end-t').innerHTML = `<div class="scroll"><table><thead><tr><th>총비용 순위<small> (수명 ${year(years)} 가정하여 예상)</small></th><th><a href="${G}c/products-vehicles-${lead}" title="GenRank.com ${GROUP[lead]} 순위">GenRank</a> 순위</th><th>${term}<small> (${full ? LIFE.km / 1e4 : Math.round(run * LIFE.years / 1e4)}만km, 누르면 계산)</small></th><th>${fresh ? n(ref) : '내 차'} 대비 ${year(years)} 차액 (예상)</th></tr></thead><tbody>${rows.map(row).join('')}</tbody></table></div>${train === undefined ? '<p class="src">대중교통 요금을 읽는 중입니다. 읽으면 순위가 바뀔 수 있습니다.</p>' : train === 'error' ? '<p class="src">대중교통 요금을 읽지 못해 뺐습니다.</p>' : train.lost ? `<p class="src">${train.lost} 요금은 읽지 못해 뺐습니다.</p>` : ''}`
+  $('#end-t').innerHTML = `<div class="scroll"><table><thead><tr><th>총비용 순위<small> (수명 ${year(years)} 가정하여 예상)</small></th><th><a href="${G}c/products-vehicles-${lead}" title="GenRank.com ${GROUP[lead]} 순위">GenRank</a> 순위</th><th>${term}<small> (${full ? LIFE.km / 1e4 : Math.round(run * LIFE.years / 1e4)}만km, 누르면 계산)</small></th><th>${fresh ? n(ref) : '내 차'} 대비 ${year(years)} 차액 (예상)</th></tr></thead><tbody>${rows.map(row).join('')}</tbody></table></div>${train === undefined ? '<p class="src">대중교통 요금을 읽는 중입니다. 읽으면 순위가 바뀔 수 있습니다.</p>' : train === 'error' ? `<p class="src">${MSG.skip}</p>` : train.lost ? `<p class="src">${MSG.skipFare(train.lost)}</p>` : ''}`
   $('#end-trim').textContent = lev() === 3 ? `중간 트림에 옵션값 ${num('opt', 0, 0, 9000).toLocaleString()}만 원을 더한 값` : `${LEVEL[lev()]} 출고가, 옵션 뺌`
   $('#end-term').textContent = `총비용은 차 한 대를 ${LIFE.km / 1e4}만km 또는 ${LIFE.years}년까지 탈 때의 신차비용, 취득세, 연료비, 통행료, 자동차세, 부대비용입니다. 이 길은 1년에 ${(Math.round(km * days() * 12 / 1000) / 10).toLocaleString()}만km라 ${year(years)}입니다. ${fresh ? '' : '내 차는 바꾸지 않고 끝까지 탄다고 보았고, 수리비는 뺐습니다. '}`
 }
@@ -412,7 +392,7 @@ function costs() {
   else if (ok) {
     const { train: t } = train, add = [t.first && '역까지', t.last && '역에서 직장까지'].filter(Boolean).join(', ')
     note = `기차는 ${add ? `${add} 버스·지하철 요금을 더하고 정기권 할인은` : '정기권 할인을'} 뺀 값입니다. ${!t.last && t.lastKm > 1.5 ? '역에서 직장까지 요금은 찾지 못해 뺐습니다. ' : ''}`
-  } else note = R.slow ? `${nun(R.slow.name)} 편도 ${R.slow.min}분으로 차(${R.min}분)의 두 배가 넘어 뺐습니다. ` : train === undefined ? '대중교통 요금을 읽는 중입니다. ' : train === 'error' ? '대중교통 요금을 읽지 못했습니다. ' : train.lost ? `${train.lost} 요금을 읽지 못했습니다. ` : '이 길에서 요금을 알 수 있는 대중교통을 찾지 못했습니다. '
+  } else note = R.slow ? `${nun(R.slow.name)} 편도 ${R.slow.min}분으로 차(${R.min}분)의 두 배가 넘어 뺐습니다. ` : train === undefined ? MSG.reading : train === 'error' ? MSG.transit : train.lost ? MSG.fare(train.lost) : MSG.noTransit
   const run = r => r.run ?? r.cost, bars = [...rows].sort((a, b) => run(a) - run(b)), max = run(bars.at(-1)), one = kind === 'all' ? bars[0] : bars.find(r => inTab(r, kind)) // 내 차와 기차는 신차비용이 없어 cost가 곧 유지비
   $('#cost-h').innerHTML = one ? `${one.c ? `GenRank.com ${kind === 'all' ? '전체' : GROUP[kind]} 추천 중에` : '이 가운데'} 유지비가 가장 적은 것은 <em${one.t ? ' class="rail"' : ''}>${one.now ? '내 차' : one.t ? one.name : esc(one.c.name)}</em>, ${won(run(one))}<small>한 달 연료비, 통행료, 자동차세, 부대비용을 합한 예상치입니다. 결론에서는 이를 포함하여 신차비용, 수명 등을 고려합니다.</small>` : '한 달 유지비'
   board = { R, bars, one, max, run }
@@ -612,7 +592,7 @@ $('#keep').onclick = () => {
   for (const k in VALS) r[k] = num(k, VALS[k])
   if (past.some(p => sameKeep(p, r))) return tell('이미 저장되었습니다', '같은 조건의 결과가 첫 화면의 “지난 결과”에 있습니다.')
   const was = past; past = [r, ...past].slice(0, MAXPAST)
-  if (!keepPast()) { past = was; return tell('저장하지 못했습니다', '이 브라우저가 저장을 막아 두었습니다.') }
+  if (!keepPast()) { past = was; return tell(...MSG.noSave) }
   if (was.length === MAXPAST) tell('저장했습니다', `결과는 ${MAXPAST}개까지 남아, 가장 오래된 것을 지웠습니다.`)
   $('#keep').textContent = '저장했습니다'; clearTimeout(keepT); keepT = setTimeout(() => { $('#keep').textContent = '결과 저장' }, 2000)
 }
@@ -651,7 +631,7 @@ function open(r) {
   if (!miss.length) return $('#f').requestSubmit()
   lineup(); $('#lanes').innerHTML = lanesHtml(list, data); lanes = [...document.querySelectorAll('.lane')]
   $('#map').className = 'idle'; $('#odo').textContent = ''; $('#ends').innerHTML = '<span>집</span><span>직장</span><span>집</span>'; drawMap()
-  status(`${miss.map(m => m[1]).join('과 ')}이 비어 있어 계산할 수 없습니다<small>칸을 채우고 출발을 누르면 계산합니다. 나머지 값은 그대로 넣어 두었습니다.</small>`, true)
+  status(MSG.empty(miss.map(m => m[1]).join('과 ')), true)
   $('#' + miss[0][0]).focus({ preventScroll: true })
 }
 $('#n-f').onsubmit = e => {
