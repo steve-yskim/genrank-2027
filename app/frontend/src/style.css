@@ -3224,6 +3224,11 @@ body:not(.intro) #intro {
   display: block;
 }
 
+#ex u {
+  white-space: nowrap;
+  text-decoration: none;
+}
+
 #intro .src {
   margin: 0;
   padding-block: 14px 24px;
