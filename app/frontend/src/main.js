@@ -1,5 +1,5 @@
 import data from './data/cars.json'
-import { base, best, burden, COLD, decide, driveCost, eun, extra, fade, FARMIN, farOrder, judge, legText, life, LIFE, pair, payback, posAt, ro, span, tollCut, trainCost, twins, waiting } from './logic.js'
+import { base, best, burden, COLD, decide, driveCost, eun, extra, fade, FARMIN, farOrder, judge, legText, life, LIFE, pair, payback, posAt, ro, span, tollCut, town, trainCost, twins, waiting } from './logic.js'
 import { copyImage, copyTable, table } from './copy.js'
 import { esc, FAR, G, guestOf, lanesHtml, longList, moves, range, source } from './render.js'
 
@@ -74,7 +74,7 @@ async function find(id) {
   const { items } = await call('search', { q })
   if (!items.length) throw new Error(`“${esc(q)}” 찾는 곳이 없습니다. 동네나 역 이름으로 넣어 보세요.`)
   const known = items.find(p => [want, kept].some(k => k?.[id]?.sub === p.sub && k[id].name === p.name))
-  return known ? { l: [known] } : { l: twins(q, items), q }
+  return known ? { l: [known] } : { l: twins(q, items), q, same: items.filter(p => p.sub !== '주소' && base(p.name) === base(q)) }
 }
 // 같은 이름이 여러 도시에 있으면 상대쪽에 가까운 곳으로 하고, 어디로 계산했는지 알린다
 async function ends() {
@@ -82,8 +82,8 @@ async function ends() {
   // 아주 먼 길은 장소를 잘못 찾았을 수 있어 늘 알린다(고성군청처럼 다른 도의 것을 검색이 돌려주지 않을 때)
   const long = Math.hypot((got[0].x - got[1].x) * 88.8, (got[0].y - got[1].y) * 111) > 200
   ;['home', 'work'].forEach((id, i) => {
-    const { l, q, keep } = [h, w][i], p = place[id] = got[i]; if (keep) return
-    guess[id] = !q || p.sub === '주소' || !long && l.length === 1 && base(p.name) === base(q) ? '' : ` “${esc(q)}”${eun(q)} ${esc(p.name)}(${esc(p.sub.split(' ').slice(0, 2).join(' '))})${ro(p.name.replace(/\(.*?\)$/, ''))} 계산했습니다. 다른 곳이면 목록에서 골라 주세요.`
+    const { l, q, same, keep } = [h, w][i], p = place[id] = got[i]; if (keep) return
+    guess[id] = !q || p.sub === '주소' || !long && l.length === 1 && base(p.name) === base(q) && same.every(x => town(x) === town(p)) ? '' : ` “${esc(q)}”${eun(q)} ${esc(p.name)}(${esc(p.sub.split(' ').slice(0, 2).join(' '))})${ro(p.name.replace(/\(.*?\)$/, ''))} 계산했습니다. 다른 곳이면 목록에서 골라 주세요.`
   })
   return got
 }

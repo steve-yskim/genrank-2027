@@ -94,10 +94,13 @@ export const ro = name => tail(name) === 1 ? '으로' : '로'
 export const eun = name => tail(name) ? '은' : '는'
 // 장소 이름 견주기: 광역시·호선·청사 이름을 떼어 "서울시청"과 "서울특별시청", "중구청"과 "대구광역시 중구청"을 같은 이름으로 본다
 export const base = s => s.replace(/\(.*?\)| \S*선$| \S*청사$|\s/g, '').replace('전남광주통합특별시', '광주시').replace(/특별자치|특별|광역/g, '').replace(/^(서울|부산|대구|인천|광주|대전|울산|세종)시(?=.+구청$)/, '')
-// 같은 이름의 곳을 도시마다 하나씩. 없으면 맨 앞의 후보
+export const town = p => p.sub.split(' ').slice(0, 2).join(' ').replace(/ \S+구$/, '')
+// 도시마다 있는 곳(관공서, 역, 학교, 병원 등)은 같은 이름을 도시마다 하나씩. 회사는 본사가 있으면 본사, 없으면 맨 앞의 후보
+const PUBLIC = /(청|역|공항|터미널|학교|대|병원|의료원|경찰서|소방서|우체국|법원|세무서|보건소)$/
 export function twins(q, items) {
-  const town = p => p.sub.split(' ').slice(0, 2).join(' ').replace(/ \S+구$/, ''), one = items[0]
+  const one = items[0], head = p => base(p.name).startsWith(base(q)) && /^본[사부]/.test(base(p.name).slice(base(q).length))
   if (one.sub === '주소') return [one]
+  if (!PUBLIC.test(base(q))) return [items.find(head) ?? one]
   const same = items.filter(p => p.sub !== '주소' && base(p.name) === base(q)), l = same.length && !same.includes(one) && base(one.name).endsWith(base(q)) ? [...same, one] : same
   return l.length ? l.filter((p, i) => l.findIndex(x => town(x) === town(p)) === i) : [one]
 }
