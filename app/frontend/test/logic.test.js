@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { best, driveCost, farOrder, judge, legText, payback, posAt, reach, span, stopAt, trainCost, burden, decide, extra, fade, life, tollCut, waiting } from '../src/logic.js'
+import { base, pair, twins, best, driveCost, farOrder, judge, legText, payback, posAt, reach, span, stopAt, trainCost, burden, decide, extra, fade, life, tollCut, waiting } from '../src/logic.js'
 import { few, pickTrain, weekday, worth } from '../api/train.js'
 import { why } from '../api/commute.js'
 import { nextDay } from '../api/weather.js'
@@ -116,3 +116,10 @@ test('역까지 가는 길이 더 긴 기차는 뺀다', () => {
   assert.equal(worth({ x: 127, y: 37.266, km: 15 }, seoul, ansan, city), false); assert.equal(worth({ x: 126.885, y: 37.416, km: 12 }, { ...seoul, km: 1 }, ansan, city), true)
 })
 test('길을 못 찾은 까닭', () => { assert.deepEqual([1, 104, 105, 102, undefined].map(why), ['no_route', 'same', 'no_road', 'no_road', 'no_route']) })
+test('같은 이름의 곳은 상대쪽에 가까운 도시로', () => {
+  assert.deepEqual(['서울특별시청', '전남광주통합특별시청 광주청사', '대구광역시 중구청', '여의도역 5호선', '판교역(충남)', '세종특별자치시청'].map(base), ['서울시청', '광주시청', '중구청', '여의도역', '판교역', '세종시청'])
+  const g = [{ name: '광주시청', sub: '경기 광주시 송정동', x: 127.25, y: 37.43 }, { name: '전남광주통합특별시청 광주청사', sub: '전남광주통합특별시 서구 치평동', x: 126.85, y: 35.16 }, { name: '광주시청 주차장', sub: '경기 광주시 송정동', x: 127.25, y: 37.43 }]
+  const l = twins('광주시청', g), mokpo = { x: 126.39, y: 34.81 }, seoul = { x: 126.98, y: 37.57 }
+  assert.equal(l.length, 2); assert.equal(pair([mokpo], l)[1], g[1]); assert.equal(pair(l, [seoul])[0], g[0])
+  assert.deepEqual(twins('평양', [{ name: '평양고깃집', sub: '서울 종로구' }]).length, 1)
+})

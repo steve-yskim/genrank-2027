@@ -92,3 +92,18 @@ const tail = name => {
 }
 export const ro = name => tail(name) === 1 ? '으로' : '로'
 export const eun = name => tail(name) ? '은' : '는'
+// 장소 이름 견주기: 광역시·호선·청사 이름을 떼어 "서울시청"과 "서울특별시청", "중구청"과 "대구광역시 중구청"을 같은 이름으로 본다
+export const base = s => s.replace(/\(.*?\)| \S*선$| \S*청사$|\s/g, '').replace('전남광주통합특별시', '광주시').replace(/특별자치|특별|광역/g, '').replace(/^(서울|부산|대구|인천|광주|대전|울산|세종)시(?=.+구청$)/, '')
+// 같은 이름의 곳을 도시마다 하나씩. 없으면 맨 앞의 후보
+export function twins(q, items) {
+  const town = p => p.sub.split(' ').slice(0, 2).join(' ').replace(/ \S+구$/, ''), one = items[0]
+  if (one.sub === '주소') return [one]
+  const same = items.filter(p => p.sub !== '주소' && base(p.name) === base(q)), l = same.length && !same.includes(one) && base(one.name).endsWith(base(q)) ? [...same, one] : same
+  return l.length ? l.filter((p, i) => l.findIndex(x => town(x) === town(p)) === i) : [one]
+}
+// 후보가 여럿인 쪽은 상대쪽에 가장 가까운 곳으로 한다. 둘 다 여럿이면 집은 맨 앞의 것
+export function pair(h, w) {
+  const near = (l, o) => l.reduce((a, b) => Math.hypot((b.x - o.x) * .8, b.y - o.y) < Math.hypot((a.x - o.x) * .8, a.y - o.y) ? b : a)
+  const a = w.length === 1 ? near(h, w[0]) : h[0]
+  return [a, near(w, a)]
+}

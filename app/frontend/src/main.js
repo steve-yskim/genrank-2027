@@ -1,5 +1,5 @@
 import data from './data/cars.json'
-import { best, burden, COLD, decide, driveCost, eun, extra, fade, FARMIN, farOrder, judge, legText, life, LIFE, payback, posAt, ro, span, tollCut, trainCost, waiting } from './logic.js'
+import { base, best, burden, COLD, decide, driveCost, eun, extra, fade, FARMIN, farOrder, judge, legText, life, LIFE, pair, payback, posAt, ro, span, tollCut, trainCost, twins, waiting } from './logic.js'
 import { copyImage, copyTable, table } from './copy.js'
 import { esc, FAR, G, guestOf, lanesHtml, longList, moves, range, source } from './render.js'
 
@@ -65,18 +65,27 @@ for (const box of ['home', 'work', 'n-home', 'n-work']) {
   input.parentNode.addEventListener('keydown', e => { if (e.key === 'Escape') hide() })
 }
 let want = null // 불러온 결과의 집과 직장. 이름이 같은 다른 곳으로 가지 않게 한다
-const guess = { home: '', work: '' }, base = s => s.replace(/특별자치|특별|광역|\(.*?\)| \S*선$|\s/g, '')
-async function pick(id) {
-  if (place[id]) return place[id]
+const guess = { home: '', work: '' }
+// 칸에 친 이름으로 찾은 후보. 목록에서 골랐거나 불러온 곳이면 하나뿐이고 틀림없다
+async function find(id) {
+  if (place[id]) return { l: [place[id]], keep: true }
   const q = $('#' + id).value.trim()
   if (q.length < 2) throw new Error(`${id === 'home' ? '집' : '직장'}을 두 글자 이상 넣어 주세요. 동네나 역 이름이면 됩니다.`)
   const { items } = await call('search', { q })
   if (!items.length) throw new Error(`“${esc(q)}” 찾는 곳이 없습니다. 동네나 역 이름으로 넣어 보세요.`)
-  const known = items.find(p => [want, kept].some(k => k?.[id]?.sub === p.sub && k[id].name === p.name)), p = known ?? items[0]
-  // 고르지 않고 친 이름이 다른 곳일 수 있으면(이름이 다르거나 같은 이름이 다른 도시에도 있으면) 어디로 계산했는지 알린다
-  const city = x => x.sub.split(' ').slice(0, 2).join(' '), town = x => city(x).replace(/ \S+구$/, '')
-  guess[id] = known || p.sub === '주소' || base(p.name) === base(q) && !items.some(x => x.sub !== '주소' && base(x.name) === base(q) && town(x) !== town(p)) ? '' : ` “${esc(q)}”${eun(q)} ${esc(p.name)}(${esc(city(p))})${ro(p.name)} 계산했습니다. 다른 곳이면 목록에서 골라 주세요.`
-  return place[id] = p
+  const known = items.find(p => [want, kept].some(k => k?.[id]?.sub === p.sub && k[id].name === p.name))
+  return known ? { l: [known] } : { l: twins(q, items), q }
+}
+// 같은 이름이 여러 도시에 있으면 상대쪽에 가까운 곳으로 하고, 어디로 계산했는지 알린다
+async function ends() {
+  const [h, w] = [await find('home'), await find('work')], got = pair(h.l, w.l)
+  // 아주 먼 길은 장소를 잘못 찾았을 수 있어 늘 알린다(고성군청처럼 다른 도의 것을 검색이 돌려주지 않을 때)
+  const long = Math.hypot((got[0].x - got[1].x) * 88.8, (got[0].y - got[1].y) * 111) > 200
+  ;['home', 'work'].forEach((id, i) => {
+    const { l, q, keep } = [h, w][i], p = place[id] = got[i]; if (keep) return
+    guess[id] = !q || p.sub === '주소' || !long && l.length === 1 && base(p.name) === base(q) ? '' : ` “${esc(q)}”${eun(q)} ${esc(p.name)}(${esc(p.sub.split(' ').slice(0, 2).join(' '))})${ro(p.name.replace(/\(.*?\)$/, ''))} 계산했습니다. 다른 곳이면 목록에서 골라 주세요.`
+  })
+  return got
 }
 
 $('#f').onsubmit = async e => {
@@ -88,7 +97,7 @@ $('#f').onsubmit = async e => {
   status('길을 찾고 있습니다<small>찾는 대로 보여 드립니다.</small>')
   const slow = setTimeout(() => n === turn && status('길을 찾고 있습니다<small>4초가 넘었습니다. 연결이 느린 것 같아요.</small>'), 4000)
   try {
-    const [home, work] = [await pick('home'), await pick('work')]
+    const [home, work] = await ends()
     const [r, t] = await Promise.all([call('commute', { home, work }), call('weather', { home }).catch(() => null)]); if (n !== turn) return
     temp = t; $('#temp').textContent = t ? `${t.day} 예보 ${t.temp}도` : '기온 못 읽음'
     const radio = document.querySelector('[value=temp]'); radio.disabled = !t; if (!t && radio.checked) document.querySelector('[value=cold]').checked = true
