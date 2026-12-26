@@ -26,8 +26,8 @@ const link = c => `<a href="${G}e/${encodeURIComponent(c.slug)}">${esc(c.name)}<
 // 이름 끝소리에 맞춘 은/는
 export const subject = w => topic(w) === '은' ? '이' : '가'
 export const topic = w => { const c = w.at(-1), k = c.charCodeAt(0) - 0xAC00; return (k >= 0 && k < 11172 ? k % 28 : /[013678LMNR]/i.test(c)) ? '은' : '는' }
-// 첫 화면의 그림: 서울 이촌동에서 정부대전청사까지 겨울에 왕복하면(카카오 길찾기 159km, 159km) 종합 1위 차와 장거리 질문에서 왕복되는 차가 어디까지 가나
-const GO = 159, BACK = 159
+// 첫 화면의 그림: 편도 150km 출근길을 겨울에 왕복한다고 가정하면 종합 1위 차와 장거리 질문에서 왕복되는 차가 어디까지 가나
+const GO = 150, BACK = 150
 const CAR = '<svg viewBox="0 0 58 26" aria-hidden="true"><path d="M3 20v-6c0-2 1-3 3-3.500l6-1.500 6-6c1-1 2-1.500 4-1.500h12c2 0 3 .5 4.500 1.700L45 9l8 1.500c2 .4 3 1.500 3 3.500v6z" fill="#fff"/><path d="M16 9.500l5-5c.6-.6 1-.8 2-.8h4v5.800zM30 3.700h4c1 0 1.700.2 2.500.9l5 4.900H30z" fill="#3b4340"/><circle cx="15" cy="20" r="5" fill="#1a1f1c" stroke="#fff" stroke-width="1.500"/><circle cx="44" cy="20" r="5" fill="#1a1f1c" stroke="#fff" stroke-width="1.500"/></svg>'
 export const fact = d => {
   const { cars } = d, top = cars.find(c => c.rank === 1); if (!top) return ''
@@ -36,7 +36,7 @@ export const fact = d => {
     const { state, at, lo } = run(c), ok = state === 'back'
     return `<div class="trip${ok ? '' : ' stop'}" style="--at:${ok ? 100 : Math.round(at / (GO + BACK) * 1000) / 10}%"><div><span><b>${link(c)}</b><small>${tag}</small></span><strong>${ok ? `돌아옴, ${Math.floor(lo - GO - BACK)}km 남음` : `${state === 'trim' ? '일부 모델은 ' : ''}${legText(at, GO)}에서 멈춤`}</strong></div><div class="way"><i>${CAR}</i></div></div>`
   }
-  return `<h2>AI 추천 1위도 내 출근길에는 안 맞을 수 있습니다</h2><p>겨울에 서울 이촌동↔정부대전청사 왕복 ${GO + BACK}km를 달리면</p>
+  return `<h2>AI 추천 1위도 내 출근길에는 안 맞을 수 있습니다</h2><p>겨울에 왕복 ${GO + BACK}km를 달리면</p>
     <div class="ends3" aria-hidden="true"><span>집</span><span>직장</span><span>집</span></div>${row(top, 'AI 1위')}${other ? row(other, `장거리 ${other.rank}위`) : ''}
     <p><button type="button" id="cold-b" aria-haspopup="dialog">참고 순위 보기</button></p>`
 }
