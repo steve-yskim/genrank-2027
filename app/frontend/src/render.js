@@ -30,7 +30,7 @@ export const topic = w => { const c = w.at(-1), k = c.charCodeAt(0) - 0xAC00; re
 const GO = 163, BACK = 163
 const CAR = '<svg viewBox="0 0 58 26" aria-hidden="true"><path d="M3 20v-6c0-2 1-3 3-3.500l6-1.500 6-6c1-1 2-1.500 4-1.500h12c2 0 3 .5 4.500 1.700L45 9l8 1.500c2 .4 3 1.500 3 3.500v6z" fill="#fff"/><path d="M16 9.500l5-5c.6-.6 1-.8 2-.8h4v5.800zM30 3.700h4c1 0 1.700.2 2.500.9l5 4.900H30z" fill="#3b4340"/><circle cx="15" cy="20" r="5" fill="#1a1f1c" stroke="#fff" stroke-width="1.500"/><circle cx="44" cy="20" r="5" fill="#1a1f1c" stroke="#fff" stroke-width="1.500"/></svg>'
 export const fact = d => {
-  const { cars, answers, winter } = d, top = cars.find(c => c.rank === 1); if (!top) return ''
+  const { cars } = d, top = cars.find(c => c.rank === 1); if (!top) return ''
   const run = c => judge(c, GO, BACK, { season: 'cold' }), other = longList(d).cars.find(c => c.key !== top.key && run(c).state === 'back')
   const row = (c, tag) => {
     const { state, at, lo } = run(c), ok = state === 'back'
@@ -38,7 +38,7 @@ export const fact = d => {
   }
   return `<h2>AI 추천 1위도 내 출근길에는 안 맞을 수 있습니다</h2><p>겨울에 서울역↔대전역 왕복 ${GO + BACK}km를 달리면</p>
     <div class="ends3" aria-hidden="true"><span>집</span><span>직장</span><span>집</span></div>${row(top, 'AI 1위')}${other ? row(other, `장거리 ${other.rank}위`) : ''}
-    <p>겨울 이야기를 꺼낸 AI 답은 ${answers}개 중 ${winter}개뿐입니다 <button type="button" id="cold-b" aria-haspopup="dialog">참고 순위 보기</button></p>`
+    <p><button type="button" id="cold-b" aria-haspopup="dialog">참고 순위 보기</button></p>`
 }
 export const coldRows = (cars, gaps) => [...cars].sort((a, b) => b.cold[1] - a.cold[1]).map(c => `<tr${c.rank === 1 ? ' class="ai1"' : ''}><td>${place(cars, c)}등</td><th scope="row">${link(c)}</th><td>${range(c.cold)}</td><td>${rankText(c, gaps)}</td></tr>`).join('')
 // 첫 HTML에 들어가는 조각
@@ -48,5 +48,5 @@ export const shell = d => ({
   long: esc(d.lists.find(l => l.slug === LONG)?.text ?? ''), moves: moves(d.cars).slice(0, 6).join(', ') || '지난주와 같음',
   // 순위에서 번호가 비는 까닭
   gaps: d.gaps.map(g => `${g.rank}위 ${esc(g.full)}: ${g.same ? `${g.same}위 ${esc(d.cars.find(c => c.rank === g.same).full)}의 트림이라 한 줄로 합침` : '국내 인증 거리 자료와 잇지 못해 뺌'}. `).join(''),
-  fact: fact(d), answers: d.answers, winter: d.winter, cold: coldRows(d.cars, d.gaps), week: esc(d.week), priced: esc(d.price.checked), n: d.cars.length,
+  fact: fact(d), cold: coldRows(d.cars, d.gaps), week: esc(d.week), priced: esc(d.price.checked), n: d.cars.length,
 })

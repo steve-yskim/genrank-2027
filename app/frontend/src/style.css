@@ -3065,6 +3065,7 @@ body:not(.intro) #intro {
 }
 
 .show p:last-child {
+  min-height: 4px;
   margin-top: 10px;
 }
 
