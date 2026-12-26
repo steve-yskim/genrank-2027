@@ -14,27 +14,14 @@
 <section id="intro">
   <p class="brand"><img src="/logo-name.svg" alt="차바꾸까" width="138" height="93"><span>출퇴근용 차량 선택 도우미</span></p>
   <h1>AI가 추천한 전기차, 나의 출근길에도 맞을까?</h1>
-  <p class="lead"><a href="https://www.genrank.com/ko-kr/">GenRank.com</a> 추천 차를 왕복, 유지비, 총비용으로 비교합니다.</p>
-  <p class="fact"><!--fact--></p>
-  <h2 id="ex-h">예시 결과 보기</h2>
-  <div id="ex" role="group" aria-labelledby="ex-h">
-    <button type="button" data-home="서울시청" data-work="성남시청"><b class="ev">전기차가 <i>나은 길</i></b><span>서울시청 <i>→ 성남시청</i></span></button>
-    <button type="button" data-home="서울역" data-work="대전역"><b class="rail">기차가 <i>나은 길</i></b><span>서울역 <i>→ 대전역</i></span></button>
-    <button type="button" data-home="서울시청" data-work="여의도역"><b>지금 차가 <i>나은 길</i></b><span>서울시청 <i>→ 여의도역</i></span></button>
-  </div>
-  <div id="i-pick" hidden>
-    <h2>기존 결과 불러오기</h2>
-    <p id="i-news"></p>
-    <ul id="i-list"></ul>
-    <button type="button" class="big" id="i-new">새로 시작하기</button>
-  </div>
+  <p class="lead">집과 직장만 넣으세요. <a href="https://www.genrank.com/ko-kr/">GenRank.com</a> 추천 차를 왕복, 유지비, 총비용으로 비교해 드립니다.</p>
   <form id="n-f" autocomplete="off" novalidate>
-    <h2>새로 시작하기<small>집과 직장에 예시가 들어 있습니다</small></h2>
-    <div class="two">
+    <div class="go3">
       <div class="place"><label for="n-home">집</label><input id="n-home" value="서울시청" placeholder="집 근처 역이나 건물"><ul id="n-home-list" hidden></ul></div>
-      <div class="place"><label for="n-work">직장</label><input id="n-work" value="천안시청" placeholder="직장 이름이나 역"><ul id="n-work-list" hidden></ul></div>
+      <div class="place"><label for="n-work">직장</label><input id="n-work" value="천안시청" placeholder="회사 이름이나 역"><ul id="n-work-list" hidden></ul></div>
+      <button class="big">결과 보기</button>
     </div>
-    <details id="n-etc"><summary>기타 정보<small>연비 10km/L, 월 22일. 몰라도 됩니다</small></summary>
+    <div class="more"><details id="n-etc"><summary>기타 정보<small>몰라도 됩니다</small></summary>
     <div class="fields">
       <label>지금 차 연비<span><input id="n-now" type="number" min="3" max="40" step="0.1" value="10" placeholder="10" inputmode="decimal">km/L</span></label>
       <label>지금 차 중고 시세<span><input id="n-trade" type="number" min="0" step="50" value="0" placeholder="0" inputmode="numeric">만원</span></label>
@@ -42,9 +29,16 @@
       <label>지방 보조금<span><input id="n-aid" type="number" min="0" max="2000" step="10" value="0" placeholder="0" inputmode="numeric">만원</span></label>
     </div>
     <label class="tick"><input type="checkbox" id="n-charge"><span>직장에서도 충전</span></label>
-    </details>
-    <div class="acts"><button class="big">결과 보기</button><button type="button" id="n-old" hidden>기존 결과 불러오기</button></div>
+    </details><button type="button" id="n-old" aria-haspopup="dialog" hidden></button></div>
+    <p id="i-news"></p>
   </form>
+  <div class="show"><!--fact--></div>
+  <h2 id="ex-h">예시 결과 보기</h2>
+  <div id="ex" role="group" aria-labelledby="ex-h">
+    <button type="button" data-home="서울시청" data-work="성남시청"><b class="ev">전기차가 <i>나은 길</i></b><span>서울시청 <i>→ 성남시청</i></span></button>
+    <button type="button" data-home="서울역" data-work="대전역"><b class="rail">기차가 <i>나은 길</i></b><span>서울역 <i>→ 대전역</i></span></button>
+    <button type="button" data-home="서울시청" data-work="여의도역"><b>지금 차가 <i>나은 길</i></b><span>서울시청 <i>→ 여의도역</i></span></button>
+  </div>
   <p class="src">순위는 매주 월요일에 바뀝니다. 이번 주 종합 순위: <!--moves-->.<br>출처: <a href="https://www.genrank.com/ko-kr/">GenRank.com</a> <a href="https://www.genrank.com/ko-kr/c/products-vehicles-ev">전기차</a>, <a href="https://www.genrank.com/ko-kr/c/products-vehicles-cars">승용차</a>, <a href="https://www.genrank.com/ko-kr/c/products-vehicles-suvs">SUV</a>, 측정 주 <!--week-->. 저장한 결과는 이 브라우저에만 남습니다.</p>
 </section>
 <div class="screen">
@@ -165,6 +159,7 @@
     <div><dt>저장</dt><dd>“결과 저장”을 누른 결과만 이 브라우저에, 많아야 10개. 첫 화면에서 지울 수 있음</dd></div>
   </dl></div>
 </dialog>
+<dialog id="past" aria-labelledby="past-h"><h2 id="past-h">지난 결과</h2><ul id="i-list"></ul><form method="dialog"><button>닫기</button></form></dialog>
 <dialog id="cold" aria-labelledby="cold-h"><h2 id="cold-h">겨울에 한 번 충전으로 가는 거리</h2>
   <table><thead><tr><th scope="col">거리 순</th><th scope="col">차</th><th scope="col">겨울 거리</th><th scope="col">AI 추천</th></tr></thead><tbody><!--cold--></tbody></table>
   <p class="src">거리는 저온 인증 거리이고, 같은 차도 모델(트림)마다 달라 범위로 적었습니다. 긴 쪽으로 줄을 세웠습니다. AI 추천은 <a href="https://www.genrank.com/ko-kr/c/products-vehicles-ev">GenRank.com 전기차 순위</a>입니다.</p>

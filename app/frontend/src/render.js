@@ -1,3 +1,4 @@
+import { judge, legText } from './logic.js'
 export const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
 export const G = 'https://www.genrank.com/ko-kr/'
 // 질문을 고르지 않으면 편도 100km부터 장거리 질문의 순위를 쓴다
@@ -25,9 +26,19 @@ const link = c => `<a href="${G}e/${encodeURIComponent(c.slug)}">${esc(c.name)}<
 // 이름 끝소리에 맞춘 은/는
 export const subject = w => topic(w) === '은' ? '이' : '가'
 export const topic = w => { const c = w.at(-1), k = c.charCodeAt(0) - 0xAC00; return (k >= 0 && k < 11172 ? k % 28 : /[013678LMNR]/i.test(c)) ? '은' : '는' }
-export const fact = ({ cars, answers, winter }) => {
-  const top = cars.find(c => c.rank === 1); if (!top) return ''
-  return `AI 추천 1위도 내 출근길에는 안 맞을 수 있습니다<small>1위 ${link(top)}${topic(top.name)} 겨울에 한 번 충전으로 ${range(top.cold)}, ${cars.length}대 중 <em>${place(cars, top)}등</em>입니다. 겨울 이야기를 꺼낸 AI 답은 ${answers}개 중 ${winter}개입니다. <button type="button" id="cold-b" aria-haspopup="dialog">참고 순위 보기</button></small>`
+// 첫 화면의 그림: 서울역에서 대전역까지 겨울에 왕복하면(카카오 길찾기 163km, 163km) 종합 1위 차와 장거리 질문에서 왕복되는 차가 어디까지 가나
+const GO = 163, BACK = 163
+const CAR = '<svg viewBox="0 0 58 26" aria-hidden="true"><path d="M3 20v-6c0-2 1-3 3-3.500l6-1.500 6-6c1-1 2-1.500 4-1.500h12c2 0 3 .5 4.500 1.700L45 9l8 1.500c2 .4 3 1.500 3 3.500v6z" fill="#fff"/><path d="M16 9.500l5-5c.6-.6 1-.8 2-.8h4v5.800zM30 3.700h4c1 0 1.700.2 2.500.9l5 4.900H30z" fill="#3b4340"/><circle cx="15" cy="20" r="5" fill="#1a1f1c" stroke="#fff" stroke-width="1.500"/><circle cx="44" cy="20" r="5" fill="#1a1f1c" stroke="#fff" stroke-width="1.500"/></svg>'
+export const fact = d => {
+  const { cars, answers, winter } = d, top = cars.find(c => c.rank === 1); if (!top) return ''
+  const run = c => judge(c, GO, BACK, { season: 'cold' }), other = longList(d).cars.find(c => c.key !== top.key && run(c).state === 'back')
+  const row = (c, tag) => {
+    const { state, at, lo } = run(c), ok = state === 'back'
+    return `<div class="trip${ok ? '' : ' stop'}" style="--at:${ok ? 100 : Math.round(at / (GO + BACK) * 1000) / 10}%"><div><span><b>${link(c)}</b><small>${tag}</small></span><strong>${ok ? `돌아옴, ${Math.floor(lo - GO - BACK)}km 남음` : `${state === 'trim' ? '일부 모델은 ' : ''}${legText(at, GO)}에서 멈춤`}</strong></div><div class="way"><i>${CAR}</i></div></div>`
+  }
+  return `<h2>AI 추천 1위도 내 출근길에는 안 맞을 수 있습니다</h2><p>겨울에 서울역↔대전역 왕복 ${GO + BACK}km를 달리면</p>
+    <div class="ends3" aria-hidden="true"><span>집</span><span>직장</span><span>집</span></div>${row(top, 'AI 1위')}${other ? row(other, `장거리 ${other.rank}위`) : ''}
+    <p>겨울 이야기를 꺼낸 AI 답은 ${answers}개 중 ${winter}개뿐입니다 <button type="button" id="cold-b" aria-haspopup="dialog">참고 순위 보기</button></p>`
 }
 export const coldRows = (cars, gaps) => [...cars].sort((a, b) => b.cold[1] - a.cold[1]).map(c => `<tr${c.rank === 1 ? ' class="ai1"' : ''}><td>${place(cars, c)}등</td><th scope="row">${link(c)}</th><td>${range(c.cold)}</td><td>${rankText(c, gaps)}</td></tr>`).join('')
 // 첫 HTML에 들어가는 조각

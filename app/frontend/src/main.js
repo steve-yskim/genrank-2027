@@ -516,7 +516,7 @@ if (kept?.home?.name && kept.work?.name) {
 } else kept = null
 saveText()
 
-// 첫 화면: 기존 결과 불러오기와 새로 시작하기. 저장한 결과는 이 브라우저에만 열 개까지 두고, 불러오면 지금 순위와 차값으로 다시 계산한다
+// 첫 화면: 입력칸은 늘 맨 위에 두고, 지난 결과는 팝업으로 연다. 저장한 결과는 이 브라우저에만 열 개까지 두고, 불러오면 지금 순위와 차값으로 다시 계산한다
 const PAST = 'results', VALS = { now: 10, mile: 10, trade: 0, aid: 0, days: 22, park: 0 }
 let past = []
 let fresh = true // 결과를 남긴 적이 없으면, 전에 저장한 내 길을 목록에 넣는다
@@ -533,7 +533,7 @@ $('#keep').onclick = () => {
   if (!ran || !board || board.R.pick === 'wait') return tell('아직 계산하고 있습니다', '기차 요금과 출퇴근 시간을 읽고 나면 저장할 수 있습니다. 잠시 뒤 다시 눌러 주세요.')
   const r = { at: Date.now(), week: data.week, home: spot(ran.home), work: spot(ran.work), workCharge: opt().workCharge, ice: $('#ice').checked, buy: $('#buy').value, season: opt().season, ask: ask.value, asked, head: $('#end-h').firstElementChild.textContent }
   for (const k in VALS) r[k] = num(k, VALS[k])
-  if (past.some(p => sameKeep(p, r))) return tell('이미 저장되었습니다', '같은 조건의 결과가 첫 화면의 “기존 결과 불러오기”에 있습니다.')
+  if (past.some(p => sameKeep(p, r))) return tell('이미 저장되었습니다', '같은 조건의 결과가 첫 화면의 “지난 결과”에 있습니다.')
   const was = past; past = [r, ...past].slice(0, MAXPAST)
   if (!keepPast()) { past = was; return tell('저장하지 못했습니다', '이 브라우저가 저장을 막아 두었습니다.') }
   if (was.length === MAXPAST) tell('저장했습니다', `결과는 ${MAXPAST}개까지 남아, 가장 오래된 것을 지웠습니다.`)
@@ -541,8 +541,8 @@ $('#keep').onclick = () => {
 }
 // 목록에서 비슷한 결과를 구분하게, 기본값과 다른 조건만 덧붙인다
 const extras = p => esc([p.season === 'warm' && '상온', p.season === 'temp' && '출근날 기온', p.workCharge && '직장에서도 충전', p.buy !== 'new' && p.mile !== VALS.mile && p.mile != null && `${p.mile}만km`, p.buy !== 'new' && p.trade > 0 && `시세 ${p.trade}만원`, p.aid > 0 && `지방 보조금 ${p.aid}만원`, p.park > 0 && `부대비용 ${(+p.park).toLocaleString()}원`, p.ask && p.ask !== 'all' && data.lists.find(l => l.slug === p.ask)?.text].filter(Boolean).map(t => `, ${t}`).join(''))
-function intro(form) {
-  $('#i-pick').hidden = form || !past.length; $('#n-f').hidden = !$('#i-pick').hidden; $('#n-old').hidden = !past.length
+function intro() {
+  $('#n-old').hidden = !past.length; $('#n-old').textContent = `지난 결과 ${past.length}개`; if (!past.length) $('#past').close()
   $('#i-list').innerHTML = past.map((p, i) => `<li><button type="button" data-i="${i}"><b>${esc(p.home.name)} → ${esc(p.work.name)}</b><span>${esc(p.head ?? '저장한 길')}</span><small>${p.at ? `${new Date(p.at).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' })}, 월 ${esc(p.days)}일 출근, ${p.buy === 'new' ? '차를 새로 삼' : `지금 차 ${esc(p.now)}km/L`}${extras(p)}` : '불러오면 계산합니다'}</small></button><button type="button" class="del" data-x="${i}" aria-label="${esc(p.home.name)}에서 ${esc(p.work.name)} 결과 지우기">지우기</button></li>`).join('')
 }
 const view = on => { document.body.classList.toggle('intro', on); scrollTo(0, 0) }
@@ -578,12 +578,11 @@ $('#n-f').onsubmit = e => {
 }
 // 칸을 누르면 들어 있는 예시 값이 골라져 바로 고쳐 쓸 수 있다
 $('#n-f').addEventListener('focusin', e => { if (e.target.matches('input:not([type=checkbox])')) e.target.select() })
-$('#i-new').onclick = () => { intro(true); $('#n-home').focus() }
-$('#n-old').onclick = () => intro()
+$('#n-old').onclick = () => $('#past').showModal()
 $('#i-list').onclick = e => {
   const b = e.target.closest('button'); if (!b) return
   if (b.dataset.x) { past.splice(+b.dataset.x, 1); keepPast(); return intro() }
-  want = past[b.dataset.i]; place.home = place.work = null; open(want)
+  want = past[b.dataset.i]; place.home = place.work = null; $('#past').close(); open(want)
 }
 // 예시 결과: 결론이 기차, 전기차, 지금 차로 갈리는 길. 정해 둔 답이 아니라 누를 때 새로 계산한다
 $('#ex').onclick = e => { const b = e.target.closest('button'); if (b) { want = place.home = place.work = null; open({ home: { name: b.dataset.home }, work: { name: b.dataset.work } }) } }
