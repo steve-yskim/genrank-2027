@@ -23,21 +23,33 @@
     </div>
     <div class="more"><details id="n-etc"><summary>기타 정보 (선택)</summary>
     <div class="fields">
-      <label>지금 차 연비<span><input id="n-now" type="number" min="3" max="40" step="0.1" value="10" placeholder="10" inputmode="decimal">km/L</span></label>
-      <label>지금 차 중고 시세<span><input id="n-trade" type="number" min="0" step="50" value="0" placeholder="0" inputmode="numeric">만원</span></label>
-      <label>한 달 출근일<span><input id="n-days" type="number" min="1" max="31" value="22" placeholder="22" inputmode="numeric">일</span></label>
-      <label>지방 보조금<span><input id="n-aid" type="number" min="0" max="2000" step="10" value="0" placeholder="0" inputmode="numeric">만원</span></label>
+      <b class="grp">현재 차량</b>
+      <label>소유 여부<span><select id="n-buy"><option value="have">있음</option><option value="new">없음</option></select></span></label>
+      <label>연비<span><input id="n-now" type="number" min="3" max="40" step="0.1" value="10" inputmode="decimal"><i class="u">km/L</i></span></label>
+      <label>중고 시세<span><input id="n-trade" type="number" min="0" step="50" value="0" inputmode="numeric"><i class="u">만원</i></span></label>
+      <b class="grp">출퇴근</b>
+      <label>한 달 출근일<span><input id="n-days" type="number" min="1" max="31" value="19" inputmode="numeric"><i class="u">일</i></span></label>
+      <label><span class="nm">월 부대비용 <i>(주차 등)</i></span><span><input id="n-park" type="number" min="0" step="10000" value="0" inputmode="numeric"><i class="u">원</i></span></label>
+      <label class="tick"><input type="checkbox" id="n-charge"><span>직장에서도 충전</span></label>
+      <button type="button" class="deep" id="n-deep" aria-expanded="false"></button>
+      <b class="grp dp own">현재 차량</b>
+      <label class="dp">배기량<span><select id="n-cc"><option value="998">경차</option><option value="1598" selected>1,600cc</option><option value="1999">2,000cc</option><option value="2497">2,500cc</option><option value="3470">3,500cc</option></select></span></label>
+      <label class="dp"><span class="nm">주행거리 <i>(참고)</i></span><span><input id="n-mile" type="number" min="0" max="60" step="1" value="10" inputmode="decimal"><i class="u">만km</i></span></label>
+      <label class="dp">대중교통으로 다니면<span><select id="n-stay"><option value="1" selected>현재 차량 유지</option><option value="0">현재 차량 처분</option></select></span></label>
+      <b class="grp dp">전기차로 바꾸면</b>
+      <label class="dp">지방 보조금<span><input id="n-aid" type="number" min="0" max="2000" step="10" value="0" inputmode="numeric"><i class="u">만원</i></span></label>
+      <label class="dp">충전 요금<span><select id="n-unit"></select></span></label>
+      <label class="tick dp"><input type="checkbox" id="n-ice" checked><span>내연기관차 처분</span></label>
     </div>
-    <label class="tick"><input type="checkbox" id="n-charge"><span>직장에서도 충전</span></label>
     </details><button type="button" id="n-old" aria-controls="past" aria-expanded="false" hidden></button></div>
     <p id="i-news"></p>
   </form>
   <div class="show"><!--fact--></div>
   <h2 id="ex-h">예시 결과 보기</h2>
   <div id="ex" role="group" aria-labelledby="ex-h">
-    <div role="group" aria-label="전기차가 나은 길"><b class="ev">전기차가 <i>나은 길</i></b><button type="button" data-home="김포 양촌읍" data-work="파주 LG디스플레이"><span>김포 양촌읍 <i>→ 파주 LG디스플레이</i></span><small><i>왕복 88km, </i>레이 EV</small></button><button type="button" data-home="태백 철암동" data-work="강릉시청"><span>태백 철암동 <i>→ 강릉시청</i></span><small><i>왕복 201km, </i>캐스퍼 일렉트릭</small></button><button type="button" data-home="서산 동문동" data-work="대전시청"><span>서산 동문동 <i>→ 대전시청</i></span><small><i>왕복 241km, </i>돌핀</small></button></div>
-    <div role="group" aria-label="대중교통이 나은 길"><b class="rail">대중교통이 <i>나은 길</i></b><button type="button" data-home="수원 영통동" data-work="서울시청"><span>수원 영통동 <i>→ 서울시청</i></span><small><i>왕복 82km, </i><u>버스 57분</u>, <u>차 87분</u></small></button><button type="button" data-home="청주 오송읍" data-work="서울 중구청"><span>청주 오송읍 <i>→ 서울 중구청</i></span><small><i>왕복 257km, </i><u>기차 85분</u>, <u>차 141분</u></small></button><button type="button" data-home="부산 초량동" data-work="대구 동구청"><span>부산 초량동 <i>→ 대구 동구청</i></span><small><i>왕복 222km, </i><u>기차 75분</u>, <u>차 100분</u></small></button></div>
-    <div role="group" aria-label="지금 차가 나은 길"><b class="now">지금 차가 <i>나은 길</i></b><button type="button" data-home="서울 아현동" data-work="여의도 LG트윈타워"><span>서울 아현동 <i>→ 여의도 LG트윈타워</i></span><small><i>왕복 9km, </i>바꾸면 더 듦</small></button><button type="button" data-home="대구 범어동" data-work="경북대학교병원"><span>대구 범어동 <i>→ 경북대학교병원</i></span><small><i>왕복 7km, </i>바꾸면 더 듦</small></button><button type="button" data-home="대전 둔산동" data-work="카이스트 본원"><span>대전 둔산동 <i>→ 카이스트 본원</i></span><small><i>왕복 10km, </i>바꾸면 더 듦</small></button></div>
+    <div role="group" aria-label="전기차가 나은 길"><b class="ev">전기차가 <i>나은 길</i></b><button type="button" data-home="김포 양촌읍" data-work="파주 LG디스플레이"><span>김포 양촌읍 <i>→ 파주 LG디스플레이</i></span><small>레이 EV</small></button><button type="button" data-home="태백 철암동" data-work="강릉시청"><span>태백 철암동 <i>→ 강릉시청</i></span><small>캐스퍼 일렉트릭</small></button><button type="button" data-home="서산 동문동" data-work="대전시청"><span>서산 동문동 <i>→ 대전시청</i></span><small>돌핀</small></button></div>
+    <div role="group" aria-label="대중교통이 나은 길"><b class="rail">대중교통이 <i>나은 길</i></b><button type="button" data-home="수원 영통동" data-work="서울시청"><span>수원 영통동 <i>→ 서울시청</i></span><small>차보다 버스가 빠름</small></button><button type="button" data-home="청주 오송읍" data-work="서울 중구청"><span>청주 오송읍 <i>→ 서울 중구청</i></span><small>차보다 기차가 빠름</small></button><button type="button" data-home="부산 초량동" data-work="대구 동구청"><span>부산 초량동 <i>→ 대구 동구청</i></span><small>차보다 기차가 빠름</small></button></div>
+    <div role="group" aria-label="지금 차가 나은 길"><b class="now">지금 차가 <i>나은 길</i></b><button type="button" data-home="서울 아현동" data-work="여의도 LG트윈타워"><span>서울 아현동 <i>→ 여의도 LG트윈타워</i></span><small>바꾸면 더 듦</small></button><button type="button" data-home="대구 범어동" data-work="경북대학교병원"><span>대구 범어동 <i>→ 경북대학교병원</i></span><small>바꾸면 더 듦</small></button><button type="button" data-home="대전 둔산동" data-work="카이스트 본원"><span>대전 둔산동 <i>→ 카이스트 본원</i></span><small>바꾸면 더 듦</small></button></div>
   </div>
   <p class="src">순위는 매주 월요일에 바뀝니다. 이번 주 종합 순위: <!--moves-->.<br>출처: <a href="https://www.genrank.com/ko-kr/">GenRank.com</a> <a href="https://www.genrank.com/ko-kr/c/products-vehicles-ev">전기차</a>, <a href="https://www.genrank.com/ko-kr/c/products-vehicles-cars">승용차</a>, <a href="https://www.genrank.com/ko-kr/c/products-vehicles-suvs">SUV</a>, 측정 주 <!--week-->. 저장한 결과는 이 브라우저에만 남습니다.</p>
 </section>
@@ -57,17 +69,22 @@
   </form>
   <details id="etc"><summary>기타 정보<small id="etc-b"></small></summary>
   <div class="fields" id="mycar" role="group" aria-label="내 정보">
-    <label>지금 차<span><select id="buy"><option value="have">있음</option><option value="new">없음, 새로 삼</option></select></span></label>
-    <label>지금 차 연비<span><input id="now" type="number" min="3" max="40" step="0.1" value="10" inputmode="decimal"><i class="u">km/L</i></span></label>
-    <label><span class="nm">지금 차 주행거리 <i>(참고)</i></span><span><input id="mile" type="number" min="0" max="60" step="1" value="10" inputmode="decimal"><i class="u">만km</i></span></label>
-    <label>지금 차 배기량<span><select id="cc"><option value="998">경차</option><option value="1598" selected>1,600cc</option><option value="1999">2,000cc</option><option value="2497">2,500cc</option><option value="3470">3,500cc</option></select></span></label>
-    <label>대중교통으로 다니면<span><select id="keep"><option value="1" selected>차 안 팖</option><option value="0">차 팖</option></select></span></label>
-    <label>지금 차 중고 시세<span><input id="trade" type="number" min="0" step="50" value="0" inputmode="numeric"><i class="u">만원</i></span></label>
-    <label>한 달 출근일<span><input id="days" type="number" min="1" max="31" value="22" inputmode="numeric"><i class="u">일</i></span></label>
-    <label>지방 보조금<span><input id="aid" type="number" min="0" max="2000" step="10" value="0" inputmode="numeric"><i class="u">만원</i></span></label>
-    <label class="wide"><span class="nm">부대비용 <i>(한 달 기준, 주차료 등)</i></span><span><input id="park" type="number" min="0" step="10000" value="0" inputmode="numeric"><i class="u">원</i></span></label>
-    <label class="wide">충전<span><select id="unit"></select></span></label>
-    <label class="tick"><input type="checkbox" id="ice" checked>내연기관차를 처분하고 바꿈</label>
+    <b class="grp">현재 차량</b>
+    <label>소유 여부<span><select id="buy"><option value="have">있음</option><option value="new">없음</option></select></span></label>
+    <label>연비<span><input id="now" type="number" min="3" max="40" step="0.1" value="10" inputmode="decimal"><i class="u">km/L</i></span></label>
+    <label>중고 시세<span><input id="trade" type="number" min="0" step="50" value="0" inputmode="numeric"><i class="u">만원</i></span></label>
+    <b class="grp">출퇴근</b>
+    <label>한 달 출근일<span><input id="days" type="number" min="1" max="31" value="19" inputmode="numeric"><i class="u">일</i></span></label>
+    <label><span class="nm">월 부대비용 <i>(주차 등)</i></span><span><input id="park" type="number" min="0" step="10000" value="0" inputmode="numeric"><i class="u">원</i></span></label>
+    <button type="button" class="deep" id="deep" aria-expanded="false"></button>
+    <b class="grp dp own">현재 차량</b>
+    <label class="dp">배기량<span><select id="cc"><option value="998">경차</option><option value="1598" selected>1,600cc</option><option value="1999">2,000cc</option><option value="2497">2,500cc</option><option value="3470">3,500cc</option></select></span></label>
+    <label class="dp"><span class="nm">주행거리 <i>(참고)</i></span><span><input id="mile" type="number" min="0" max="60" step="1" value="10" inputmode="decimal"><i class="u">만km</i></span></label>
+    <label class="dp">대중교통으로 다니면<span><select id="stay"><option value="1" selected>현재 차량 유지</option><option value="0">현재 차량 처분</option></select></span></label>
+    <b class="grp dp">전기차로 바꾸면</b>
+    <label class="dp">지방 보조금<span><input id="aid" type="number" min="0" max="2000" step="10" value="0" inputmode="numeric"><i class="u">만원</i></span></label>
+    <label class="dp">충전 요금<span><select id="unit"></select></span></label>
+    <label class="tick dp"><input type="checkbox" id="ice" checked>내연기관차 처분</label>
   </div>
   </details>
   <img id="logo" src="/logo.svg" alt="차바꾸까, 출퇴근용 차량 선택 도우미" width="190" height="145">
@@ -141,7 +158,7 @@
     <div><dt>계산</dt><dd>차값 − 보조금 + 취득세 + 수명까지 타는 동안의 유지비</dd></div>
     <div><dt>수명</dt><dd>30만km 또는 15년 가운데 먼저 닿는 쪽. 30만km는 이 사이트가 정한 값이고, 국내 폐차 평균은 <a href="https://www.ddaily.co.kr/page/view/2026080415463351120" target="_blank" rel="noopener">약 21만km</a>, <a href="https://www.news1.kr/industry/auto-industry/5578450" target="_blank" rel="noopener">15년</a>. 58만km를 달린 <a href="https://www.hyundaimotorgroup.com/ko/story/CONT0000000000175355" target="_blank" rel="noopener">아이오닉 5 사례</a>도 있음</dd></div>
     <div><dt>지금 차</dt><dd>바꾸지 않고 계속 탄다고 봄. 중고 시세는 지금 차 비용에 더함. 주행거리는 끝까지 타면 몇 만km가 되는지 보일 때만 쓰고, 금액에는 쓰지 않음</dd></div>
-    <div><dt>새로 살 때</dt><dd>GenRank 순위가 가장 높은 휘발유 승용차와 비교</dd></div>
+    <div><dt>차가 없을 때</dt><dd>대중교통(먼 길은 기차)을 기준으로 비교. 다닐 만한 대중교통이 없으면 GenRank 순위가 가장 높은 휘발유 승용차와 비교</dd></div>
     <div><dt>배터리</dt><dd>해마다 2.3% 줄어듦(<a href="https://www.geotab.com/press-release/ev-battery-health-degradation-fast-charging-study/" target="_blank" rel="noopener">Geotab 조사</a>). 수명이 다할 때 겨울에 왕복하지 못하는 차는 권하지 않음</dd></div>
     <div><dt>통행료 할인</dt><dd>전기차 20% 할인은 2027년 말까지 한 해만 반영하고, 그 뒤에는 할인이 없다고 봄</dd></div>
     <div><dt>뺀 것</dt><dd>옵션, 탁송료, 공채, 등록 대행, 충전기 설치비, 보험, 정비·수리비, 되팔 값</dd></div>
@@ -160,6 +177,7 @@
     <div><dt>색</dt><dd>초록은 권하는 것과 덜 드는 금액, 파랑은 대중교통, 주황은 가는 길에 멈춘 자리, 빨강은 돌아오는 길에 멈춘 자리, 회색 줄은 비교 기준</dd></div>
   </dl></div>
   <div role="tabpanel" id="hp5" aria-labelledby="hw5" hidden><dl>
+    <div><dt>한 달 출근일</dt><dd>기본값 19일. 2027년 주 5일제 업무일 246일에서 휴가 20일을 빼고 12로 나눈 값(18.8일)</dd></div>
     <div><dt>보내는 곳</dt><dd>길찾기는 카카오, 기온은 약 10km 단위로 Open-Meteo. 배경 지도를 받을 때 OpenStreetMap이 대략의 지역을 알 수 있음</dd></div>
     <div><dt>저장</dt><dd>“결과 저장”을 누른 결과만 이 브라우저에, 많아야 10개. 첫 화면에서 지울 수 있음</dd></div>
   </dl></div>

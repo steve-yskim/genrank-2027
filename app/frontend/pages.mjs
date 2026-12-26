@@ -2,7 +2,7 @@
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { SITE } from './site.mjs'
 import { calendar } from './src/alarm.js'
-import { driveCost, man } from './src/logic.js'
+import { DAYS, driveCost, man } from './src/logic.js'
 import { esc, G, range, subject, topic } from './src/render.js'
 const D = JSON.parse(readFileSync(new URL('./src/data/cars.json', import.meta.url), 'utf8'))
 const at = p => new URL('./' + p, import.meta.url), ALL = [...D.cars, ...D.lists.flatMap(l => l.cars.map(c => ({ ...c, l })))].filter((c, i, a) => a.findIndex(x => x.key === c.key) === i), by = Object.fromEntries(ALL.map(c => [c.key, c])), P = D.price
@@ -29,8 +29,8 @@ const made = ALL.map(c => {
     h1: `${esc(c.name)}, 겨울에 ${range(c.cold)}`,
     body: `<p class="lead">집에서만 충전하면 겨울에는 <b>편도 ${half}km</b>까지 왕복됩니다${c.cold[0] === c.cold[1] ? '' : ` (가장 짧은 트림 기준, 가장 긴 트림은 ${Math.floor(c.cold[1] / 2)}km)`}.</p>
 <p>상온 거리는 ${range(c.warm)}입니다. 가장 긴 트림끼리 비교하면 겨울에 ${drop}% 줄어듭니다. ${D.cars.includes(c) ? `GenRank.com <a href="${G}c/products-vehicles-ev">전기차 순위</a>에서 <a href="${G}e/${encodeURIComponent(c.slug)}">${esc(c.full)}</a>${topic(c.full)} ${c.rank}위입니다.` : `<a href="${G}q/${c.l.slug}">“${esc(c.l.text)}”</a> 질문에서 <a href="${G}e/${encodeURIComponent(c.slug)}">${esc(c.full)}</a>${subject(c.full)} ${c.rank}위입니다.`}</p>
-<h2>하루에 이만큼 달리면</h2><div class="scroll"><table><thead><tr><th>왕복</th><th>겨울, 집 충전만</th><th>한 달 충전비</th></tr></thead><tbody>${[40, 100, 200, 300].map(k => `<tr><td>${k}km</td><td>${k <= c.cold[0] ? '왕복됨' : k <= c.cold[1] ? '일부 모델만' : '중간에 멈춤'}</td><td>${man(driveCost({ km: k, toll: 0, days: 22, eff: c.eff, unit: P.slow }))}</td></tr>`).join('')}</tbody></table></div>
-<p class="src">충전비는 22일, 완속 ${P.slow}원/kWh, 표시연비 평균 ${c.eff}km/kWh로 계산한 예상치입니다. 통행료와 겨울 난방은 넣지 않았습니다.</p>
+<h2>하루에 이만큼 달리면</h2><div class="scroll"><table><thead><tr><th>왕복</th><th>겨울, 집 충전만</th><th>한 달 충전비</th></tr></thead><tbody>${[40, 100, 200, 300].map(k => `<tr><td>${k}km</td><td>${k <= c.cold[0] ? '왕복됨' : k <= c.cold[1] ? '일부 모델만' : '중간에 멈춤'}</td><td>${man(driveCost({ km: k, toll: 0, days: DAYS, eff: c.eff, unit: P.slow }))}</td></tr>`).join('')}</tbody></table></div>
+<p class="src">충전비는 한 달 ${DAYS}일 출근, 완속 ${P.slow}원/kWh, 표시연비 평균 ${c.eff}km/kWh로 계산한 예상치입니다. 통행료와 겨울 난방은 넣지 않았습니다.</p>
 <h2>어느 AI가 추천했나</h2><ul>${qs}</ul>${src}` })
 }).concat(D.questions.map(q => page({
   path: `q/${q.slug}/`, og: q.slug, title: `“${q.text}” AI 추천 차의 겨울 거리`,

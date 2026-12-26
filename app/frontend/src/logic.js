@@ -26,6 +26,8 @@ export function farOrder(js) {
 }
 export const legText = (at, go) => at <= go ? `가는 길 ${Math.round(at)}km` : `돌아오는 길 ${Math.round(at - go)}km`
 // 한 달 차 비용: 연료 + 통행료
+// 한 달 출근일 기본값: 2027년 업무일 246일(365일에서 주 5일제 휴일 119일을 뺌)에서 휴가 20일을 빼고 12로 나눈다
+export const DAYS = Math.round((365 - 119 - 20) / 12)
 export function driveCost({ km, toll, days, eff, unit }) { return Math.round((km / eff * unit + toll) * days) }
 // 전기차 고속도로 통행료 할인(유료도로법 시행령): 2027년 20%, 2027년 말까지. 그 뒤는 정해진 것이 없어 할인이 없다고 본다
 export const TOLLCUT = { rate: 0.2, until: Date.parse('2028-01-01T00:00:00+09:00') }

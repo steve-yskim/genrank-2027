@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { base, pair, twins, best, driveCost, farOrder, judge, legText, buyTax, carTax, posAt, reach, span, stopAt, trainCost, burden, decide, extra, fade, life, pickRide, tollCut, waiting } from '../src/logic.js'
+import { DAYS, base, pair, twins, best, driveCost, farOrder, judge, legText, buyTax, carTax, posAt, reach, span, stopAt, trainCost, burden, decide, extra, fade, life, pickRide, tollCut, waiting } from '../src/logic.js'
 import { few, pickTrain, pickTransit, weekday, worth } from '../api/train.js'
 import { why } from '../api/commute.js'
 import { nextDay } from '../api/weather.js'
@@ -26,6 +26,7 @@ test('트림에 따라', () => {
   assert.equal(judge({ cold: [255, 282] }, 137, 140, o).state, 'trim'); assert.equal(judge({ cold: [227, 254] }, 137, 140, o).at, 254); assert.equal(judge({ cold: [354, 372] }, 137, 140, o).state, 'back')
 })
 test('글', () => { assert.equal(legText(176, 137), '돌아오는 길 39km'); assert.equal(legText(100, 137), '가는 길 100km') })
+test('2027년 월평균 출근일', () => { assert.equal(DAYS, 19) })
 test('비용', () => {
   assert.equal(driveCost({ km: 100, toll: 1000, days: 20, eff: 5, unit: 300 }), 140000)
   assert.equal(trainCost({ fare: 14700, first: { fare: 1650 }, last: { fare: 2050 } }, 22), 809600)
@@ -42,6 +43,10 @@ test('지하철·버스는 요금이 있는 길만 견준다', () => {
   assert.equal(pickTransit({ status: 'NO_RESULTS' }), null)
   assert.equal(pickTransit({ routes: [r('BUS', 10800)] }), null) // 시외 길은 요금이 없다
   assert.deepEqual(pickTransit({ routes: [r('BUS', 600), r('SUBWAY', 4831, { value: 2850 })] }), { fare: 2850, min: 81, via: '지하철', transfers: 1 })
+})
+test('화면의 이름(id)이 겹치지 않는다', async () => {
+  const { readFileSync } = await import('node:fs'), ids = [...readFileSync(new URL('../index.html', import.meta.url), 'utf8').matchAll(/ id="([^"]+)"/g)].map(m => m[1])
+  assert.deepEqual(ids.filter((x, i) => ids.indexOf(x) !== i), [])
 })
 test('지하철·버스를 먼저, 못 다닐 만하면 기차', () => {
   const bus = min => ({ min, count: Infinity }), rail = { min: 90, count: 40 }
