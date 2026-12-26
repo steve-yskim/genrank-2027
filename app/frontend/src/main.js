@@ -379,7 +379,7 @@ function why(r) {
   const yr = total() * days() * 12, full = yr * LIFE.years >= LIFE.km
   $('#calc-h').textContent = `${r.c ? r.c.name : name}, ${year(years)} 총비용`
   $('#calc-b').innerHTML = `<p>${full ? `1년에 ${(Math.round(yr / 1000) / 10).toLocaleString()}만km를 달려, 수명 ${LIFE.km / 1e4}만km까지 ${year(years)}입니다.` : `수명을 ${LIFE.years}년으로 가정했습니다.`}</p>`
-    + box(r.c ? '살 때 드는 돈' : '내 차 시세', b.buy) + box(`${year(years)} 동안 다니는 돈`, b.run, 1)
+    + box(r.c ? '구매비용' : '내 차 시세', b.buy) + box(`유지비용 (${year(years)})`, b.run, 1)
     + `<p class="sum3"><span>총비용</span><b>${man1(r.cost * months)}</b></p>${r === ref ? '' : `<p class="gap3">${fresh ? (ref.t ? ref.name : esc(ref.c.name)) : '내 차'} 대비 ${gap < 0 ? '-' : '+'}${man1(Math.abs(gap) * months)}</p>`}`
     + (b.time ? `<h3>편도 시간<b>${r.min}분</b></h3><ul>${b.time.map(([k, v]) => `<li><span>${k}</span><span>${v}분</span></li>`).join('')}</ul>` : '')
     + '<p class="src">만 원 단위로 반올림해 합이 1~2만 원 다를 수 있습니다. 보험과 정비·수리비는 뺐습니다.</p>'

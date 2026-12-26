@@ -4453,3 +4453,8 @@ gen-rank {
 #calc .src {
   margin: 12px 0 0;
 }
+
+/* 첫 화면: 펼칠 때 스크롤 막대가 생겨도 화면이 옆으로 밀리지 않게 막대 자리를 비워 둔다 */
+:root:has(body.intro) {
+  scrollbar-gutter: stable;
+}
