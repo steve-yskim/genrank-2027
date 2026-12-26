@@ -511,7 +511,8 @@ if (kept?.home?.name && kept.work?.name) {
   lineup()
   const l = current(kept.list), old = kept.week !== data.week
   const m = moves(old ? l.cars.map(c => ({ ...c, prev: kept.ranks?.[c.key] })) : l.cars)
-  $('#i-news').innerHTML = `${l.slug ? `“${esc(l.text)}”` : '전기차 종합'} 순위, ${old ? `${esc(kept.week)}에 저장한 뒤` : '지난주보다'} ${m.length ? `바뀐 차: ${m.slice(0, 4).join(', ')}` : '그대로입니다'}.`
+  // 종합 순위를 지난주와 견준 것은 첫 화면 맨 아래 줄에 이미 있다
+  if (old || l.slug) $('#i-news').innerHTML = `${l.slug ? `“${esc(l.text)}”` : '전기차 종합'} 순위, ${old ? `${esc(kept.week)}에 저장한 뒤` : '지난주보다'} ${m.length ? `바뀐 차: ${m.slice(0, 4).join(', ')}` : '그대로입니다'}.`
   if (old) try { localStorage.setItem(KEEP, JSON.stringify(kept = { ...kept, week: data.week, ranks: rankOf(l) })) } catch { /* 다음에 다시 */ }
 } else kept = null
 saveText()
