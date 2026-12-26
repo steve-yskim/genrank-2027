@@ -1,5 +1,5 @@
 import data from './data/cars.json'
-import { AGE, base, best, burden, buyTax, carTax, CLOSE, COLD, DAYS, decide, driveCost, eun, extra, fade, FARMIN, farOrder, handy, judge, legText, life, LIFE, pair, pickRide, posAt, ro, span, tollCut, town, trainCost, twins, waiting } from './logic.js'
+import { AGE, base, best, burden, buyTax, carTax, CLOSE, COLD, DAYS, decide, driveCost, eun, evCut, extra, fade, FARMIN, farOrder, handy, judge, legText, life, LIFE, pair, pickRide, posAt, ro, span, tollCut, town, trainCost, twins, waiting } from './logic.js'
 import { watchBrand } from './brand.js'
 import { copyImage, copyTable, table } from './copy.js'
 import { esc, FAR, G, guestOf, lanesHtml, longList, moves, range, source } from './render.js'
@@ -335,15 +335,58 @@ function ending(R) {
   const row = (r, i) => {
     const [a, b, c] = label(r, R), sub = r.c ? [fuelTag(r), r.c.trim, r.late < 0 && `${year(years)} 뒤 배터리가 줄면 왕복 못 함`, r === top && '추천 차', r === ref && '비교 기준'].filter(Boolean).join(', ') : c ?? b
     return `<tr class="${chosen(r, R) ? 'yes' : ''}${r.t ? ' rail' : ''}${r.late < 0 ? ' later' : ''}"${r === ref ? ' data-ref' : ''}><td><i>${i + 1}</i><b>${a}</b><small>${sub}</small></td><td class="rank${r.c ? '' : ' none'}">${r.c ? `<a href="${rankUrl(r)}" title="GenRank.com ${ranked(r)[0]} 순위 보기">${ranked(r)[1]}<small>${ranked(r)[0]}</small></a>` : '-'}</td>`
-      + `<td><b>${all(r.cost)}</b>${r.c ? `<small>신차비용·취득세 ${Math.round(r.net / 1e4).toLocaleString()}만 원</small>` : ''}</td><td data-who="${fresh ? n(ref) : '내 차'} 대비">${felts(r)}</td></tr>`
+      + `<td><button type="button" class="why" data-r="${i}" aria-haspopup="dialog" title="계산 보기">${all(r.cost)}</button>${r.c ? `<small>신차비용·취득세 ${Math.round(r.net / 1e4).toLocaleString()}만 원</small>` : ''}</td><td data-who="${fresh ? n(ref) : '내 차'} 대비">${felts(r)}</td></tr>`
   }
   $('#end-h').innerHTML = `<span>${h}</span><small>${p}</small>`; $('#end-b').innerHTML = `<p>${time} ${why}</p><p>${felt}</p>`
   // 순위 링크는 고른 차 종류의 GenRank 목록으로. 하이브리드는 순위가 가장 앞선 차가 있는 목록(같으면 총비용이 적은 쪽), 전체는 전기차
   const lead = R.kind === 'hev' ? rows.filter(r => r.c && r.k === 'hev').sort((a, b) => a.c.rank - b.c.rank || a.cost - b.cost)[0]?.g ?? 'cars' : R.kind === 'all' ? 'ev' : R.kind
-  $('#end-t').innerHTML = `<div class="scroll"><table><thead><tr><th>총비용 순위<small> (수명 ${year(years)} 가정하여 예상)</small></th><th><a href="${G}c/products-vehicles-${lead}" title="GenRank.com ${GROUP[lead]} 순위">GenRank</a> 순위</th><th>${term}<small> (${full ? LIFE.km / 1e4 : Math.round(run * LIFE.years / 1e4)}만km)</small></th><th>${fresh ? n(ref) : '내 차'} 대비 ${year(years)} 차액 (예상)</th></tr></thead><tbody>${rows.map(row).join('')}</tbody></table></div>${train === undefined ? '<p class="src">대중교통 요금을 읽는 중입니다. 읽으면 순위가 바뀔 수 있습니다.</p>' : train === 'error' ? '<p class="src">대중교통 요금을 읽지 못해 뺐습니다.</p>' : train.lost ? `<p class="src">${train.lost} 요금은 읽지 못해 뺐습니다.</p>` : ''}`
+  $('#end-t').innerHTML = `<div class="scroll"><table><thead><tr><th>총비용 순위<small> (수명 ${year(years)} 가정하여 예상)</small></th><th><a href="${G}c/products-vehicles-${lead}" title="GenRank.com ${GROUP[lead]} 순위">GenRank</a> 순위</th><th>${term}<small> (${full ? LIFE.km / 1e4 : Math.round(run * LIFE.years / 1e4)}만km, 누르면 계산)</small></th><th>${fresh ? n(ref) : '내 차'} 대비 ${year(years)} 차액 (예상)</th></tr></thead><tbody>${rows.map(row).join('')}</tbody></table></div>${train === undefined ? '<p class="src">대중교통 요금을 읽는 중입니다. 읽으면 순위가 바뀔 수 있습니다.</p>' : train === 'error' ? '<p class="src">대중교통 요금을 읽지 못해 뺐습니다.</p>' : train.lost ? `<p class="src">${train.lost} 요금은 읽지 못해 뺐습니다.</p>` : ''}`
   $('#end-trim').textContent = lev() === 3 ? `중간 트림에 옵션값 ${num('opt', 0, 0, 9000).toLocaleString()}만 원을 더한 값` : `${LEVEL[lev()]} 출고가, 옵션 뺌`
   $('#end-term').textContent = `총비용은 차 한 대를 ${LIFE.km / 1e4}만km 또는 ${LIFE.years}년까지 탈 때의 신차비용, 취득세, 연료비, 통행료, 자동차세, 부대비용입니다. 이 길은 1년에 ${(Math.round(km * days() * 12 / 1000) / 10).toLocaleString()}만km라 ${year(years)}입니다. ${fresh ? '' : '내 차는 바꾸지 않고 끝까지 탄다고 보았고, 수리비는 뺐습니다. '}`
 }
+// 총비용 하나를 항목으로 풀어 보인다. 값은 모두 ranking()과 같은 식이고, m은 한 달 값, w는 한 번 내는 값(원)이다
+function bill(r, { years, keep }) {
+  const d = days(), km = Math.round(total() * 10) / 10, n = v => Math.round(v).toLocaleString(), own = num('cc', 1598), age = Math.round(num('mile', 10) / AGE), toll = route.go.toll + route.back.toll, park = num('park', 0)
+  const buy = [], run = [], add = (l, name, how, v) => { if (v) l.push({ name, how, v }) }, mon = (name, how, v) => add(run, name, how, v * years * 12)
+  const sale = () => add(buy, '내 차 시세', '계속 가지고 있으면 없어지는 값', trade()), tax = (cc, a, who = '') => mon(`${who}자동차세`, cc ? `${n(cc)}cc, 지방교육세 포함, ${year(years)} 평균` : '전기차는 1년에 13만 원', Math.round(carTax(cc, years, a) / 12))
+  if (r.t) {
+    const { train: t, transit: a } = train
+    const fare = (name, f) => f && mon(name, `편도 ${n(f)}원 × 2 × ${d}일`, f * 2 * d)
+    if (r.name === '기차') { fare('집에서 역까지 버스·지하철', t.first?.fare); fare(`기차표 ${esc(t.from)}→${esc(t.to)}`, t.fare); fare('역에서 직장까지 버스·지하철', t.last?.fare) } else fare('버스·지하철 요금', a.fare)
+    if (keep) { sale(); tax(own, age, '세워 두는 내 차 ') }
+    const lastMin = r.name === '기차' && (t.last?.min ?? Math.round((t.lastKm ?? 0) * 2))
+    return { buy, run, time: r.name === '기차' ? [t.first && ['집에서 역까지', t.first.min], ['역에서 기다림', waiting(t.count)], ['기차', t.min], lastMin && ['역에서 직장까지', lastMin]].filter(Boolean) : null }
+  }
+  const ev = r.k === 'ev', c = r.c, eff = r.now ? num('now', 10, 3, 40) : c.eff, unit = ev ? +$('#unit').value : P.gas
+  if (r.now) sale()
+  else {
+    const mini = c.key === 'ray-ev' || c.cc <= 1000, w = c.price * 1e4, cut = Math.max(ev ? evCut(Date.now()) : 0, mini ? 75e4 : 0)
+    add(buy, '차값', lev() === 3 ? '중간 트림에 옵션값을 더함' : `${esc(c.trim ?? '')} 출고가`, w)
+    if (ev && c.aid) { add(buy, '국비 보조금', '2026년 차종별 금액', -c.aid * 1e4); add(buy, '전환지원금', '타던 내연기관차를 처분할 때', !anew() && $('#ice').checked ? -c.swap * 1e4 : 0); add(buy, '지방 보조금', '직접 넣은 값', -num('aid', 0, 0, 2000) * 1e4) }
+    buy.push({ name: '취득세', how: `부가세 뺀 차값의 ${mini ? 4 : 7}%${cut ? `에서 최대 ${n(cut / 1e4)}만 원 감면` : ''}`, v: buyTax(w, { ev, mini, now: Date.now() }) })
+  }
+  mon(ev ? '충전비' : '기름값', `왕복 ${n(km)}km × ${d}일 ÷ ${ev ? '전비' : '연비'} ${Math.round(eff * 10) / 10}km/${ev ? 'kWh' : 'L'} × ${n(unit)}원`, total() / eff * unit * d)
+  mon('통행료', `왕복 ${n(toll)}원 × ${d}일`, toll * d)
+  if (ev) mon('통행료 할인', '전기차 20%, 2027년 말까지', -tollCut(toll, d, years, Date.now()).mean)
+  tax(r.now ? own : c.cc, r.now ? age : 0)
+  mon('부대비용', '기타 정보에 넣은 값(주차 등)', park)
+  return { buy, run }
+}
+function why(r) {
+  const { R } = board, { years, ref, fresh } = R, name = r.now ? '내 차' : r.t ? r.name : esc(r.c.name), b = bill(r, R), months = years * 12
+  const man1 = v => `${v < 0 ? '-' : ''}${Math.round(Math.abs(v) / 1e4).toLocaleString()}만 원`, sum = l => l.reduce((a, x) => a + x.v, 0), gap = r.cost - ref.cost
+  const box = (h, l, each) => l.length ? `<h3>${h}<b>${man1(sum(l))}</b></h3><ul>${l.map(x => `<li><span>${x.name}<small>${x.how}</small></span><span>${man1(x.v)}${each ? `<small>한 달 ${x.v < 0 ? '-' : ''}${won(x.v / months)}</small>` : ''}</span></li>`).join('')}</ul>` : ''
+  const yr = total() * days() * 12, full = yr * LIFE.years >= LIFE.km
+  $('#calc-h').textContent = `${r.c ? r.c.name : name}, ${year(years)} 총비용`
+  $('#calc-b').innerHTML = `<p>${full ? `1년에 ${(Math.round(yr / 1000) / 10).toLocaleString()}만km를 달려, 수명 ${LIFE.km / 1e4}만km까지 ${year(years)}입니다.` : `수명을 ${LIFE.years}년으로 가정했습니다.`}</p>`
+    + box(r.c ? '살 때 드는 돈' : '내 차 시세', b.buy) + box(`${year(years)} 동안 다니는 돈`, b.run, 1)
+    + `<p class="sum3"><span>총비용</span><b>${man1(r.cost * months)}</b></p>${r === ref ? '' : `<p class="gap3">${fresh ? (ref.t ? ref.name : esc(ref.c.name)) : '내 차'} 대비 ${gap < 0 ? '-' : '+'}${man1(Math.abs(gap) * months)}</p>`}`
+    + (b.time ? `<h3>편도 시간<b>${r.min}분</b></h3><ul>${b.time.map(([k, v]) => `<li><span>${k}</span><span>${v}분</span></li>`).join('')}</ul>` : '')
+    + '<p class="src">만 원 단위로 반올림해 합이 1~2만 원 다를 수 있습니다. 보험과 정비·수리비는 뺐습니다.</p>'
+  $('#calc').showModal(); $('#calc').scrollTop = 0
+}
+$('#end-t').addEventListener('click', e => { const b = e.target.closest('.why'); if (b && board) why(board.R.rows[b.dataset.r]) })
+$('#calc').onclick = e => { if (e.target === e.currentTarget) e.currentTarget.close() }
 // 접어 둔 기타 정보에 지금 쓰는 값을 한 줄로 보인다
 const etc = () => { const fresh = anew(); deep(''); $('#etc-b').textContent = [fresh ? '차 없음' : `${num('now', 10, 3, 40)}km/L`, `월 ${days()}일`, !fresh && num('trade', 0) && `시세 ${num('trade', 0).toLocaleString()}만원`, num('park', 0) && `부대비용 ${num('park', 0).toLocaleString()}원`, lev() !== 1 && (lev() === 3 ? `옵션 ${num('opt', 0, 0, 9000).toLocaleString()}만원` : LEVEL[lev()]), changed('')].filter(Boolean).join(', ') }
 // 결론을 자주 바꾸는 칸만 늘 보이고, 영향이 작은 칸은 '더 자세히'에 접어 둔다. 접혀 있어도 기본값에서 바꾼 값은 보인다. p는 첫 화면 칸이면 'n-'

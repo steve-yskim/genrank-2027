@@ -4355,3 +4355,101 @@ gen-rank {
 .show .cap+.sum2 {
   margin-top: 0;
 }
+
+/* 총비용을 누르면 뜨는 계산 */
+.why {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline dotted;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.why:hover {
+  text-decoration-style: solid;
+}
+
+#calc {
+  width: min(560px,calc(100vw - 24px));
+}
+
+#calc form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+#calc h2 {
+  margin: 0;
+}
+
+#calc p {
+  margin: 8px 0 0;
+}
+
+#calc h3,
+#calc li,
+#calc .sum3 {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+#calc h3 {
+  margin: 16px 0 0;
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: var(--soft);
+  font-size: 16px;
+}
+
+#calc ul {
+  margin: 0;
+  padding: 0 10px;
+  list-style: none;
+}
+
+#calc li {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+}
+
+#calc li span:last-child {
+  flex: none;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#calc small {
+  display: block;
+  margin: 1px 0 0;
+  font-size: 13px;
+  color: var(--dim);
+}
+
+#calc .sum3 {
+  margin-top: 14px;
+  padding: 10px 10px 0;
+  border-top: 2px solid var(--ink);
+  font-size: 19px;
+  font-weight: 700;
+}
+
+#calc .gap3 {
+  margin-top: 2px;
+  padding-right: 10px;
+  text-align: right;
+  color: var(--dim);
+}
+
+#calc .src {
+  margin: 12px 0 0;
+}
