@@ -34,9 +34,9 @@ const made = ALL.map(c => {
 <h2>어느 AI가 추천했나</h2><ul>${qs}</ul>${src}` })
 }).concat(D.questions.map(q => page({
   path: `q/${q.slug}/`, og: q.slug, title: `“${q.text}” AI 추천 차의 겨울 거리`,
-  desc: `“${q.text}”에 AI ${q.answers}곳이 추천한 전기차에 겨울 인증 거리를 붙였습니다. 겨울 이야기를 꺼낸 답은 ${q.winter}개입니다.`,
+  desc: `“${q.text}”에 AI ${q.answers}곳이 추천한 전기차에 겨울 인증 거리를 붙였습니다.`,
   h1: `“${esc(q.text)}”<br>AI 답에 겨울 거리를 붙이면`,
-  body: `<p class="lead">AI ${q.answers}곳의 답 가운데 <b>겨울 이야기를 꺼낸 답은 ${q.winter}개</b>입니다.</p><p><a href="${G}q/${q.slug}">GenRank.com에서 이 질문의 답 보기</a></p>
+  body: `<p class="lead">AI ${q.answers}곳이 추천한 전기차에 겨울 인증 거리를 붙였습니다.</p><p><a href="${G}q/${q.slug}">GenRank.com에서 이 질문의 답 보기</a></p>
 <div class="scroll"><table><thead><tr><th>차</th><th>꼽은 AI</th><th>겨울</th><th>겨울 편도 한계</th></tr></thead><tbody>${q.cars.map(h => [h, by[h.key]]).map(([h, c]) => `<tr><td><a href="/car/${c.key}/">${esc(c.name)}</a> <a class="g" href="${G}e/${encodeURIComponent(c.slug)}">GenRank</a></td><td>${h.ais.length}곳</td><td>${range(c.cold)}</td><td>${Math.floor(c.cold[0] / 2)}km</td></tr>`).join('')}</tbody></table></div>
 <p class="src">전기차 순위 앞쪽 ${D.cars.length}대와 질문별 순위에 든 차만 실었습니다. 편도 한계는 가장 짧은 트림으로 충전 없이 왕복할 때의 계산값입니다. 겨울 언급은 겨울, 저온, 영하, 한파, 추위 가운데 한 낱말이라도 있으면 세었습니다.</p>${src}` })))
 // 이번 주에 빠진 차의 페이지는 지운다
