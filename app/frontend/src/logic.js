@@ -34,12 +34,23 @@ export function tollCut(toll, days, years, now) {
   const left = Math.min(12, Math.max(0, (TOLLCUT.until - now) / (864e5 * 365 / 12))), month = left ? toll * TOLLCUT.rate * days : 0
   return { month, mean: month * Math.min(1, left / (years * 12)) }
 }
-// 지금 차를 바꾸면 한 달에 얼마를 아끼고 몇 년 만에 차값이 돌아오나. 통행료와 주차료는 어느 차든 같다고 본다
-export const LONG = 15 // 15년이 넘으면 회수가 어렵다고 본다
-export function payback({ km, days, gas, now, eff, unit, price, off = 0 }) {
-  const save = Math.round(km * (gas / now - unit / eff) * days)
-  return { save, years: price == null ? undefined : save > 0 ? Math.max(0, price - off) / (save * 12) : Infinity }
+export const LONG = 15 // 본전까지 15년이 넘으면 회수가 어렵다고 본다
+// 취득세(지방세법): 부가세를 뺀 차값의 7%, 경차 4%. 경차는 75만 원까지, 전기차는 해마다 정한 금액까지 깎아 준다
+// 전기차 감면: 2026년 말까지 140만 원. 2027년 90만, 2028~2029년 70만 원은 국회 행정안전위원회가 2026-12-21에 의결한 안이고 본회의 처리 전이다. 확정되면 여기를 고친다
+export const EVCUT = [['2027-01-01', 140e4], ['2028-01-01', 90e4], ['2030-01-01', 70e4]]
+export const evCut = now => EVCUT.find(([end]) => now < Date.parse(end + 'T00:00:00+09:00'))?.[1] ?? 0
+export function buyTax(price, { ev, mini, now }) {
+  return Math.round(Math.max(0, price / 1.1 * (mini ? .04 : .07) - Math.max(ev ? evCut(now) : 0, mini ? 75e4 : 0)))
 }
+// 자동차세(지방세법): 1cc에 1,000cc까지 80원, 1,600cc까지 140원, 그 위 200원에 지방교육세 30%. 셋째 해부터 5%씩, 많아야 절반까지 깎인다. 전기차(cc 없음)는 해마다 13만 원
+// 타는 기간(years) 동안의 한 해 평균. age는 차가 이미 달린 햇수
+export function carTax(cc, years, age = 0) {
+  if (!cc) return 13e4
+  const full = cc * (cc <= 1000 ? 80 : cc <= 1600 ? 140 : 200) * 1.3; let sum = 0
+  for (let i = 0; i < years; i++) sum += Math.min(1, years - i) * (1 - Math.min(.5, Math.max(0, age + i - 1) * .05))
+  return Math.round(full * sum / years)
+}
+export const AGE = 1.3 // 지금 차가 몇 년 됐는지는 한 해 1.3만km씩 탔다고 보고 주행거리로 어림한다(국내 승용차 하루 평균 약 36km)
 // 차 한 대를 얼마나 타나: 30만km는 요즘 차가 오래 간다고 보고 정한 값(국내 폐차 평균은 약 21만km), 15년은 국내 폐차 평균 연수. 출근 거리로 먼저 닿는 쪽까지 탄다고 본다
 export const LIFE = { km: 30e4, years: 15 }
 export const life = year => Math.min(LIFE.years, LIFE.km / year)

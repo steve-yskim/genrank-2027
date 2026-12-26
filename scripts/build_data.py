@@ -33,14 +33,15 @@ def is_car(name, base, kind):
     return bool(re.search(rf"(?<![가-힣A-Za-z]){base}(?![가-힣A-Za-z0-9])" + (rf"|\b{EN[base]}\b" if base in EN else ""), name, re.I))
 
 
-def ranges(p):
+def ranges(p, only=None):
     """가장 최근 인증 연도의 트림별 (저온, 상온) 거리. 변경인증에는 거리가 비어 있으므로, 같은 인증번호의 원래 값을 그해 것으로 본다."""
     new = {}
     for r in CERT: new[r["emiscertino"]] = max(new.get(r["emiscertino"], ""), r["emiscertidate"][:4])
-    h = [(new[r["emiscertino"]], num(r["dstchrrdistlowtmpcpx"]), num(r["dstchrrdistrtempcpx"])) for r in CERT if re.search(p, r["vehnm"], re.I)]
+    h = [(new[r["emiscertino"]], num(r["dstchrrdistlowtmpcpx"]), num(r["dstchrrdistrtempcpx"]), r["vehnm"].strip()) for r in CERT if re.search(p, r["vehnm"], re.I)]
     h = [x for x in h if x[1] and x[2]]
     if not h: return None
-    y = max(x[0] for x in h); t = [(c, w) for d, c, w in h if d == y]
+    y = max(x[0] for x in h); t = [(c, w) for d, c, w, n in h if d == y and (not only or re.search(only, n, re.I))]  # only: 차값을 적은 트림의 모델명만
+    if not t: return None
     return {"year": y, "cold": [min(c for c, _ in t), max(c for c, _ in t)], "warm": [min(w for _, w in t), max(w for _, w in t)]}
 
 
@@ -50,7 +51,8 @@ def eff(p, kind):
     if not h: return None
     n = collections.Counter(r["YEAR"] for r in h)
     y = max([y for y in n if n[y] >= 3] or n)  # 최신 연도에 한두 트림만 있으면 치우치므로 3개 이상인 해를 쓴다
-    return {"year": y, "value": round(statistics.mean(float(r["DISPLAY_EFF"]) for r in h if r["YEAR"] == y), 1)}
+    cc = [int(r["ENGINE_DISPLACEMENT"]) for r in h if r["YEAR"] == y and (r["ENGINE_DISPLACEMENT"] or "").isdigit() and int(r["ENGINE_DISPLACEMENT"])]
+    return {"year": y, "value": round(statistics.mean(float(r["DISPLAY_EFF"]) for r in h if r["YEAR"] == y), 1), **({"cc": min(cc)} if cc else {})}  # 배기량은 자동차세에 쓴다. 엔진이 여럿이면 차값을 적은 작은 엔진
 
 
 # 공공데이터가 막히면(해외 서버 등) 지난번에 뽑아 둔 값을 쓴다
@@ -58,7 +60,7 @@ try:
     CERT = [r for r in ev_all() if r["cartype"] != "이륜"]
     FUEL = fuel_all()
     if len(CERT) < 1000 or len(FUEL) < 3000: raise RuntimeError("자료가 너무 적음")
-    spec = {"ev": {m[0]: [ranges(m[2]), eff(m[2], "전기")] for m in EV}, "fuel": {**{n: eff(rf"(?<![가-힣A-Za-z]){p}", k) for _, n, p, k in FUELS}, **{m["name"]: eff(m["eff"], m["type"]) for m in PRICES["more"]}}}
+    spec = {"ev": {m[0]: [ranges(m[2]), eff(m[2], "전기"), [ranges(m[2], x["cert"]) for x in PRICES["ev"].get(KEY[m[0]], [])]] for m in EV}, "fuel": {**{n: eff(rf"(?<![가-힣A-Za-z]){p}", k) for _, n, p, k in FUELS}, **{m["name"]: eff(m["eff"], m["type"]) for m in PRICES["more"]}}}
     SPEC.write_text(json.dumps(spec, ensure_ascii=False, indent=1), encoding="utf-8")
 except Exception as e:
     print("공공데이터를 못 받아 지난 값을 씀:", type(e).__name__, str(e)[:120])
@@ -87,7 +89,7 @@ for e in rank["rankings"]:
     if m[0] in done:
         same = next((c for c in cars if c["name"] == m[0]), None)
         gaps.append({"rank": e["rank"], "full": e["name"], **({"same": same["rank"]} if same else {})}); continue
-    done.add(m[0]); g, f = spec["ev"][m[0]]
+    done.add(m[0]); g, f = spec["ev"][m[0]][:2]
     if not g or not f: skipped.append((e["rank"], e["name"], "자료 없음")); gaps.append({"rank": e["rank"], "full": e["name"]}); continue
     by = seen[m[0]]; best = max(by, key=lambda s: len(by[s]), default=None)
     cars.append({"key": KEY[m[0]], "name": m[0], "full": e["name"], "slug": e["slug"], "rank": e["rank"], "prev": e.get("previous_rank"), **g, "eff": f["value"], "effYear": f["year"],
@@ -113,7 +115,7 @@ for r in res:
     for k, (id, _) in enumerate(score.most_common(DEEP), 1):
         e = ent[id]; m = next((m for m in EV if re.search(m[1], e["name"], re.I)), None)
         if re.search(r"슈퍼차저|supercharger", e["name"], re.I): continue  # 차가 아님
-        if not m or not all(spec["ev"][m[0]]): lg.append({"rank": k, "full": e["name"]}); continue
+        if not m or not all(spec["ev"][m[0]][:2]): lg.append({"rank": k, "full": e["name"]}); continue
         same = next((c for c in lc if c["name"] == m[0]), None)
         if same: lg.append({"rank": k, "full": e["name"], "same": same["rank"]}); continue
         if len(lc) < SHOW: lc.append({"key": KEY[m[0]], "name": m[0], "full": e["name"], "slug": e["slug"], "rank": k, "prev": before.get(id), **spec["ev"][m[0]][0], "eff": spec["ev"][m[0]][1]["value"]})
@@ -127,13 +129,13 @@ fuel = []
 for cat, label, base, kind in FUELS:
     e = next((e for e in get(f"rank_{cat}", f"categories/{cat}/rankings", limit=100)["rankings"] if is_car(e["name"], base, kind)), None)
     v = spec["fuel"].get(label)
-    if e and v: fuel.append({"name": label, "full": e["name"], "slug": e["slug"], "cat": cat, "kind": "hev" if kind == "하이브리드" else "gas", "rank": e["rank"], "eff": v["value"], "price": PRICES[cat.rsplit("-", 1)[1]][label]})
+    if e and v: fuel.append({"name": label, "full": e["name"], "slug": e["slug"], "cat": cat, "kind": "hev" if kind == "하이브리드" else "gas", "rank": e["rank"], "eff": v["value"], "cc": PRICES["cc"].get(label, v["cc"]), "lv": PRICES[cat.rsplit("-", 1)[1]][label]})
     else: print("비용 비교에서 빠짐:", label, "순위" if not e else "연비")
 for m in PRICES["more"]:
     cat = "products-vehicles-" + m["cat"]
     e = next((e for e in get(f"rank_{cat}", f"categories/{cat}/rankings", limit=100)["rankings"] if re.search(m["find"], e["name"], re.I)), None)
     v = spec["fuel"].get(m["name"])
-    if e and v: fuel.append({"name": m["name"], "full": e["name"], "slug": e["slug"], "cat": cat, "kind": m["kind"], "rank": e["rank"], "eff": v["value"], "price": m["price"]})
+    if e and v: fuel.append({"name": m["name"], "full": e["name"], "slug": e["slug"], "cat": cat, "kind": m["kind"], "rank": e["rank"], "eff": v["value"], "cc": v["cc"], "lv": m["lv"]})
     else: print("비용 비교에서 빠짐:", m["name"], "순위" if not e else "연비")
 fuel.sort(key=lambda f: f["rank"])
 overall = {}  # 전기차 종합 순위(100위까지). 이름이 여럿이면 가장 앞선 것
@@ -143,8 +145,10 @@ for e in rank["rankings"]:
 for l in [{"cars": cars}, *lists]:
     for c in l["cars"]:
         c["all"] = overall.get(c["key"])
-        if c["key"] in PRICES["ev"]: c.update({k: PRICES["ev"][c["key"]][k] for k in ("price", "trim", "aid", "swap")})
-print("차값 없는 전기차", sorted({c["name"] for l in [{"cars": cars}, *lists] for c in l["cars"] if "price" not in c}))
+        # 트림마다 차값, 보조금, 인증 거리. 그 트림의 인증 자료를 못 찾으면 차 전체의 거리를 쓴다
+        if c["key"] in PRICES["ev"]: c["lv"] = [{**{k: x[k] for k in ("trim", "price", "aid", "swap")}, **{k: (r or c)[k] for k in ("cold", "warm")}} for x, r in zip(PRICES["ev"][c["key"]], spec["ev"][c["name"]][2])]
+print("차값 없는 전기차", sorted({c["name"] for l in [{"cars": cars}, *lists] for c in l["cars"] if "lv" not in c}))
+print("트림 거리를 못 찾은 차", [k for k, v in spec["ev"].items() if None in v[2]])
 for q in Q:
     q["cars"] = sorted(({"key": c["key"], "ais": sorted(seen[c["name"]][q["slug"]])} for c in every if seen[c["name"]].get(q["slug"])), key=lambda c: -len(c["ais"]))
 try:

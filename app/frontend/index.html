@@ -35,7 +35,7 @@
   <div class="show"><!--fact--></div>
   <h2 id="ex-h">예시 결과 보기</h2>
   <div id="ex" role="group" aria-labelledby="ex-h">
-    <div role="group" aria-label="전기차가 나은 길"><b class="ev">전기차가 <i>나은 길</i></b><button type="button" data-home="일산 주엽동" data-work="삼성전자 서초사옥"><span>일산 주엽동 <i>→ 삼성전자 서초사옥</i></span><small><i>왕복 73km, </i>캐스퍼 일렉트릭</small></button><button type="button" data-home="제주 노형동" data-work="서귀포시청"><span>제주 노형동 <i>→ 서귀포시청</i></span><small><i>왕복 98km, </i>캐스퍼 일렉트릭</small></button><button type="button" data-home="태백 철암동" data-work="강릉시청"><span>태백 철암동 <i>→ 강릉시청</i></span><small><i>왕복 201km, </i>돌핀</small></button></div>
+    <div role="group" aria-label="전기차가 나은 길"><b class="ev">전기차가 <i>나은 길</i></b><button type="button" data-home="일산 주엽동" data-work="삼성전자 서초사옥"><span>일산 주엽동 <i>→ 삼성전자 서초사옥</i></span><small><i>왕복 73km, </i>레이 EV</small></button><button type="button" data-home="태백 철암동" data-work="강릉시청"><span>태백 철암동 <i>→ 강릉시청</i></span><small><i>왕복 201km, </i>캐스퍼 일렉트릭</small></button><button type="button" data-home="서산 동문동" data-work="대전시청"><span>서산 동문동 <i>→ 대전시청</i></span><small><i>왕복 241km, </i>돌핀</small></button></div>
     <div role="group" aria-label="기차가 나은 길"><b class="rail">기차가 <i>나은 길</i></b><button type="button" data-home="청주 오송읍" data-work="서울 중구청"><span>청주 오송읍 <i>→ 서울 중구청</i></span><small><i>왕복 257km, </i><u>기차 85분</u>, <u>차 141분</u></small></button><button type="button" data-home="부산 초량동" data-work="대구 동구청"><span>부산 초량동 <i>→ 대구 동구청</i></span><small><i>왕복 222km, </i><u>기차 75분</u>, <u>차 100분</u></small></button><button type="button" data-home="익산 모현동" data-work="광주 광산구청"><span>익산 모현동 <i>→ 광주 광산구청</i></span><small><i>왕복 225km, </i><u>기차 58분</u>, <u>차 87분</u></small></button></div>
     <div role="group" aria-label="지금 차가 나은 길"><b class="now">지금 차가 <i>나은 길</i></b><button type="button" data-home="서울 아현동" data-work="여의도 LG트윈타워"><span>서울 아현동 <i>→ 여의도 LG트윈타워</i></span><small><i>왕복 9km, </i>바꾸면 더 듦</small></button><button type="button" data-home="부산 우동" data-work="부산시청"><span>부산 우동 <i>→ 부산시청</i></span><small><i>왕복 23km, </i>바꾸면 더 듦</small></button><button type="button" data-home="대전 둔산동" data-work="카이스트 본원"><span>대전 둔산동 <i>→ 카이스트 본원</i></span><small><i>왕복 10km, </i>바꾸면 더 듦</small></button></div>
   </div>
@@ -60,6 +60,7 @@
     <label>지금 차<span><select id="buy"><option value="have">있음</option><option value="new">없음, 새로 삼</option></select></span></label>
     <label>지금 차 연비<span><input id="now" type="number" min="3" max="40" step="0.1" value="10" inputmode="decimal"><i class="u">km/L</i></span></label>
     <label><span class="nm">지금 차 주행거리 <i>(참고)</i></span><span><input id="mile" type="number" min="0" max="60" step="1" value="10" inputmode="decimal"><i class="u">만km</i></span></label>
+    <label>지금 차 배기량<span><select id="cc"><option value="998">경차</option><option value="1598" selected>1,600cc</option><option value="1999">2,000cc</option><option value="2497">2,500cc</option><option value="3470">3,500cc</option></select></span></label>
     <label>지금 차 중고 시세<span><input id="trade" type="number" min="0" step="50" value="0" inputmode="numeric"><i class="u">만원</i></span></label>
     <label>한 달 출근일<span><input id="days" type="number" min="1" max="31" value="22" inputmode="numeric"><i class="u">일</i></span></label>
     <label>지방 보조금<span><input id="aid" type="number" min="0" max="2000" step="10" value="0" inputmode="numeric"><i class="u">만원</i></span></label>
@@ -98,9 +99,10 @@
   </div>
   <section class="panel" id="end" role="tabpanel" aria-labelledby="t-end" hidden>
     <div id="end-b"></div>
-    <fieldset id="kinds2"><legend>차 종류</legend><label><input type="radio" name="kind2" value="all" checked><span>전체</span></label><label><input type="radio" name="kind2" value="ev"><span>전기차</span></label><label><input type="radio" name="kind2" value="hev"><span>하이브리드</span></label><label><input type="radio" name="kind2" value="cars"><span>승용차</span></label><label><input type="radio" name="kind2" value="suvs"><span>SUV</span></label></fieldset>
+    <div id="pickrow"><fieldset id="kinds2"><legend>차 종류</legend><label><input type="radio" name="kind2" value="all" checked><span>전체</span></label><label><input type="radio" name="kind2" value="ev"><span>전기차</span></label><label><input type="radio" name="kind2" value="hev"><span>하이브리드</span></label><label><input type="radio" name="kind2" value="cars"><span>승용차</span></label><label><input type="radio" name="kind2" value="suvs"><span>SUV</span></label></fieldset>
+    <p id="lv"><label>새 차 가격<select id="trim"><option value="0">가장 싼 트림</option><option value="1" selected>중간 트림</option><option value="2">가장 비싼 트림</option><option value="3">기타: 옵션값 직접 넣기</option></select></label><label hidden>중간 트림에 더할 값<input id="opt" type="number" min="0" max="9000" step="50" value="0" inputmode="numeric">만원</label></p></div>
     <div id="end-t"></div>
-    <p class="src" id="end-note">GenRank 순위는 전기차, 승용차, SUV마다 따로 매긴 종합 순위입니다. 하이브리드는 승용차와 SUV에 들어 있습니다. <span id="end-term"></span>차값은 <!--priced--> 시작가, 국비 보조금은 2026년 차종별 금액. 지방 보조금은 <a href="https://ev.or.kr" target="_blank" rel="noopener">ev.or.kr</a>에서 찾아 넣으세요.</p>
+    <p class="src" id="end-note">GenRank 순위는 전기차, 승용차, SUV마다 따로 매긴 종합 순위입니다. 하이브리드는 승용차와 SUV에 들어 있습니다. <span id="end-term"></span>차값은 <span id="end-trim">중간 트림 출고가, 옵션 뺌</span>(<!--priced--> 확인), 국비 보조금은 2026년 차종별 금액. 지방 보조금은 <a href="https://ev.or.kr" target="_blank" rel="noopener">ev.or.kr</a>에서 찾아 넣으세요. 탁송료, 공채, 충전기 설치비, 보험, 정비·수리비는 뺐습니다.</p>
   </section>
   <section class="panel" id="cost" role="tabpanel" aria-labelledby="t-cost" hidden>
     <fieldset id="kinds"><legend>차 종류</legend><label><input type="radio" name="kind" value="all" checked><span>전체</span></label><label><input type="radio" name="kind" value="ev"><span>전기차</span></label><label><input type="radio" name="kind" value="hev"><span>하이브리드</span></label><label><input type="radio" name="kind" value="cars"><span>승용차</span></label><label><input type="radio" name="kind" value="suvs"><span>SUV</span></label></fieldset>
@@ -126,21 +128,23 @@
     <div><dt>출근날 기온</dt><dd>집 근처 다음 평일의 최저 기온(Open-Meteo). 25도와 영하 7도의 인증 거리 사이를 어림</dd></div>
   </dl></div>
   <div role="tabpanel" id="hp2" aria-labelledby="hw2" hidden><dl>
-    <div><dt>더한 것</dt><dd>연료비, 통행료, 넣은 부대비용(주차료 등). 부대비용은 차에만 더하고 기차에는 더하지 않음</dd></div>
+    <div><dt>더한 것</dt><dd>연료비, 통행료, 자동차세, 넣은 부대비용(주차료 등). 부대비용은 차에만 더하고 기차에는 더하지 않음</dd></div>
     <div><dt>연료값</dt><dd><span id="cost-how"></span></dd></div>
     <div><dt>연비</dt><dd>한국에너지공단 표시연비. 난방을 쓰는 겨울에는 더 듦</dd></div>
+    <div><dt>자동차세</dt><dd>배기량 1cc에 80원(1,000cc까지), 140원(1,600cc까지), 200원과 교육세 30%. 셋째 해부터 5%씩, 절반까지 깎임. 전기차는 한 해 13만 원. 타는 동안의 평균. 지금 차 나이는 주행거리로 어림(한 해 1.3만km)</dd></div>
     <div><dt>통행료</dt><dd>카카오 길찾기 1종 승용차 요금. 전기차는 20% 할인(<a href="https://www.easylaw.go.kr/CSA/template/hwp/csm/1404/2-2-1-20/parsed/content.view.html" target="_blank" rel="noopener">2027년 말까지</a>, 하이패스에 전기차로 등록했을 때)</dd></div>
     <div><dt>기차</dt><dd>다음 평일 어른 요금(국토교통부 TAGO). 정기권 할인은 뺌. 차보다 두 배 넘게, 30분 넘게 더 걸리거나 역을 오가는 길이 열차 거리만큼 길거나 멀리 돌아가는 기차는 견주지 않음</dd></div>
   </dl></div>
   <div role="tabpanel" id="hp3" aria-labelledby="hw3" hidden><dl>
-    <div><dt>계산</dt><dd>차값 − 보조금 + 수명까지 타는 동안의 유지비</dd></div>
+    <div><dt>계산</dt><dd>차값 − 보조금 + 취득세 + 수명까지 타는 동안의 유지비</dd></div>
     <div><dt>수명</dt><dd>30만km 또는 15년 가운데 먼저 닿는 쪽. 30만km는 이 사이트가 정한 값이고, 국내 폐차 평균은 <a href="https://www.ddaily.co.kr/page/view/2026080415463351120" target="_blank" rel="noopener">약 21만km</a>, <a href="https://www.news1.kr/industry/auto-industry/5578450" target="_blank" rel="noopener">15년</a>. 58만km를 달린 <a href="https://www.hyundaimotorgroup.com/ko/story/CONT0000000000175355" target="_blank" rel="noopener">아이오닉 5 사례</a>도 있음</dd></div>
     <div><dt>지금 차</dt><dd>바꾸지 않고 계속 탄다고 봄. 중고 시세는 지금 차 비용에 더함. 주행거리는 끝까지 타면 몇 만km가 되는지 보일 때만 쓰고, 금액에는 쓰지 않음</dd></div>
     <div><dt>새로 살 때</dt><dd>GenRank 순위가 가장 높은 휘발유 승용차와 비교</dd></div>
     <div><dt>배터리</dt><dd>해마다 2.3% 줄어듦(<a href="https://www.geotab.com/press-release/ev-battery-health-degradation-fast-charging-study/" target="_blank" rel="noopener">Geotab 조사</a>). 수명이 다할 때 겨울에 왕복하지 못하는 차는 권하지 않음</dd></div>
     <div><dt>통행료 할인</dt><dd>전기차 20% 할인은 2027년 말까지 한 해만 반영하고, 그 뒤에는 할인이 없다고 봄</dd></div>
-    <div><dt>뺀 것</dt><dd>보험, 세금, 정비·수리비, 되팔 값</dd></div>
-    <div><dt>차값 출처</dt><dd>제조사 사이트, 겟차, ev-vs.com, 네이트 자동차. 보조금은 무공해차 통합누리집 표를 옮긴 cacacar.com</dd></div>
+    <div><dt>뺀 것</dt><dd>옵션, 탁송료, 공채, 등록 대행, 충전기 설치비, 보험, 정비·수리비, 되팔 값</dd></div>
+    <div><dt>취득세</dt><dd>부가세를 뺀 차값의 7%, 경차 4%. 전기차는 2026년 140만 원, 2027년 90만 원까지 깎는 것으로 계산(2027년은 <a href="https://www.sidae.com/article/2026122210341650770" target="_blank" rel="noopener">국회 상임위 의결안</a>, 본회의 전)</dd></div>
+    <div><dt>차값 출처</dt><dd>트림별 출고가는 <a href="https://web.getcha.kr/discount-price" target="_blank" rel="noopener">겟차</a>, 가장 싼 트림은 제조사 사이트와 견줌. 중간은 가운데 등급이고 전기차는 롱레인지가 있으면 롱레인지. 전기차의 왕복은 고른 트림의 거리로 다시 봄. 보조금은 무공해차 통합누리집 표를 옮긴 cacacar.com</dd></div>
   </dl></div>
   <div role="tabpanel" id="hp4" aria-labelledby="hw4" hidden><dl>
     <div><dt>비교하는 것</dt><dd>충전 없이 왕복하는 전기차, GenRank 순위가 높은 휘발유차 3대와 하이브리드 3대, 기차, 지금 차. 48V 보조 모터만 있는 차는 휘발유차로 셈</dd></div>

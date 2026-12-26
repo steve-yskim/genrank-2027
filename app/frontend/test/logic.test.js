@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { base, pair, twins, best, driveCost, farOrder, judge, legText, payback, posAt, reach, span, stopAt, trainCost, burden, decide, extra, fade, life, tollCut, waiting } from '../src/logic.js'
+import { base, pair, twins, best, driveCost, farOrder, judge, legText, buyTax, carTax, posAt, reach, span, stopAt, trainCost, burden, decide, extra, fade, life, tollCut, waiting } from '../src/logic.js'
 import { few, pickTrain, weekday, worth } from '../api/train.js'
 import { why } from '../api/commute.js'
 import { nextDay } from '../api/weather.js'
@@ -39,14 +39,23 @@ test('다음 평일', () => { assert.equal(weekday(Date.UTC(2026, 11, 24, 3)), '
 test('가까운 두 역과 큰 역 하나', () => { const n = s => few(s.split(',').map(n => ({ n }))).map(x => x.n).join(); assert.equal(n('부전,동래,센텀,구포,부산'), '부전,동래,부산'); assert.equal(n('서울,용산,청량리,영등포'), '서울,용산,청량리'); assert.equal(n('강릉'), '강릉') })
 test('배차가 잦은 역을 고른다', () => { const at = (n, km, min, count) => ({ from: { km: 3 }, to: { n, km }, min, count }); assert.equal(pickTrain([at('구포', 7.7, 144, 8), at('부산', 7.8, 130, 42)]).to.n, '부산'); assert.equal(pickTrain([at('가까움', 2, 76, 3), at('잦음', 5, 90, 60)]).to.n, '잦음') })
 test('멀리 간 순서', () => { assert.deepEqual(farOrder([{ state: 'stop', at: 254 }, { state: 'back', at: null, lo: 354 }, { state: 'stop', at: 176 }, { state: 'trim', at: 200 }, { state: 'back', at: null, lo: 443 }, { state: 'stop', at: 254 }]), [4, 1, 3, 0, 5, 2]) })
-// 지금 차를 바꾸면 본전까지 몇 년인가
-test('본전', () => {
-  const base = { km: 100, days: 20, gas: 2000, now: 10, eff: 5, unit: 300, price: 33600000 }
-  assert.deepEqual(payback(base), { save: 280000, years: 10 })
-  assert.equal(payback({ ...base, off: 16800000 }).years, 5); assert.equal(payback({ ...base, off: 9e9 }).years, 0)
-  assert.equal(payback({ ...base, now: 40 }).years, Infinity, '연료비가 늘면 돌아오지 않는다')
-  assert.equal(payback({ ...base, price: undefined }).years, undefined)
+test('본전까지 걸리는 햇수를 말로', () => {
   assert.deepEqual([undefined, 0, .5, 4.13, 15.1, Infinity].map(span), ['차값 미확인', '바로', '약 6개월', '약 4.1년', '15년 넘음', '15년 넘음'])
+})
+test('취득세: 7%, 경차 4%, 전기차 감면은 해마다 다르다', () => {
+  const y = d => Date.parse(d + 'T12:00:00+09:00')
+  assert.equal(buyTax(2200e4, { now: y('2026-12-30') }), 140e4)
+  assert.equal(buyTax(4400e4, { ev: true, now: y('2026-12-31') }), 140e4)
+  assert.equal(buyTax(4400e4, { ev: true, now: y('2027-01-01') }), 190e4)
+  assert.equal(buyTax(4400e4, { ev: true, now: y('2030-01-01') }), 280e4)
+  assert.equal(buyTax(2200e4, { mini: true, now: y('2026-12-30') }), 5e4)
+  assert.equal(buyTax(1100e4, { mini: true, now: y('2026-12-30') }), 0)
+})
+test('자동차세: 셋째 해부터 5%씩, 열두째 해부터 절반', () => {
+  assert.equal(carTax(0, 5), 13e4)
+  assert.equal(carTax(1000, 2), 104000); assert.equal(carTax(1600, 1), 291200); assert.equal(carTax(2000, 1), 520000)
+  assert.equal(carTax(2000, 3), Math.round(520000 * 2.95 / 3))
+  assert.equal(carTax(2000, 4, 20), 260000)
 })
 test('비용 순위: 차값을 7년으로 나누고, 7년에 본전이면 지금 차와 같아진다', () => {
   assert.equal(burden(840e4, 5e4, 7), 15e4)

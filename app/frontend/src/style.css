@@ -3591,3 +3591,49 @@ body:not(.intro) #past-bg {
     display: none;
   }
 }
+
+/* 새 차 가격 기준: 싼 것, 중간, 비싼 것, 직접 */
+#pickrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+}
+
+#lv {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0;
+}
+
+#lv label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+}
+
+#lv select,
+#lv input {
+  width: auto;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+#lv input {
+  width: 92px;
+}
+
+@media (max-width:700px) {
+  #lv select,
+  #lv input {
+    height: 42px;
+    font-size: 16px;
+  }
+}
