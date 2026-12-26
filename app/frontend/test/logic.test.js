@@ -4,7 +4,7 @@ import { DAYS, base, pair, twins, best, driveCost, farOrder, judge, legText, buy
 import { few, pickTrain, pickTransit, weekday, worth } from '../api/train.js'
 import { why } from '../api/commute.js'
 import { readFileSync } from 'node:fs'
-import { fact, near } from '../src/render.js'
+import { daily, fact, near } from '../src/render.js'
 import { nextDay } from '../api/weather.js'
 import { calendar, monday } from '../src/alarm.js'
 test('월요일 알림', () => {
@@ -155,10 +155,13 @@ test('같은 이름의 곳은 상대쪽에 가까운 도시로', () => {
   assert.equal(twins('셀트리온', co)[0], co[1]); assert.equal(twins('토스', [{ name: '토스뱅크', sub: '서울 강남구' }, { name: '토스', sub: '경기 이천시' }])[0].name, '토스뱅크')
   assert.deepEqual(twins('평양', [{ name: '평양고깃집', sub: '서울 종로구' }]).length, 1)
 })
-test('첫 화면의 사실 세 가지', () => {
+test('첫 화면의 생각해볼 것 네 가지', () => {
   const d = JSON.parse(readFileSync(new URL('../src/data/cars.json', import.meta.url), 'utf8')), h = fact(d), t = near(d)
-  assert.ok(!/NaN|undefined|Infinity/.test(h)); assert.equal((h.match(/<details/g) ?? []).length, 3); assert.ok(!/ open>/.test(h))
+  assert.ok(!/NaN|undefined|Infinity/.test(h)); assert.equal((h.match(/<details/g) ?? []).length, 4); assert.ok(!/ open>/.test(h))
   // 유지비는 적고 총비용은 많을 때만 두 번째 사실을 보인다
   assert.equal(h.includes('유지비가 저렴하다고'), !!t && t.ev < t.mine && t.evAll > t.mineAll)
   assert.equal(near({ ...d, cars: d.cars.map(c => ({ ...c, lv: undefined })) }), null)
+  // 하루 값은 비싼 순이고, 출근일을 모두 곱하면 총비용 차이가 된다. 값을 모르면 보이지 않는다
+  const f = daily(d); assert.ok(f.cars.every((r, i) => !i || r.day <= f.cars[i - 1].day)); assert.ok(f.cars.every(r => Math.abs(r.day * DAYS * 12 * f.years - r.all) < 1))
+  assert.equal(daily({ ...d, cars: d.cars.map(c => ({ ...c, lv: undefined })) }), null)
 })

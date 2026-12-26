@@ -1,4 +1,4 @@
-import { AGE, burden, buyTax, carTax, DAYS, driveCost, judge, legText, life } from './logic.js'
+import { AGE, burden, buyTax, carTax, DAYS, driveCost, judge, legText, life, ro, tollCut } from './logic.js'
 export const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
 export const G = 'https://www.genrank.com/ko-kr/'
 // 질문을 고르지 않으면 편도 100km부터 장거리 질문의 순위를 쓴다
@@ -26,7 +26,7 @@ const link = c => `<a href="${G}e/${encodeURIComponent(c.slug)}">${esc(c.name)}<
 // 이름 끝소리에 맞춘 은/는
 export const subject = w => topic(w) === '은' ? '이' : '가'
 export const topic = w => { const c = w.at(-1), k = c.charCodeAt(0) - 0xAC00; return (k >= 0 && k < 11172 ? k % 28 : /[013678LMNR]/i.test(c)) ? '은' : '는' }
-// 첫 화면의 새로 알게 된 사실 세 가지. 가정한 거리로 계산하고, 순위와 신차비용이 바뀌면 숫자도 바뀐다
+// 첫 화면의 생각해볼 것 네 가지. 가정한 거리로 계산하고, 순위와 신차비용이 바뀌면 숫자도 바뀐다
 // 1. 편도 175km를 상온에서 왕복하면 종합 1위 차와 장거리 질문에서 왕복되는 차가 어디까지 가나
 const GO = 175, BACK = 175
 const CAR = '<svg viewBox="0 0 58 26" aria-hidden="true"><path d="M3 20v-6c0-2 1-3 3-3.500l6-1.500 6-6c1-1 2-1.500 4-1.500h12c2 0 3 .5 4.500 1.700L45 9l8 1.500c2 .4 3 1.500 3 3.500v6z" fill="#fff"/><path d="M16 9.500l5-5c.6-.6 1-.8 2-.8h4v5.800zM30 3.700h4c1 0 1.700.2 2.500.9l5 4.900H30z" fill="#3b4340"/><circle cx="15" cy="20" r="5" fill="#1a1f1c" stroke="#fff" stroke-width="1.500"/><circle cx="44" cy="20" r="5" fill="#1a1f1c" stroke="#fff" stroke-width="1.500"/></svg>'
@@ -67,8 +67,31 @@ const seasons = d => {
     ${five.map(c => `<div class="cmp two"><b>${link(c)}<small>AI ${rankText(c, d.gaps)}</small></b><div class="way2 far2"><i style="--at:${Math.round(c.warm[1] / max * 1000) / 10}%"><em>${five5(c.warm[1])}km</em></i><i style="--at:${Math.round(c.cold[1] / max * 1000) / 10}%"><em>${five5(c.cold[1])}km</em></i></div></div>`).join('')}
     <p>AI 추천 상위 ${five.length}대의 인증 거리, 가장 멀리 가는 트림 기준, 5km 단위. <button type="button" id="cold-b" aria-haspopup="dialog">참고 순위 보기</button></p>`]
 }
+// 4. 싼 차를 권하지 않고, 더 내는 돈(기회비용)과 그 대가로 더 가는 겨울 거리를 나란히 보인다. 상위 다섯 대의 총비용을 종합 1위 차와 견줘 출근일로 나눈다. 결론 탭의 기본값과 같은 식이다
+// 길은 첫 화면 예시인 인천 송도동 ↔ 파주출판도시, 거리와 통행료는 2026-12-27 길찾기 값
+const ROAD = { go: 51.61, back: 50.09, toll: 1800, name: '송도동 ↔ 파주' }
+export function daily(d) {
+  const km = ROAD.go + ROAD.back, years = life(km * DAYS * 12), now = Date.parse(d.built)
+  const of = c => {
+    const v = { ...c, ...c.lv?.[1] }; if (!v.price || judge(v, ROAD.go, ROAD.back, { season: 'cold' }).state !== 'back') return null
+    const price = v.price * 1e4, net = Math.max(0, price - (v.aid ? v.aid + v.swap : 0) * 1e4) + buyTax(price, { ev: true, mini: c.key === 'ray-ev', now })
+    const run = driveCost({ km, toll: ROAD.toll, days: DAYS, eff: v.eff, unit: d.price.slow }) + Math.round(carTax(null, years) / 12) - tollCut(ROAD.toll, DAYS, years, now).mean
+    return { c, net, cold: Math.round(v.cold[0]), month: burden(net, run, years) }
+  }
+  const [top, ...rest] = d.cars.slice(0, 5).map(of); if (!top || top.c.rank !== 1) return null
+  const cars = rest.filter(Boolean).map(r => ({ ...r, day: (r.month - top.month) / DAYS, all: (r.month - top.month) * years * 12 })).sort((a, b) => b.day - a.day)
+  return cars[0]?.day >= 1000 ? { top, cars, years } : null
+}
+const tollgate = d => {
+  const t = daily(d); if (!t) return null
+  const { top, cars } = t, years = Math.round(t.years * 10) / 10, dear = cars[0], n = c => esc(c.name)
+  const won = v => `${(Math.round(Math.abs(v) / 100) * 100).toLocaleString('ko-KR')}원`, sign = v => v < 0 ? '-' : '+'
+  return ['저렴하다고 무조건 나에게 좋은 차는 아닐 수도 있습니다', `${n(dear.c)}의 기회비용 하루 ${won(dear.day)}`, `<p class="say2">오늘 ${n(dear.c)}${ro(dear.c.name)} 출근하시겠습니까? <span>하루 <em>${won(dear.day)}</em>으로 가심비를 채울 수도 있습니다. 나에게 맞는 신차, 숫자로 비교하고 가치로 선택하세요.</span></p>
+    <table class="fare4"><caption>더 내는 돈과 겨울철 주행거리<small>AI 추천 상위 ${cars.length + 1}대</small></caption><thead><tr><th scope="col">차</th><th scope="col">하루 비용</th><th scope="col">${years}년 비용</th><th scope="col">겨울철 주행거리</th></tr></thead><tbody><tr class="base4"><th scope="row">${link(top.c)}</th><td>기준</td><td>기준</td><td>${top.cold}km</td></tr>${cars.map(r => `<tr><th scope="row">${link(r.c)}</th><td>${sign(r.day)}${won(r.day)}</td><td>${sign(r.all)}${man(Math.abs(r.all))}</td><td>${r.cold}km</td></tr>`).join('')}</tbody></table>
+    <p class="given">가정: ${ROAD.name} 왕복 ${Math.round(ROAD.go + ROAD.back)}km, 한 달 ${DAYS}일</p>`]
+}
 // 처음에는 모두 접어 두고, 하나를 펴면 나머지는 접힌다(details의 name)
-export const fact = d => d.cars.some(c => c.rank === 1) ? [going, saving, seasons].map(f => f(d)).filter(Boolean).map(([h, s, b]) => `<details class="fx" name="fact"><summary><h2>${h}</h2><small>${s}</small></summary><div>${b}</div></details>`).join('') : ''
+export const fact = d => d.cars.some(c => c.rank === 1) ? [going, saving, seasons, tollgate].map(f => f(d)).filter(Boolean).map(([h, s, b]) => `<details class="fx" name="fact"><summary><h2>${h}</h2><small>${s}</small></summary><div>${b}</div></details>`).join('') : ''
 export const coldRows = (cars, gaps) => [...cars].sort((a, b) => b.cold[1] - a.cold[1]).map(c => `<tr${c.rank === 1 ? ' class="ai1"' : ''}><td>${place(cars, c)}등</td><th scope="row">${link(c)}</th><td>${range(c.cold)}</td><td>${rankText(c, gaps)}</td></tr>`).join('')
 // 첫 HTML에 들어가는 조각
 export const shell = d => ({

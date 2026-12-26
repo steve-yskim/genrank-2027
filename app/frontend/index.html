@@ -14,8 +14,8 @@
 <body class="intro wait">
 <section id="intro">
   <p class="brand"><img src="/logo-name.svg" alt="차바꾸까" width="138" height="93"><span>출퇴근용 신차 구매 길라잡이</span></p>
-  <h1>AI가 추천한 전기차, 나의 출근길에도 맞을까?</h1>
-  <p class="lead">집과 직장만 넣으세요. <a href="https://www.genrank.com/ko-kr/">GenRank.com</a> 추천 차를 왕복, 유지비, 총비용으로 비교해 드립니다.</p>
+  <h1><span class="ln">GenRank.com AI 추천 1위 신차,</span> <span class="ln">내 출근길에서도 1위일까?</span></h1>
+  <p class="lead">AI 6곳이 추천한 <a href="https://www.genrank.com/ko-kr/">신차 후보</a>를 내 출근길에 대입해, 왕복, 유지비, 총비용으로 다시 비교합니다.</p>
   <form id="n-f" autocomplete="off" novalidate>
     <div class="go3">
       <div class="place"><label for="n-home">집</label><input id="n-home" value="서울시청" placeholder="집 근처 역이나 건물"><ul id="n-home-list" hidden></ul></div>
@@ -44,7 +44,7 @@
     </details><button type="button" id="n-old" aria-controls="past" aria-expanded="false" hidden></button></div>
     <p id="i-news"></p>
   </form>
-  <h2 id="ex-h">예시 결과 보기</h2>
+  <h2 id="ex-h">같은 추천 순위, 출근길마다 다른 답</h2>
   <div id="ex" role="group" aria-labelledby="ex-h">
     <div role="group" aria-label="전기차가 유리"><b class="ev">전기차가 <i>유리</i></b><button type="button" data-home="인천 송도동" data-work="파주출판도시"><span>인천 송도동 <i><svg class="arrow2" viewBox="0 0 18 8" role="img" aria-label="왕복"><path d="M0 4 5.500 .5v2.700h7V.5L18 4l-5.500 3.500V4.800h-7v2.700z"/></svg>파주출판도시</i></span><small>레이 EV</small></button><button type="button" data-home="태백 철암동" data-work="강릉시청"><span>태백 철암동 <i><svg class="arrow2" viewBox="0 0 18 8" role="img" aria-label="왕복"><path d="M0 4 5.500 .5v2.700h7V.5L18 4l-5.500 3.500V4.800h-7v2.700z"/></svg>강릉시청</i></span><small>캐스퍼 일렉트릭</small></button><button type="button" data-home="서산 동문동" data-work="대전시청"><span>서산 동문동 <i><svg class="arrow2" viewBox="0 0 18 8" role="img" aria-label="왕복"><path d="M0 4 5.500 .5v2.700h7V.5L18 4l-5.500 3.500V4.800h-7v2.700z"/></svg>대전시청</i></span><small>돌핀</small></button></div>
     <div role="group" aria-label="대중교통이 유리"><b class="rail">대중교통이 <i>유리</i></b><button type="button" data-home="수원 영통동" data-work="서울시청"><span>수원 영통동 <i><svg class="arrow2" viewBox="0 0 18 8" role="img" aria-label="왕복"><path d="M0 4 5.500 .5v2.700h7V.5L18 4l-5.500 3.500V4.800h-7v2.700z"/></svg>서울시청</i></span><small>차보다 버스가 빠름</small></button><button type="button" data-home="청주 오송읍" data-work="서울 중구청"><span>청주 오송읍 <i><svg class="arrow2" viewBox="0 0 18 8" role="img" aria-label="왕복"><path d="M0 4 5.500 .5v2.700h7V.5L18 4l-5.500 3.500V4.800h-7v2.700z"/></svg>서울 중구청</i></span><small>차보다 기차가 빠름</small></button><button type="button" data-home="부산 초량동" data-work="대구 동구청"><span>부산 초량동 <i><svg class="arrow2" viewBox="0 0 18 8" role="img" aria-label="왕복"><path d="M0 4 5.500 .5v2.700h7V.5L18 4l-5.500 3.500V4.800h-7v2.700z"/></svg>대구 동구청</i></span><small>차보다 기차가 빠름</small></button></div>
@@ -56,7 +56,7 @@
 <div class="screen">
 <header class="sign">
   <button type="button" id="back">처음으로</button>
-  <h1>AI가 추천한 전기차, 나의 출근길에도 맞을까?</h1>
+  <h1><span class="ln">GenRank.com AI 추천 1위 신차,</span> <span class="ln">내 출근길에서도 1위일까?</span></h1>
   <div class="opts">
     <label class="ask">어떤 AI 추천 순위로 볼까요 <select id="ask"><option value="">자동: 편도 100km부터 장거리 질문</option><option value="all">전기차 종합 순위</option><!--options--></select></label>
     <fieldset><legend>계절</legend><label><input type="radio" name="season" value="cold" checked><span>겨울</span></label><label><input type="radio" name="season" value="warm"><span>상온</span></label><label><input type="radio" name="season" value="temp"><span id="temp">출근날 기온</span></label></fieldset>
