@@ -45,6 +45,13 @@ async function trains(a, b, date) {
   const best = l.reduce((x, y) => min(y) < min(x) ? y : x)
   return { from: a, to: b, fare: +best.adultcharge, min: min(best), grade: best.traingradename.replace(/\(.*/, ''), count: l.length }
 }
+// 집에서 직장까지 지하철·버스로만 가는 길. 카카오는 시내와 수도권에서만 요금을 준다. 먼 길은 요금이 없거나 결과가 없어 기차로 견준다
+const VIA = { SUBWAY: '지하철', BUS: '버스', BUS_AND_SUBWAY: '지하철·버스' }
+export function pickTransit(j) {
+  const r = (j.routes ?? []).map(r => r.properties ?? r).find(r => (r.fare?.value ?? r.fare?.min) > 0)
+  return r ? { fare: r.fare.value ?? r.fare.min, min: Math.round(r.totalTime / 60), via: VIA[r.type] ?? '지하철·버스', transfers: r.transfers ?? 0 } : null
+}
+const transit = async (h, w) => pickTransit(await kakao('https://dapi.kakao.com/v2/routing/publictraffic', { start_x: h.x, start_y: h.y, end_x: w.x, end_y: w.y }))
 async function bus(a, b) {
   try {
     const j = await kakao('https://dapi.kakao.com/v2/routing/publictraffic', { start_x: a.x, start_y: a.y, end_x: b.x, end_y: b.y })
@@ -59,8 +66,8 @@ export const worth = (a, b, h, w) => far(a, b) > 1.2 * (a.km + b.km) && a.km + f
 // 역까지 가는 시간(대략 1km에 2분), 열차 시간, 기다리는 시간(하루 18시간 배차 간격의 절반, 많아야 1시간)을 더해 가장 빠른 짝
 const door = t => t.min + 2 * (t.from.km + t.to.km) + Math.min(60, 540 / t.count)
 export const pickTrain = l => l.reduce((x, y) => door(y) < door(x) ? y : x)
-export default route(async b => {
-  const h = point(b.home), w = point(b.work), date = weekday()
+async function rail(h, w) {
+  const date = weekday()
   const [A, B] = await Promise.all([near(h), near(w)])
   const pairs = A.flatMap(a => B.filter(c => c.n !== a.n && worth(a, c, h, w)).map(c => [a, c]))
   const got = await Promise.allSettled(pairs.map(([a, c]) => trains(a, c, date)))
@@ -68,9 +75,17 @@ export default route(async b => {
   // 일부라도 읽지 못했으면 기차가 없다고 말하지 않는다
   const lost = got.find(g => g.status === 'rejected')
   if (!ok.length && lost) throw lost.reason
-  if (!ok.length) return { train: null }
+  if (!ok.length) return null
   const t = pickTrain(ok)
   const [first, last, car] = await Promise.all([bus(h, t.from), bus(t.to, w),
     kakao('https://apis-navi.kakaomobility.com/v1/directions', { origin: `${t.to.x},${t.to.y}`, destination: `${w.x},${w.y}`, summary: 'true' }).then(j => j.routes[0].summary.distance / 1000).catch(() => null)])
-  return { train: { from: t.from.n, to: t.to.n, fare: t.fare, min: t.min, grade: t.grade, count: t.count, date, first, last, lastKm: car } }
+  return { from: t.from.n, to: t.to.n, fare: t.fare, min: t.min, grade: t.grade, count: t.count, date, first, last, lastKm: car }
+}
+// near(차로 25km 안쪽)이면 기차는 찾지 않는다. 한쪽만 읽지 못하면 lost에 적고, 견줄 것이 하나도 없으면 실패로 알린다
+export default route(async b => {
+  const h = point(b.home), w = point(b.work)
+  const [a, t] = await Promise.allSettled([transit(h, w), b.near ? null : rail(h, w)])
+  const bad = [a, t].find(x => x.status === 'rejected')
+  if (bad && !a.value && !t.value) throw bad.reason
+  return { transit: a.value ?? null, train: t.value ?? null, ...(bad && { lost: bad === a ? '지하철·버스' : '기차' }) }
 })

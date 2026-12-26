@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>차바꾸까 | 출퇴근용 차량 선택 도우미</title>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<meta name="description" content="집과 직장을 넣으면 AI 6곳이 추천한 전기차들이 내 출퇴근길을 달립니다. 겨울 인증 거리로 어디서 멈추는지, 한 달에 얼마가 드는지, 기차가 더 싼지 봅니다.">
+<meta name="description" content="집과 직장을 넣으면 AI 6곳이 추천한 전기차들이 내 출퇴근길을 달립니다. 겨울 인증 거리로 어디서 멈추는지, 한 달에 얼마가 드는지, 대중교통이 더 싼지 봅니다.">
 <link rel="canonical" href="<!--site-->/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="차바꾸까"><meta property="og:title" content="차바꾸까 | 출퇴근용 차량 선택 도우미"><meta property="og:description" content="GenRank.com에서 추천받은 차가 내 출근길에 맞는지 왕복, 유지비, 총비용으로 따져 봅니다."><meta property="og:url" content="<!--site-->/"><meta property="og:image" content="<!--site-->/og/home.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/src/style.css">
@@ -35,9 +35,9 @@
   <div class="show"><!--fact--></div>
   <h2 id="ex-h">예시 결과 보기</h2>
   <div id="ex" role="group" aria-labelledby="ex-h">
-    <div role="group" aria-label="전기차가 나은 길"><b class="ev">전기차가 <i>나은 길</i></b><button type="button" data-home="일산 주엽동" data-work="삼성전자 서초사옥"><span>일산 주엽동 <i>→ 삼성전자 서초사옥</i></span><small><i>왕복 73km, </i>레이 EV</small></button><button type="button" data-home="태백 철암동" data-work="강릉시청"><span>태백 철암동 <i>→ 강릉시청</i></span><small><i>왕복 201km, </i>캐스퍼 일렉트릭</small></button><button type="button" data-home="서산 동문동" data-work="대전시청"><span>서산 동문동 <i>→ 대전시청</i></span><small><i>왕복 241km, </i>돌핀</small></button></div>
-    <div role="group" aria-label="기차가 나은 길"><b class="rail">기차가 <i>나은 길</i></b><button type="button" data-home="청주 오송읍" data-work="서울 중구청"><span>청주 오송읍 <i>→ 서울 중구청</i></span><small><i>왕복 257km, </i><u>기차 85분</u>, <u>차 141분</u></small></button><button type="button" data-home="부산 초량동" data-work="대구 동구청"><span>부산 초량동 <i>→ 대구 동구청</i></span><small><i>왕복 222km, </i><u>기차 75분</u>, <u>차 100분</u></small></button><button type="button" data-home="익산 모현동" data-work="광주 광산구청"><span>익산 모현동 <i>→ 광주 광산구청</i></span><small><i>왕복 225km, </i><u>기차 58분</u>, <u>차 87분</u></small></button></div>
-    <div role="group" aria-label="지금 차가 나은 길"><b class="now">지금 차가 <i>나은 길</i></b><button type="button" data-home="서울 아현동" data-work="여의도 LG트윈타워"><span>서울 아현동 <i>→ 여의도 LG트윈타워</i></span><small><i>왕복 9km, </i>바꾸면 더 듦</small></button><button type="button" data-home="부산 우동" data-work="부산시청"><span>부산 우동 <i>→ 부산시청</i></span><small><i>왕복 23km, </i>바꾸면 더 듦</small></button><button type="button" data-home="대전 둔산동" data-work="카이스트 본원"><span>대전 둔산동 <i>→ 카이스트 본원</i></span><small><i>왕복 10km, </i>바꾸면 더 듦</small></button></div>
+    <div role="group" aria-label="전기차가 나은 길"><b class="ev">전기차가 <i>나은 길</i></b><button type="button" data-home="김포 양촌읍" data-work="파주 LG디스플레이"><span>김포 양촌읍 <i>→ 파주 LG디스플레이</i></span><small><i>왕복 88km, </i>레이 EV</small></button><button type="button" data-home="태백 철암동" data-work="강릉시청"><span>태백 철암동 <i>→ 강릉시청</i></span><small><i>왕복 201km, </i>캐스퍼 일렉트릭</small></button><button type="button" data-home="서산 동문동" data-work="대전시청"><span>서산 동문동 <i>→ 대전시청</i></span><small><i>왕복 241km, </i>돌핀</small></button></div>
+    <div role="group" aria-label="대중교통이 나은 길"><b class="rail">대중교통이 <i>나은 길</i></b><button type="button" data-home="수원 영통동" data-work="서울시청"><span>수원 영통동 <i>→ 서울시청</i></span><small><i>왕복 82km, </i><u>버스 57분</u>, <u>차 87분</u></small></button><button type="button" data-home="청주 오송읍" data-work="서울 중구청"><span>청주 오송읍 <i>→ 서울 중구청</i></span><small><i>왕복 257km, </i><u>기차 85분</u>, <u>차 141분</u></small></button><button type="button" data-home="부산 초량동" data-work="대구 동구청"><span>부산 초량동 <i>→ 대구 동구청</i></span><small><i>왕복 222km, </i><u>기차 75분</u>, <u>차 100분</u></small></button></div>
+    <div role="group" aria-label="지금 차가 나은 길"><b class="now">지금 차가 <i>나은 길</i></b><button type="button" data-home="서울 아현동" data-work="여의도 LG트윈타워"><span>서울 아현동 <i>→ 여의도 LG트윈타워</i></span><small><i>왕복 9km, </i>바꾸면 더 듦</small></button><button type="button" data-home="대구 범어동" data-work="경북대학교병원"><span>대구 범어동 <i>→ 경북대학교병원</i></span><small><i>왕복 7km, </i>바꾸면 더 듦</small></button><button type="button" data-home="대전 둔산동" data-work="카이스트 본원"><span>대전 둔산동 <i>→ 카이스트 본원</i></span><small><i>왕복 10km, </i>바꾸면 더 듦</small></button></div>
   </div>
   <p class="src">순위는 매주 월요일에 바뀝니다. 이번 주 종합 순위: <!--moves-->.<br>출처: <a href="https://www.genrank.com/ko-kr/">GenRank.com</a> <a href="https://www.genrank.com/ko-kr/c/products-vehicles-ev">전기차</a>, <a href="https://www.genrank.com/ko-kr/c/products-vehicles-cars">승용차</a>, <a href="https://www.genrank.com/ko-kr/c/products-vehicles-suvs">SUV</a>, 측정 주 <!--week-->. 저장한 결과는 이 브라우저에만 남습니다.</p>
 </section>
@@ -61,6 +61,7 @@
     <label>지금 차 연비<span><input id="now" type="number" min="3" max="40" step="0.1" value="10" inputmode="decimal"><i class="u">km/L</i></span></label>
     <label><span class="nm">지금 차 주행거리 <i>(참고)</i></span><span><input id="mile" type="number" min="0" max="60" step="1" value="10" inputmode="decimal"><i class="u">만km</i></span></label>
     <label>지금 차 배기량<span><select id="cc"><option value="998">경차</option><option value="1598" selected>1,600cc</option><option value="1999">2,000cc</option><option value="2497">2,500cc</option><option value="3470">3,500cc</option></select></span></label>
+    <label>대중교통으로 다니면<span><select id="keep"><option value="1" selected>차 안 팖</option><option value="0">차 팖</option></select></span></label>
     <label>지금 차 중고 시세<span><input id="trade" type="number" min="0" step="50" value="0" inputmode="numeric"><i class="u">만원</i></span></label>
     <label>한 달 출근일<span><input id="days" type="number" min="1" max="31" value="22" inputmode="numeric"><i class="u">일</i></span></label>
     <label>지방 보조금<span><input id="aid" type="number" min="0" max="2000" step="10" value="0" inputmode="numeric"><i class="u">만원</i></span></label>
@@ -79,8 +80,8 @@
   </div><button type="button" id="how-b" aria-haspopup="dialog">계산 방법</button></div>
   <div id="heads">
     <p class="head" id="status" role="status">집과 직장을 넣고 출발을 누르면 계산해 드립니다<small>GenRank.com에서 추천받은 차가 내 상황에 맞는지, 왕복, 유지비, 총비용으로 따져 봅니다.</small></p>
-    <h2 class="head" id="cost-h" hidden>한 달 유지비<small>출발을 누르면 차 유지비와 기차 요금이 나옵니다.</small></h2>
-    <h2 class="head" id="end-h" hidden>총비용 순위<small>출발을 누르면 추천받은 차와 지금 차, 기차를 총비용으로 줄 세웁니다.</small></h2>
+    <h2 class="head" id="cost-h" hidden>한 달 유지비<small>출발을 누르면 차 유지비와 대중교통 요금이 나옵니다.</small></h2>
+    <h2 class="head" id="end-h" hidden>총비용 순위<small>출발을 누르면 추천받은 차와 지금 차, 대중교통을 총비용으로 줄 세웁니다.</small></h2>
     <div class="copy" id="copy" inert><button type="button" class="sum"></button><button type="button" id="c-img">그림 복사</button><button type="button" id="c-tab">표 복사</button></div>
   </div>
   <section id="wait" aria-label="다시 시도할 때까지 남은 시간" hidden>
@@ -128,12 +129,13 @@
     <div><dt>출근날 기온</dt><dd>집 근처 다음 평일의 최저 기온(Open-Meteo). 25도와 영하 7도의 인증 거리 사이를 어림</dd></div>
   </dl></div>
   <div role="tabpanel" id="hp2" aria-labelledby="hw2" hidden><dl>
-    <div><dt>더한 것</dt><dd>연료비, 통행료, 자동차세, 넣은 부대비용(주차료 등). 부대비용은 차에만 더하고 기차에는 더하지 않음</dd></div>
+    <div><dt>더한 것</dt><dd>연료비, 통행료, 자동차세, 넣은 부대비용(주차료 등). 부대비용은 차에만 더하고 대중교통에는 더하지 않음. 대중교통으로 다녀도 지금 차는 그대로 둔다고 보고 그 차의 자동차세를 더함(기타 정보에서 바꿈)</dd></div>
     <div><dt>연료값</dt><dd><span id="cost-how"></span></dd></div>
     <div><dt>연비</dt><dd>한국에너지공단 표시연비. 난방을 쓰는 겨울에는 더 듦</dd></div>
     <div><dt>자동차세</dt><dd>배기량 1cc에 80원(1,000cc까지), 140원(1,600cc까지), 200원과 교육세 30%. 셋째 해부터 5%씩, 절반까지 깎임. 전기차는 한 해 13만 원. 타는 동안의 평균. 지금 차 나이는 주행거리로 어림(한 해 1.3만km)</dd></div>
     <div><dt>통행료</dt><dd>카카오 길찾기 1종 승용차 요금. 전기차는 20% 할인(<a href="https://www.easylaw.go.kr/CSA/template/hwp/csm/1404/2-2-1-20/parsed/content.view.html" target="_blank" rel="noopener">2027년 말까지</a>, 하이패스에 전기차로 등록했을 때)</dd></div>
-    <div><dt>기차</dt><dd>다음 평일 어른 요금(국토교통부 TAGO). 정기권 할인은 뺌. 차보다 두 배 넘게, 30분 넘게 더 걸리거나 역을 오가는 길이 열차 거리만큼 길거나 멀리 돌아가는 기차는 견주지 않음</dd></div>
+    <div><dt>대중교통</dt><dd>집에서 직장까지 지하철·버스 요금과 시간(카카오). 정기권과 K-패스 할인은 뺌. 카카오에 요금이 없거나 기차가 30분 넘게 빠른 길은 기차로 견줌</dd></div>
+    <div><dt>기차</dt><dd>차로 25km가 넘는 길에서만 찾음. 다음 평일 어른 요금(국토교통부 TAGO). 정기권 할인은 뺌. 차보다 두 배 넘게, 30분 넘게 더 걸리거나 역을 오가는 길이 열차 거리만큼 길거나 멀리 돌아가는 기차는 견주지 않음</dd></div>
   </dl></div>
   <div role="tabpanel" id="hp3" aria-labelledby="hw3" hidden><dl>
     <div><dt>계산</dt><dd>차값 − 보조금 + 취득세 + 수명까지 타는 동안의 유지비</dd></div>
@@ -147,15 +149,15 @@
     <div><dt>차값 출처</dt><dd>트림별 출고가는 <a href="https://web.getcha.kr/discount-price" target="_blank" rel="noopener">겟차</a>, 가장 싼 트림은 제조사 사이트와 견줌. 중간은 가운데 등급이고 전기차는 롱레인지가 있으면 롱레인지. 전기차의 왕복은 고른 트림의 거리로 다시 봄. 보조금은 무공해차 통합누리집 표를 옮긴 cacacar.com</dd></div>
   </dl></div>
   <div role="tabpanel" id="hp4" aria-labelledby="hw4" hidden><dl>
-    <div><dt>비교하는 것</dt><dd>충전 없이 왕복하는 전기차, GenRank 순위가 높은 휘발유차 3대와 하이브리드 3대, 기차, 지금 차. 48V 보조 모터만 있는 차는 휘발유차로 셈</dd></div>
+    <div><dt>비교하는 것</dt><dd>충전 없이 왕복하는 전기차, GenRank 순위가 높은 휘발유차 3대와 하이브리드 3대, 대중교통(먼 길은 기차), 지금 차. 48V 보조 모터만 있는 차는 휘발유차로 셈</dd></div>
     <div><dt>고르는 법</dt><dd>총비용이 가장 적은 것</dd></div>
-    <div><dt>기차 조건</dt><dd>하루 6번 이상 다니고, 기다리는 시간까지 차보다 30분 넘게 더 걸리지 않을 때만 고름</dd></div>
-    <div><dt>둘 다 괜찮음</dt><dd>기차와 가장 싼 차가 모두 지금 차보다 싸고, 둘의 차이가 한 달 10만 원 안쪽</dd></div>
+    <div><dt>대중교통 조건</dt><dd>편도가 차보다 30분 넘게 더 걸리지 않을 때만 고름. 기차는 기다리는 시간까지 넣고, 하루 6번 이상 다녀야 함</dd></div>
+    <div><dt>둘 다 괜찮음</dt><dd>대중교통과 가장 싼 차가 모두 지금 차보다 싸고, 둘의 차이가 한 달 10만 원 안쪽</dd></div>
     <div><dt>경계</dt><dd>가장 싼 차와 지금 차의 총비용 차이가 5% 안쪽</dd></div>
-    <div><dt>먼 길</dt><dd>차로 편도 1시간 55분이 넘으면, 기차 조건에 맞을 때 비용과 상관없이 기차</dd></div>
+    <div><dt>먼 길</dt><dd>차로 편도 1시간 55분이 넘으면, 대중교통 조건에 맞을 때 비용과 상관없이 대중교통</dd></div>
     <div><dt>이사</dt><dd>권하는 것으로 다녀도 하루 왕복 3시간이 넘으면 함께 권함</dd></div>
     <div><dt>차 시간</dt><dd>월~금 8시 출근, 18시 퇴근 예상 시간의 평균(카카오모빌리티)</dd></div>
-    <div><dt>색</dt><dd>초록은 권하는 것과 덜 드는 금액, 파랑은 기차, 주황은 가는 길에 멈춘 자리, 빨강은 돌아오는 길에 멈춘 자리, 회색 줄은 비교 기준</dd></div>
+    <div><dt>색</dt><dd>초록은 권하는 것과 덜 드는 금액, 파랑은 대중교통, 주황은 가는 길에 멈춘 자리, 빨강은 돌아오는 길에 멈춘 자리, 회색 줄은 비교 기준</dd></div>
   </dl></div>
   <div role="tabpanel" id="hp5" aria-labelledby="hw5" hidden><dl>
     <div><dt>보내는 곳</dt><dd>길찾기는 카카오, 기온은 약 10km 단위로 Open-Meteo. 배경 지도를 받을 때 OpenStreetMap이 대략의 지역을 알 수 있음</dd></div>

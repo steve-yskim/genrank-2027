@@ -66,6 +66,8 @@ export const FARMIN = 115, CLOSE = 1.05, ALIKE = 1e5
 // 역에서 기다리는 시간(분): 하루 18시간 배차 간격의 절반. 드문 열차는 시간표에 맞춰 나가므로 많아야 20분
 export const waiting = count => Math.round(Math.min(20, 540 / count))
 export const handy = (t, min) => !!t && t.count >= 6 && t.min <= min + 30
+// 지하철·버스(카카오에 요금이 있는 길)를 먼저 보고, 다닐 만하지 않거나 기차보다 30분 넘게 느리면 기차를 본다. 둘 다 다닐 만하지 않으면 빠른 쪽을 돌려준다
+export const pickRide = (transit, train, min) => [transit, train].find((t, i) => handy(t, min) && !(i === 0 && handy(train, min) && t.min > train.min + 30)) ?? [transit, train].filter(Boolean).sort((a, b) => a.min - b.min)[0] ?? null
 export function decide({ now, train, cars, min }) {
   const best = [...cars].sort((a, b) => a.cost - b.cost)[0], ride = handy(train, min)
   if (ride && best && min <= FARMIN && best.cost < now && train.cost < now && Math.abs(best.cost - train.cost) < ALIKE) return { pick: 'both', best }

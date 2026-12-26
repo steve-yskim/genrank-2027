@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { base, pair, twins, best, driveCost, farOrder, judge, legText, buyTax, carTax, posAt, reach, span, stopAt, trainCost, burden, decide, extra, fade, life, tollCut, waiting } from '../src/logic.js'
-import { few, pickTrain, weekday, worth } from '../api/train.js'
+import { base, pair, twins, best, driveCost, farOrder, judge, legText, buyTax, carTax, posAt, reach, span, stopAt, trainCost, burden, decide, extra, fade, life, pickRide, tollCut, waiting } from '../src/logic.js'
+import { few, pickTrain, pickTransit, weekday, worth } from '../api/train.js'
 import { why } from '../api/commute.js'
 import { nextDay } from '../api/weather.js'
 import { calendar, monday } from '../src/alarm.js'
@@ -37,6 +37,20 @@ test('길 위 좌표', () => {
 })
 test('다음 평일', () => { assert.equal(weekday(Date.UTC(2026, 11, 24, 3)), '20261225'); assert.equal(weekday(Date.UTC(2026, 11, 25, 3)), '20261228'); assert.equal(weekday(Date.UTC(2026, 11, 24, 20)), '20261228') })
 test('가까운 두 역과 큰 역 하나', () => { const n = s => few(s.split(',').map(n => ({ n }))).map(x => x.n).join(); assert.equal(n('부전,동래,센텀,구포,부산'), '부전,동래,부산'); assert.equal(n('서울,용산,청량리,영등포'), '서울,용산,청량리'); assert.equal(n('강릉'), '강릉') })
+test('지하철·버스는 요금이 있는 길만 견준다', () => {
+  const r = (type, totalTime, fare) => ({ properties: { type, totalTime, transfers: 1, ...(fare && { fare }) } })
+  assert.equal(pickTransit({ status: 'NO_RESULTS' }), null)
+  assert.equal(pickTransit({ routes: [r('BUS', 10800)] }), null) // 시외 길은 요금이 없다
+  assert.deepEqual(pickTransit({ routes: [r('BUS', 600), r('SUBWAY', 4831, { value: 2850 })] }), { fare: 2850, min: 81, via: '지하철', transfers: 1 })
+})
+test('지하철·버스를 먼저, 못 다닐 만하면 기차', () => {
+  const bus = min => ({ min, count: Infinity }), rail = { min: 90, count: 40 }
+  assert.equal(pickRide(bus(80), rail, 70).min, 80)
+  assert.equal(pickRide(bus(141), rail, 124), rail) // 기차보다 30분 넘게 느림
+  assert.equal(pickRide(bus(218), rail, 140), rail)
+  assert.equal(pickRide(bus(141), null, 124).min, 141)
+  assert.equal(pickRide(null, null, 30), null)
+})
 test('배차가 잦은 역을 고른다', () => { const at = (n, km, min, count) => ({ from: { km: 3 }, to: { n, km }, min, count }); assert.equal(pickTrain([at('구포', 7.7, 144, 8), at('부산', 7.8, 130, 42)]).to.n, '부산'); assert.equal(pickTrain([at('가까움', 2, 76, 3), at('잦음', 5, 90, 60)]).to.n, '잦음') })
 test('멀리 간 순서', () => { assert.deepEqual(farOrder([{ state: 'stop', at: 254 }, { state: 'back', at: null, lo: 354 }, { state: 'stop', at: 176 }, { state: 'trim', at: 200 }, { state: 'back', at: null, lo: 443 }, { state: 'stop', at: 254 }]), [4, 1, 3, 0, 5, 2]) })
 test('본전까지 걸리는 햇수를 말로', () => {
