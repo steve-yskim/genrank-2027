@@ -129,54 +129,54 @@
 <dialog id="how" aria-labelledby="how-h"><form method="dialog"><h2 id="how-h">계산 방법</h2><button>닫기</button></form>
   <div id="how-t" role="tablist" aria-label="계산 방법"><button type="button" role="tab" id="hw0" aria-controls="hp0" aria-selected="true">추천 순위</button><button type="button" role="tab" id="hw1" aria-controls="hp1" aria-selected="false" tabindex="-1">왕복</button><button type="button" role="tab" id="hw2" aria-controls="hp2" aria-selected="false" tabindex="-1">유지비</button><button type="button" role="tab" id="hw3" aria-controls="hp3" aria-selected="false" tabindex="-1">총비용</button><button type="button" role="tab" id="hw4" aria-controls="hp4" aria-selected="false" tabindex="-1">결론 기준</button><button type="button" role="tab" id="hw5" aria-controls="hp5" aria-selected="false" tabindex="-1">넣은 정보</button></div>
   <div role="tabpanel" id="hp0" aria-labelledby="hw0"><dl>
-    <div><dt>출처</dt><dd>GenRank.com <a href="https://www.genrank.com/ko-kr/c/products-vehicles-ev" target="_blank" rel="noopener">전기차</a>, <a href="https://www.genrank.com/ko-kr/c/products-vehicles-cars" target="_blank" rel="noopener">승용차</a>, <a href="https://www.genrank.com/ko-kr/c/products-vehicles-suvs" target="_blank" rel="noopener">SUV</a> 종합 순위 그대로. 측정 주 <!--week--></dd></div>
-    <div><dt>이번 주 종합 순위 변화</dt><dd><!--moves--></dd></div>
-    <div><dt>달리는 차</dt><dd>편도 100km 미만은 전기차 종합 순위, 그 이상은 “<!--long-->” 순위. 많아야 10대</dd></div>
-    <div><dt>질문별 순위</dt><dd>GenRank.com이 공개한 답과 점수 식으로 계산</dd></div>
-    <div><dt>합치거나 뺀 차</dt><dd>같은 차의 트림은 한 줄로 합치고, 인증 거리나 연비 자료가 없는 차는 뺌. <!--gaps--></dd></div>
+    <div><dt>출처</dt><dd>GenRank.com <a href="https://www.genrank.com/ko-kr/c/products-vehicles-ev" target="_blank" rel="noopener">전기차</a>, <a href="https://www.genrank.com/ko-kr/c/products-vehicles-cars" target="_blank" rel="noopener">승용차</a>, <a href="https://www.genrank.com/ko-kr/c/products-vehicles-suvs" target="_blank" rel="noopener">SUV</a> 종합 순위를 그대로 씁니다.<small>측정 주 <!--week--></small></dd></div>
+    <div><dt>이번 주 변화</dt><dd><!--moves--></dd></div>
+    <div><dt>달리는 차</dt><dd>편도 100km 미만은 전기차 종합 순위, 100km부터는 “<!--long-->” 순위입니다.<small>많아야 10대가 달립니다.</small></dd></div>
+    <div><dt>질문별 순위</dt><dd>GenRank.com이 공개한 AI 답과 점수 식으로 계산합니다.</dd></div>
+    <div><dt>합치거나 뺀 차</dt><dd>같은 차의 트림은 한 줄로 합치고, 인증 거리나 연비 자료가 없는 차는 뺐습니다.<small><!--gaps--></small></dd></div>
   </dl></div>
   <div role="tabpanel" id="hp1" aria-labelledby="hw1" hidden><dl>
-    <div><dt>길</dt><dd>카카오 길찾기 왕복 거리. 배를 타는 길은 계산하지 않음</dd></div>
-    <div><dt>차가 가는 거리</dt><dd>공공데이터포털 전기차 주행거리 인증정보. 겨울은 저온 인증 값, 완전 충전하고 출발</dd></div>
-    <div><dt>멈춤</dt><dd>가장 멀리 가는 트림도 모자람. 일부 모델(트림)만 모자라면 “일부 멈춤”</dd></div>
-    <div><dt>추천 차</dt><dd>충전 없이 왕복하는 전기차 가운데 순위가 가장 높은 차</dd></div>
-    <div><dt>출근날 기온</dt><dd>집 근처 다음 평일의 최저 기온(Open-Meteo). 25도와 영하 7도의 인증 거리 사이를 어림</dd></div>
+    <div><dt>길</dt><dd>카카오 길찾기의 왕복 거리입니다.<small>배를 타는 길은 계산하지 않습니다.</small></dd></div>
+    <div><dt>차가 가는 거리</dt><dd>공공데이터포털의 전기차 인증 주행거리입니다.<small>완전 충전하고 출발한다고 보고, 겨울은 저온 인증 값을 씁니다.</small></dd></div>
+    <div><dt>멈춤</dt><dd>가장 멀리 가는 트림도 거리가 모자란 차입니다.<small>일부 트림만 모자라면 “일부 멈춤”입니다.</small></dd></div>
+    <div><dt>추천 차</dt><dd>충전 없이 왕복하는 전기차 가운데 순위가 가장 높은 차입니다.</dd></div>
+    <div><dt>출근날 기온</dt><dd>집 근처 다음 평일의 최저 기온입니다(Open-Meteo).<small>25도와 영하 7도의 인증 거리 사이를 어림합니다.</small></dd></div>
   </dl></div>
   <div role="tabpanel" id="hp2" aria-labelledby="hw2" hidden><dl>
-    <div><dt>더한 것</dt><dd>연료비, 통행료, 자동차세, 넣은 부대비용(주차료 등). 부대비용은 차에만 더하고 대중교통에는 더하지 않음. 대중교통으로 다녀도 내 차는 그대로 둔다고 보고 그 차의 자동차세를 더함(기타 정보에서 바꿈)</dd></div>
+    <div><dt>더한 것</dt><dd>연료비, 통행료, 자동차세, 직접 넣은 부대비용(주차료 등)<small>부대비용은 대중교통에는 더하지 않습니다.</small></dd></div>
     <div><dt>연료값</dt><dd><span id="cost-how"></span></dd></div>
-    <div><dt>연비</dt><dd>한국에너지공단 표시연비. 난방을 쓰는 겨울에는 더 듦</dd></div>
-    <div><dt>자동차세</dt><dd>배기량 1cc에 80원(1,000cc까지), 140원(1,600cc까지), 200원과 교육세 30%. 셋째 해부터 5%씩, 절반까지 깎임. 전기차는 한 해 13만 원. 타는 동안의 평균. 내 차 나이는 주행거리로 어림(한 해 1.3만km)</dd></div>
-    <div><dt>통행료</dt><dd>카카오 길찾기 1종 승용차 요금. 전기차는 20% 할인(<a href="https://www.easylaw.go.kr/CSA/template/hwp/csm/1404/2-2-1-20/parsed/content.view.html" target="_blank" rel="noopener">2027년 말까지</a>, 하이패스에 전기차로 등록했을 때)</dd></div>
-    <div><dt>대중교통</dt><dd>집에서 직장까지 지하철·버스 요금과 시간(카카오). 정기권과 K-패스 할인은 뺌. 카카오에 요금이 없거나 기차가 30분 넘게 빠른 길은 기차로 견줌</dd></div>
-    <div><dt>기차</dt><dd>차로 25km가 넘는 길에서만 찾음. 다음 평일 어른 요금(국토교통부 TAGO). 정기권 할인은 뺌. 차보다 두 배 넘게, 30분 넘게 더 걸리거나 역을 오가는 길이 열차 거리만큼 길거나 멀리 돌아가는 기차는 견주지 않음</dd></div>
+    <div><dt>연비</dt><dd>한국에너지공단 표시연비<small>난방을 쓰는 겨울에는 더 듭니다.</small></dd></div>
+    <div><dt>자동차세</dt><dd>1cc에 80원(1,000cc까지), 140원(1,600cc까지), 200원(그 위)에 교육세 30%<small>셋째 해부터 5%씩, 절반까지 깎입니다. 내 차 나이는 1년 1.3만km로 어림합니다. 전기차는 1년 13만 원입니다.</small></dd></div>
+    <div><dt>통행료</dt><dd>카카오 길찾기의 1종 승용차 요금<small>하이패스에 등록한 전기차는 <a href="https://www.easylaw.go.kr/CSA/template/hwp/csm/1404/2-2-1-20/parsed/content.view.html" target="_blank" rel="noopener">2027년 말까지</a> 20% 할인받고, 그 뒤에는 할인이 없다고 봅니다.</small></dd></div>
+    <div><dt>대중교통</dt><dd>집에서 직장까지의 지하철·버스 요금(카카오). 정기권, K-패스 할인은 뺐습니다.<small>요금 자료가 없거나 기차가 30분 넘게 빠르면 기차로 비교합니다.</small></dd></div>
+    <div><dt>기차</dt><dd>차로 25km가 넘는 길에서 찾은 다음 평일 어른 요금(국토교통부 TAGO)<small>차보다 두 배 넘게, 30분 넘게 더 걸리거나 역까지 너무 멀거나 멀리 돌아가면 뺍니다.</small></dd></div>
+    <div><dt>세워 둔 내 차</dt><dd>대중교통으로 다녀도 내 차는 팔지 않는다고 보고 자동차세를 더합니다.<small>기타 정보에서 바꿀 수 있습니다.</small></dd></div>
   </dl></div>
   <div role="tabpanel" id="hp3" aria-labelledby="hw3" hidden><dl>
-    <div><dt>계산</dt><dd>신차비용 − 보조금 + 취득세 + 수명까지 타는 동안의 유지비</dd></div>
-    <div><dt>수명</dt><dd>30만km 또는 15년 가운데 먼저 닿는 쪽. 30만km는 이 사이트가 정한 값이고, 국내 폐차 평균은 <a href="https://www.ddaily.co.kr/page/view/2026080415463351120" target="_blank" rel="noopener">약 21만km</a>, <a href="https://www.news1.kr/industry/auto-industry/5578450" target="_blank" rel="noopener">15년</a>. 58만km를 달린 <a href="https://www.hyundaimotorgroup.com/ko/story/CONT0000000000175355" target="_blank" rel="noopener">아이오닉 5 사례</a>도 있음</dd></div>
-    <div><dt>내 차</dt><dd>바꾸지 않고 계속 탄다고 봄. 중고 시세는 내 차 비용에 더함. 주행거리는 끝까지 타면 몇 만km가 되는지 보일 때만 쓰고, 금액에는 쓰지 않음</dd></div>
-    <div><dt>차가 없을 때</dt><dd>대중교통(먼 길은 기차)을 기준으로 비교. 다닐 만한 대중교통이 없으면 GenRank 순위가 가장 높은 휘발유 승용차와 비교</dd></div>
-    <div><dt>배터리</dt><dd>해마다 2.3% 줄어듦(<a href="https://www.geotab.com/press-release/ev-battery-health-degradation-fast-charging-study/" target="_blank" rel="noopener">Geotab 조사</a>). 수명이 다할 때 겨울에 왕복하지 못하는 차는 권하지 않음</dd></div>
-    <div><dt>통행료 할인</dt><dd>전기차 20% 할인은 2027년 말까지 한 해만 반영하고, 그 뒤에는 할인이 없다고 봄</dd></div>
+    <div><dt>계산</dt><dd><b>신차비용 − 보조금 + 취득세 + 수명까지의 유지비</b><small>결론 표의 총비용을 누르면 항목별 금액이 나옵니다.</small></dd></div>
+    <div><dt>수명</dt><dd>30만km와 15년 가운데 먼저 닿는 쪽입니다. 30만km는 이 사이트의 가정입니다.<small>국내 폐차 평균은 <a href="https://www.ddaily.co.kr/page/view/2026080415463351120" target="_blank" rel="noopener">약 21만km</a>, <a href="https://www.news1.kr/industry/auto-industry/5578450" target="_blank" rel="noopener">15년</a>이고, <a href="https://www.hyundaimotorgroup.com/ko/story/CONT0000000000175355" target="_blank" rel="noopener">58만km를 달린 아이오닉 5</a>도 있습니다.</small></dd></div>
+    <div><dt>내 차</dt><dd>바꾸지 않고 끝까지 탄다고 봅니다. 중고 시세를 넣으면 비용에 더합니다.<small>주행거리는 자동차세를 어림하고 앞으로 달릴 거리를 보일 때만 씁니다.</small></dd></div>
+    <div><dt>차가 없을 때</dt><dd>대중교통(먼 길은 기차)과 비교합니다.<small>다닐 만한 대중교통이 없으면 GenRank 순위가 가장 높은 휘발유 승용차와 비교합니다.</small></dd></div>
+    <div><dt>배터리</dt><dd>해마다 2.3% 줄어든다고 봅니다(<a href="https://www.geotab.com/press-release/ev-battery-health-degradation-fast-charging-study/" target="_blank" rel="noopener">Geotab 조사</a>).<small>수명이 다할 때 겨울에 왕복하지 못하는 차는 권하지 않습니다.</small></dd></div>
+    <div><dt>취득세</dt><dd>부가세를 뺀 신차비용의 7%, 경차는 4%입니다.<small>전기차는 2026년 140만 원, 2027년 90만 원까지 깎습니다. 2027년은 <a href="https://www.sidae.com/article/2026122210341650770" target="_blank" rel="noopener">국회 상임위 의결안</a>이고 본회의 전입니다.</small></dd></div>
+    <div><dt>신차비용</dt><dd><a href="https://web.getcha.kr/discount-price" target="_blank" rel="noopener">겟차</a>의 트림별 출고가입니다. 보조금은 무공해차 통합누리집 표를 옮긴 cacacar.com을 봤습니다.<small>중간 트림은 가운데 등급, 전기차는 롱레인지입니다. 왕복도 고른 트림의 거리로 다시 봅니다.</small></dd></div>
     <div><dt>뺀 것</dt><dd>옵션, 탁송료, 공채, 등록 대행, 충전기 설치비, 보험, 정비·수리비, 되팔 값</dd></div>
-    <div><dt>취득세</dt><dd>부가세를 뺀 신차비용의 7%, 경차 4%. 전기차는 2026년 140만 원, 2027년 90만 원까지 깎는 것으로 계산(2027년은 <a href="https://www.sidae.com/article/2026122210341650770" target="_blank" rel="noopener">국회 상임위 의결안</a>, 본회의 전)</dd></div>
-    <div><dt>신차비용 출처</dt><dd>트림별 출고가는 <a href="https://web.getcha.kr/discount-price" target="_blank" rel="noopener">겟차</a>, 가장 싼 트림은 제조사 사이트와 견줌. 중간은 가운데 등급이고 전기차는 롱레인지가 있으면 롱레인지. 전기차의 왕복은 고른 트림의 거리로 다시 봄. 보조금은 무공해차 통합누리집 표를 옮긴 cacacar.com</dd></div>
   </dl></div>
   <div role="tabpanel" id="hp4" aria-labelledby="hw4" hidden><dl>
-    <div><dt>비교하는 것</dt><dd>충전 없이 왕복하는 전기차, GenRank 순위가 높은 휘발유차 3대와 하이브리드 3대, 대중교통(먼 길은 기차), 내 차. 48V 보조 모터만 있는 차는 휘발유차로 셈</dd></div>
-    <div><dt>고르는 법</dt><dd>총비용이 가장 적은 것</dd></div>
-    <div><dt>대중교통 조건</dt><dd>편도가 차보다 30분 넘게 더 걸리지 않을 때만 고름. 기차는 기다리는 시간까지 넣고, 하루 6번 이상 다녀야 함</dd></div>
-    <div><dt>둘 다 괜찮음</dt><dd>대중교통과 가장 싼 차가 모두 내 차보다 싸고, 둘의 차이가 한 달 10만 원 안쪽</dd></div>
-    <div><dt>경계</dt><dd>가장 싼 차와 내 차의 총비용 차이가 5% 안쪽</dd></div>
-    <div><dt>먼 길</dt><dd>차로 편도 1시간 55분이 넘으면, 대중교통 조건에 맞을 때 비용과 상관없이 대중교통</dd></div>
-    <div><dt>이사</dt><dd>권하는 것으로 다녀도 하루 왕복 3시간이 넘으면 함께 권함</dd></div>
-    <div><dt>차 시간</dt><dd>월~금 8시 출근, 18시 퇴근 예상 시간의 평균(카카오모빌리티)</dd></div>
-    <div><dt>색</dt><dd>초록은 권하는 것과 덜 드는 금액, 파랑은 대중교통, 주황은 가는 길에 멈춘 자리, 빨강은 돌아오는 길에 멈춘 자리, 회색 줄은 비교 기준</dd></div>
+    <div><dt>비교하는 것</dt><dd>왕복하는 전기차, 휘발유차 3대, 하이브리드 3대, 대중교통, 내 차<small>휘발유차와 하이브리드는 GenRank 순위가 높은 차입니다. 48V 보조 모터만 있으면 휘발유차로 봅니다.</small></dd></div>
+    <div><dt>고르는 법</dt><dd>총비용이 가장 적은 것을 권합니다.</dd></div>
+    <div><dt>대중교통 조건</dt><dd>편도가 차보다 30분 넘게 더 걸리지 않을 때만 권합니다.<small>기차는 기다리는 시간까지 넣고, 하루 6번 이상 다녀야 합니다.</small></dd></div>
+    <div><dt>둘 다 괜찮음</dt><dd>대중교통과 가장 싼 차가 모두 내 차보다 싸고, 차이가 한 달 10만 원 안쪽일 때</dd></div>
+    <div><dt>경계</dt><dd>가장 싼 차와 내 차의 총비용 차이가 5% 안쪽일 때</dd></div>
+    <div><dt>먼 길</dt><dd>차로 편도 1시간 55분이 넘으면 비용과 상관없이 대중교통을 권합니다.<small>위의 대중교통 조건에 맞을 때만입니다.</small></dd></div>
+    <div><dt>이사</dt><dd>권하는 것으로 다녀도 하루 왕복 3시간이 넘으면 함께 권합니다.</dd></div>
+    <div><dt>차 시간</dt><dd>월~금 8시 출근, 18시 퇴근 예상 시간의 평균입니다(카카오모빌리티).</dd></div>
+    <div><dt>색</dt><dd><span class="keys2"><span><i style="--c:var(--home)"></i>권함, 덜 듦</span><span><i style="--c:var(--train)"></i>대중교통</span><span><i style="--c:var(--out)"></i>가는 길에 멈춤</span><span><i style="--c:var(--err)"></i>돌아오는 길에 멈춤</span><span><i style="--c:#dde3df"></i>비교 기준</span></span></dd></div>
   </dl></div>
   <div role="tabpanel" id="hp5" aria-labelledby="hw5" hidden><dl>
-    <div><dt>한 달 출근일</dt><dd>기본값 19일. 2027년 주 5일제 업무일 246일에서 휴가 20일을 빼고 12로 나눈 값(18.8일)</dd></div>
-    <div><dt>보내는 곳</dt><dd>길찾기는 카카오, 기온은 약 10km 단위로 Open-Meteo. 배경 지도를 받을 때 OpenStreetMap이 대략의 지역을 알 수 있음</dd></div>
-    <div><dt>저장</dt><dd>“결과 저장”을 누른 결과만 이 브라우저에, 많아야 10개. 첫 화면에서 지울 수 있음</dd></div>
+    <div><dt>한 달 출근일</dt><dd>기본값은 19일입니다.<small>2027년 주 5일제 업무일 246일에서 휴가 20일을 빼고 12로 나눈 값(18.8일)입니다.</small></dd></div>
+    <div><dt>보내는 곳</dt><dd>길찾기는 카카오, 기온은 약 10km 단위로 Open-Meteo에 보냅니다.<small>배경 지도를 받을 때 OpenStreetMap이 대략의 지역을 알 수 있습니다.</small></dd></div>
+    <div><dt>저장</dt><dd>“결과 저장”을 누른 결과만 이 브라우저에, 많아야 10개 남습니다.<small>첫 화면에서 지울 수 있습니다.</small></dd></div>
   </dl></div>
 </dialog>
 <div id="past-bg"></div>

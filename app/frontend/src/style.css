@@ -4458,3 +4458,108 @@ gen-rank {
 :root:has(body.intro) {
   scrollbar-gutter: stable;
 }
+
+/* 계산 방법: 제목은 가운데. 탭 여섯 개를 한자리에 겹쳐 두어, 가장 긴 탭에 맞춘 크기 그대로 스크롤 없이 바뀐다 */
+#how {
+  width: min(880px,calc(100vw - 24px));
+  max-height: none;
+}
+
+#how[open] {
+  height: fit-content;
+  max-height: calc(100dvh - 24px);
+}
+
+#how form {
+  position: relative;
+  justify-content: center;
+  min-height: 62px;
+  padding: 10px 0 4px;
+}
+
+#how form button {
+  position: absolute;
+  right: 0;
+}
+
+#how [role=tabpanel] {
+  grid-area: 3/1;
+}
+
+#how [role=tabpanel][hidden] {
+  display: block !important;
+  visibility: hidden;
+}
+
+#how dl {
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+#how dl div {
+  align-items: center;
+  padding: 7px 0;
+  border-color: var(--line);
+}
+
+#how dt {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+#how dd small {
+  display: block;
+  margin: 1px 0 0;
+  font-size: 13px;
+  color: var(--dim);
+}
+
+.keys2 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+}
+
+.keys2 i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  border-radius: 3px;
+  background: var(--c);
+  vertical-align: -1px;
+}
+
+@media (max-width:700px) {
+  #how {
+    padding: 0 14px 10px;
+  }
+
+  #how[open] {
+    max-height: calc(100dvh - 12px);
+  }
+
+  #how form {
+    min-height: 52px;
+    padding: 6px 0 0;
+  }
+
+  #how-t button {
+    min-height: 38px;
+  }
+
+  #how dl {
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  #how dl div {
+    grid-template-columns: 4.9em minmax(0,1fr);
+    gap: 8px;
+    padding: 5px 0;
+  }
+
+  #how dd small {
+    font-size: 12.5px;
+  }
+}
