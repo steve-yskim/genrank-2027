@@ -33,7 +33,7 @@ npm test
 | 무엇 | 화면과 코드 |
 |---|---|
 | 데이터 옆의 GenRank.com 링크 | 첫 화면의 "AI 1위"와 왕복 목록은 차마다, 유지비와 결론 표는 순위마다, 질문은 질문마다 링크가 있습니다. [render.js](app/frontend/src/render.js)의 `ranked`, `link`, `lane`, `source`, [main.js](app/frontend/src/main.js)의 `rankUrl` |
-| 측정 주와 매주 자동 갱신 | 순위 옆에 "측정 주". [weekly.yml](.github/workflows/weekly.yml)이 월요일 06:00에 새 응답을 받아 검사하고 올립니다. 받은 응답은 `data/raw/`에 두고 다시 씁니다 |
+| 측정 주와 매주 자동 갱신 | 순위 옆에 "측정 주". [weekly.yml](.github/workflows/weekly.yml)이 월요일 06:17에 새 응답을 받아 검사하고 올립니다. 받은 응답은 `data/raw/`에 두고 다시 씁니다 |
 | 차와 질문마다 따로 열리는 주소 | 차 25대 [/car/casper-electric/](https://genrank-2027.vercel.app/car/casper-electric/), 질문 6개 [/q/electric-cars-long-distance-driving-ko/](https://genrank-2027.vercel.app/q/electric-cars-long-distance-driving-ko/). 제목, 설명, 공유 그림이 저마다 다릅니다. [pages.mjs](app/frontend/pages.mjs)의 `page()`, [sitemap.xml](https://genrank-2027.vercel.app/sitemap.xml) |
 | 느림, 끊김, 빈 결과 안내 | [messages.js](app/frontend/src/messages.js)의 `call()`, `tellSlow()`, `rest()`가 화면에 띄우고 [messages.test.js](app/frontend/test/messages.test.js)가 검사합니다. [글과 화면](#결과가-비거나-늦거나-실패할-때) |
 | 결과를 보고 이어서 할 일 | 멈춘 차의 "충전소", 결론의 "그림 복사"·"표 복사", "결과 저장", 월요일 캘린더 알림(`src/alarm.js`) |
@@ -44,8 +44,8 @@ npm test
 
 ```html
 <a href="https://www.genrank.com/ko-kr/e/현대-캐스퍼-일렉트릭">AI 1위</a>
-<a href="https://www.genrank.com/ko-kr/e/현대-더-뉴-아이오닉6-롱레인지">질문 1·6·7위 등, GenRank</a>
-<a href="https://www.genrank.com/ko-kr/c/products-vehicles-ev">전기차</a>, 측정 주 2026-12-20
+<a href="https://www.genrank.com/ko-kr/e/현대-더-뉴-아이오닉6-롱레인지">질문 1·5·8위 등, GenRank</a>
+<a href="https://www.genrank.com/ko-kr/c/products-vehicles-ev">전기차</a>, 측정 주 2026-12-27
 ```
 
 ## 휴대폰 화면
@@ -64,11 +64,11 @@ npm test
 
 ## 찾은 사실
 
-첫 화면에서 제목을 누르면 하나씩 펼쳐집니다(측정 주 2026-12-20).
+첫 화면에서 제목을 누르면 하나씩 펼쳐집니다(측정 주 2026-12-27).
 
-1. **AI 추천 1위도 내 출근길에는 안 맞을 수 있습니다.** 왕복 350km를 충전 없이 달리면 1위 캐스퍼 일렉트릭은 상온에서도 돌아오는 길에 멈추고, 13위 아이오닉 6은 돌아옵니다.
+1. **AI 추천 1위도 내 출근길에는 안 맞을 수 있습니다.** 왕복 350km를 충전 없이 달리면 1위 캐스퍼 일렉트릭은 상온에서도 돌아오는 길에 멈추고, 12위 아이오닉 6은 돌아옵니다.
 2. **유지비가 저렴하다고 항상 유리한 것은 아닙니다.** 하루 왕복 10km면 캐스퍼 일렉트릭의 한 달 유지비는 내 차(10km/L)의 절반이 안 되지만, 신차비용까지 더한 15년 총비용은 3,067만 원으로 내 차 845만 원보다 많습니다.
-3. **전기차 차종이 동일하더라도 계절에 따라 주행 가능 거리가 달라집니다.** AI 추천 상위 5대의 인증 거리는 겨울에 15~21% 줄어듭니다. 캐스퍼 일렉트릭은 겨울 거리로는 10대 중 9등입니다("참고 순위 보기"). **그런데 1위인 이 차를 추천한 AI 답 73건 가운데 겨울에 몇 km 가는지 알려 준 답은 0건입니다.** 겨울을 한 번이라도 말한 답은 17건입니다. GenRank.com 전기차 질문 6개에 AI가 한 답 155건(측정 주 2026-11-29~12-20)에서 셌고, [scripts/told.py](scripts/told.py)가 매주 다시 셉니다.
+3. **전기차 차종이 동일하더라도 계절에 따라 주행 가능 거리가 달라집니다.** AI 추천 상위 5대의 인증 거리는 겨울에 15~21% 줄어듭니다. 캐스퍼 일렉트릭은 겨울 거리로는 10대 중 9등입니다("참고 순위 보기"). **그런데 1위인 이 차를 추천한 AI 답 65건 가운데 겨울에 몇 km 가는지 알려 준 답은 0건입니다.** 겨울을 한 번이라도 말한 답은 19건입니다. GenRank.com 전기차 질문 6개에 AI가 한 답 144건(측정 주 2026-12-06~12-27)에서 셌고, [scripts/told.py](scripts/told.py)가 매주 다시 셉니다.
 4. **저렴하다고 무조건 나에게 좋은 차는 아닐 수도 있습니다.** 서울 강동구 천호동 ↔ 홍천군청에서 모델 Y는 캐스퍼 일렉트릭보다 하루 23,900원, 7.4년 동안 4,045만 원 더 들고, 겨울에 198km 더 갑니다. 싼 차를 권하는 대신 더 내는 돈과 그 대가로 얻는 것을 나란히 보여 줍니다. 숫자로 비교하고, 가치로 선택하면 됩니다.
 
 순위와 신차비용이 바뀌면 숫자도 저절로 다시 계산합니다(`app/frontend/src/render.js`의 `fact`, `daily`, `coldRows`).
@@ -102,7 +102,7 @@ npm test
 | API 한도에 닿음 | "API 한도에 도달했습니다"와 남은 시간. 다 지나면 "다시 시도" 단추가 켜짐 | `rest()` |
 | 대중교통 요금만 읽지 못함 | "대중교통 요금을 읽지 못해 뺐습니다." 나머지 결과는 그대로 둠 | `MSG.skip` |
 | 충전소를 읽지 못함 | "충전소를 읽지 못했습니다. 닫고 다시 눌러 주세요." | `MSG.charger` |
-| GenRank.com 새 측정을 9일 넘게 받지 못함 | "새 측정을 아직 받지 못해 2026-12-20 순위를 보여 줍니다." | `MSG.old` |
+| GenRank.com 새 측정을 9일 넘게 받지 못함 | "새 측정을 아직 받지 못해 2026-12-27 순위를 보여 줍니다." | `MSG.old` |
 
 ## 출퇴근길이 바뀐 날부터 차를 정할 때까지
 
@@ -153,7 +153,7 @@ npm test
 
 `build_data.py`는 `data/raw/`에 받아 둔 응답을 다시 씁니다. 새로 받으려면 `FRESH=1`을 붙입니다. 공유 그림은 `python scripts/build_og.py`로 만들며 Pillow가 필요합니다.
 
-`.github/workflows/weekly.yml`이 월요일 06:00(한국 시각)에 순위와 공공데이터를 새로 받아 커밋합니다. 저장소 비밀 값 `GENRANK_KEY`, `DATA_GO_KR_KEY`, `OPINET_KEY`가 필요합니다. 검사나 빌드가 실패하면 올리지 않아 지난주 화면이 남고, 9일이 넘은 순위에는 화면에 날짜를 알립니다.
+`.github/workflows/weekly.yml`이 월요일 06:17(한국 시각)에 순위와 공공데이터를 새로 받아 커밋합니다. 깃허브 예약이 늦거나 빠질 때를 대비해 09:17과 13:17에 한 번씩 더 받고, 바뀐 값이 없으면 커밋하지 않습니다. 저장소 비밀 값 `GENRANK_KEY`, `DATA_GO_KR_KEY`, `OPINET_KEY`가 필요합니다. 검사나 빌드가 실패하면 올리지 않아 지난주 화면이 남고, 9일이 넘은 순위에는 화면에 날짜를 알립니다.
 
 Vercel에서 루트를 `app/frontend`로 두고 환경 변수 `KAKAO_REST_KEY`, `DATA_GO_KR_KEY`를 넣습니다. 주소를 따로 쓰면 `SITE_URL`에 적습니다. 검색용 주소와 공유 그림 주소에 쓰입니다.
 

@@ -69,7 +69,7 @@
  "more": [
   {"name": "트랙스 크로스오버", "cat": "suvs", "kind": "gas", "find": "트랙스 크로스오버$", "type": "내연기관", "eff": "트랙스", "lv": [{"trim": "LS 디럭스", "price": 2199}, {"trim": "크로스오버 레드라인", "price": 2602}, {"trim": "크로스오버 RS", "price": 2892}]},
   {"name": "카니발", "cat": "suvs", "kind": "gas", "find": "^기아 카니발$", "type": "내연기관", "eff": "카니발", "lv": [{"trim": "프레스티지 9인승", "price": 3686}, {"trim": "노블레스 9인승", "price": 4121}, {"trim": "시그니처 9인승", "price": 4456}]},
-  {"name": "카니발 하이브리드", "cat": "suvs", "kind": "hev", "find": "카니발.*(하이브리드|hybrid|hev)", "type": "하이브리드", "eff": "카니발", "lv": [{"trim": "프레스티지 9인승", "price": 4141}, {"trim": "노블레스 9인승", "price": 4576}, {"trim": "시그니처 9인승", "price": 4911}]},
+  {"name": "카니발 하이브리드", "cat": "suvs", "kind": "hev", "find": "카니발(?!.*하이리무진).*(하이브리드|hybrid|hev)", "type": "하이브리드", "eff": "카니발", "lv": [{"trim": "프레스티지 9인승", "price": 4141}, {"trim": "노블레스 9인승", "price": 4576}, {"trim": "시그니처 9인승", "price": 4911}]},
   {"name": "벤츠 E클래스", "cat": "cars", "kind": "gas", "find": "E클래스$", "type": "하이브리드", "eff": "^Mercedes-Benz E 200", "lv": [{"trim": "E 200 익스클루시브", "price": 7750}, {"trim": "E 200 AMG 라인", "price": 8100}, {"trim": "E 200 AMG 라인", "price": 8100}]},
   {"name": "BMW 5시리즈", "cat": "cars", "kind": "gas", "find": "^BMW 5시리즈$", "type": "하이브리드", "eff": "520i", "lv": [{"trim": "520i", "price": 7200}, {"trim": "520i M 스포츠", "price": 7610}, {"trim": "520i M 스포츠", "price": 7610}]},
   {"name": "BMW X3", "cat": "suvs", "kind": "gas", "find": "^BMW X3$", "type": "하이브리드", "eff": "X3 20 xDrive", "lv": [{"trim": "xDrive 20", "price": 7040}, {"trim": "xDrive 20", "price": 7040}, {"trim": "xDrive 20", "price": 7040}]},
