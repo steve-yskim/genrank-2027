@@ -3,6 +3,7 @@ GenRank 전기차 순위 앞쪽 몇 대에 인증 거리와 표시연비를 붙�
 import collections, datetime, json, math, re, statistics, sys, urllib.request
 from fetch_genrank import RAW, ROOT, env, get
 from fetch_public import ev_all, fuel_all
+from told import check, count
 
 sys.stdout.reconfigure(encoding="utf-8")
 SHOW = 10
@@ -97,13 +98,14 @@ for e in rank["rankings"]:
 # 질문 하나의 순위는 API에 없어 GenRank 방법론 3.2의 식으로 계산한다: 가중치 / (1 + log10(순위))의 4주 평균.
 # 질문 점수를 모두 더하면 전기차 순위의 점수가 되므로 그 값과 맞춰 본다
 # 같은 식을 한 주 앞으로 옮기면 지난주 순위가 된다
-lists, total = [], collections.Counter()
+lists, total, said = [], collections.Counter(), []  # said: 최근 4주의 답 (주, 글, 추천한 이름들)
 for r in res:
     slug, W, score, ent = r["question"]["slug"], {m["model_id"]: m["weight"] for m in r["models"]}, collections.Counter(), {}
     last = collections.Counter()
     for i in range(5):
         w = str(datetime.date.fromisoformat(r["week_start"]) - datetime.timedelta(7 * i))
         for x in get(f"q_{slug}_{w}", f"questions/{slug}/results", week=w)["responses"]:
+            if i < 4 and x["status"] == "ok" and x["response_text"]: said.append((w, x["response_text"], [e["name"] for e in x["entities"] or [] if e["role"] == "answer"]))
             for e in x["entities"] or []:
                 ent[e["id"]] = e
                 if not e["rank"]: continue
@@ -123,6 +125,10 @@ for r in res:
     print(text[slug], [(c["rank"], c["name"]) for c in lc], "| 자료 없음", [(g["rank"], g["full"]) for g in lg if "same" not in g])
 off = [(e["name"], e["score"], round(total[e["id"]], 1)) for e in rank["rankings"][:30] if abs(e["score"] - total[e["id"]]) > .2]
 print("전기차 순위 앞 30개 가운데 점수가 다른 이름", off)
+# 종합 1위 차를 추천한 답 가운데 그 차의 겨울 거리를 km로 알려 준 답
+print(check()); top = next(m for m in EV if m[0] == cars[0]["name"])
+told = {"key": cars[0]["key"], "from": min(w for w, *_ in said), "to": max(w for w, *_ in said), **count([(t, names) for _, t, names in said], top[1], [m[1] for m in EV if m is not top])}
+print("AI 답에서 센 값", told)
 every = list({c["key"]: c for l in [{"cars": cars}, *lists] for c in reversed(l["cars"])}.values())
 every = cars + [c for c in every if c["key"] not in {x["key"] for x in cars}]
 fuel = []
@@ -157,7 +163,7 @@ try:
 except Exception as e:
     print("기름값을 못 받아 지난 값을 씀:", type(e).__name__); old = json.loads(OUT.read_text(encoding="utf-8"))["price"]; price = {k: old[k] for k in ("gas", "gasDate")}
 if len(cars) < SHOW or not n: sys.exit(f"자료가 모자라 고치지 않음: 차 {len(cars)}대, 답변 {n}개")
-out = {"week": rank["week_start"], "built": datetime.date.today().isoformat(), "total": rank["total"], "answers": n, "winter": winter, "questions": Q,
+out = {"week": rank["week_start"], "built": datetime.date.today().isoformat(), "total": rank["total"], "answers": n, "winter": winter, "told": told, "questions": Q,
        "price": {**price, "slow": 295, "fast": 393.1, "checked": PRICES["checked"]}, "cars": cars, "gaps": gaps, "lists": lists, "fuel": fuel}
 OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 print(out["week"], "답변", n, "겨울 언급", winter, "| 앞쪽에서 빠진 이름", skipped[:8])

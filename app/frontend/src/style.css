@@ -3279,6 +3279,18 @@ details:not([open])>.deep {
   color: #fff;
 }
 
+/* AI 답에서 센 값과 그 출처 */
+.show .told {
+  margin-top: 6px;
+}
+
+.show .told small {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  color: #c6cfca;
+}
+
 /* 계산에 쓴 가정은 맨 아래 오른쪽에 한 번에 적는다 */
 .show .given {
   text-align: right;

@@ -22,6 +22,17 @@ export function few(l) {
   return big ? [...a, big] : l.slice(0, 3)
 }
 const hm = s => +String(s).slice(8, 10) * 60 + +String(s).slice(10, 12)
+// 열차 시간표 서버는 같은 질문에도 가끔 내용 없이 UNKNOWN_ERROR만 준다. 곧 다시 물으면 답이 온다. 몰아 불러 막히면(429) 조금 더 기다려 한 번만 다시 묻는다
+export async function again(ask, tries = 6, gap = 200) {
+  for (let i = 1, held = false; ; i++) {
+    try { const j = await ask(); if (j.response?.body) return j } catch (e) {
+      if (e.code !== 'quota' || held) throw e
+      held = true; await new Promise(r => setTimeout(r, gap * 6)); continue
+    }
+    if (i >= tries) throw new Fail('upstream_format')
+    await new Promise(r => setTimeout(r, gap))
+  }
+}
 // 공공데이터인 열차 시간표만 서버가 도는 동안 다시 쓴다. 카카오 결과는 담지 않는다
 const seen = new Map()
 async function items(dep, arr, date) {
@@ -30,9 +41,7 @@ async function items(dep, arr, date) {
   const key = process.env.DATA_GO_KR_KEY
   if (!key) throw new Fail('no_key', 500)
   const q = new URLSearchParams({ serviceKey: decodeURIComponent(key), _type: 'json', depPlaceId: ID[dep], arrPlaceId: ID[arr], depPlandTime: date, numOfRows: '200' })
-  const ask = () => fetchJson(TAGO + '?' + q)
-  const j = await ask().catch(async e => { if (e.code !== 'quota') throw e; await new Promise(r => setTimeout(r, 1200)); return ask() })
-  if (!j.response?.body) throw new Fail('upstream_format')
+  const j = await again(() => fetchJson(TAGO + '?' + q))
   const i = j.response.body.items?.item, l = (Array.isArray(i) ? i : i ? [i] : []).filter(t => +t.adultcharge > 0)
   if (seen.size > 2000) seen.clear()
   seen.set(k, l)

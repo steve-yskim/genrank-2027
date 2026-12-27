@@ -247,8 +247,8 @@ function ranking() {
   // 질문을 자동으로 두면 종합 순위의 차도 함께 견준다. 편도 100km 앞뒤에서 질문이 바뀌어도 결론이 뒤집히지 않는다
   const more = ask.value || !list.slug ? [] : data.cars.filter(c => !cars.some(x => x.key === c.key)).map(c => ({ c, i: -1 }))
   const pool = [...cars.map((c, i) => ({ c, i })), ...more].map(({ c, i }) => { const x = pickLv(c); return { c: x, i, j: judge(x, route.go.km, route.back.km, opt()) } }), can = pool.filter(({ j }) => j.state === 'back'), evs = can.filter(r => r.c.price).map(r => make(r.c, 'ev', r.i, r.j)), ev = by(evs)
-  // 휘발유와 하이브리드는 GenRank 순위가 앞선 세 대씩만 결론에 견준다. 값만 싼 작은 차가 늘 이기지 않게 한다
-  const all = Object.fromEntries(['hev', 'gas'].map(k => [k, data.fuel.filter(f => f.kind === k).map(c => make(pickLv(c), k))])), hev = by(all.hev.slice(0, 3)), gas = by(all.gas.slice(0, 3))
+  // 휘발유와 하이브리드는 승용차와 SUV마다 GenRank 순위가 앞선 세 대씩만 결론에 견준다. 순위가 낮고 값만 싼 차가 이기지 않게 한다
+  const all = Object.fromEntries(['hev', 'gas'].map(k => [k, data.fuel.filter(f => f.kind === k).map(c => make(pickLv(c), k))])), front = a => by(['cars', 'suvs'].flatMap(g => a.filter(r => r.g === g).slice(0, 3))), hev = front(all.hev), gas = front(all.gas)
   const fresh = anew(), next = all.gas.find(r => r.g === 'cars') ?? all.gas[0], old = run(num('now', 10, 3, 40), P.gas, num('cc', 1598), Math.round(num('mile', 10) / AGE))
   const now = { now: 1, run: old, more: Math.round(total() * d * 12 * years / 1e4), cost: burden(trade(), old, years) }
   // 대중교통: 카카오에 요금이 있으면 지하철·버스, 없는 먼 길은 기차
@@ -263,7 +263,7 @@ function ranking() {
   // 차가 없는 사람은 지금 대중교통으로 다닌다고 보고 그것을 기준으로 견준다. 다닐 만한 대중교통이 없으면 GenRank 순위가 가장 앞선 휘발유 승용차가 기준이다
   const ref = !fresh ? now : handy(ride, min) ? ride : next
   for (const r of [...evs, ...all.hev, ...all.gas]) r.years = extra({ net: r.net, run: r.full }, !fresh ? { net: trade(), run: old } : ref.t ? { net: 0, run: ref.cost } : { net: ref.net, run: ref.full }) // 곧 끝나는 통행료 할인은 본전 계산에 넣지 않는다
-  const top = evs.find(r => r.i === pickd), kind = document.querySelector('[name=kind]:checked').value, each = ['cars', 'suvs'].flatMap(g => [hev, gas].map(a => a.find(r => r.g === g))) // 전체에는 승용차와 SUV의 하이브리드와 휘발유차를 하나씩
+  const top = evs.find(r => r.i === pickd), kind = document.querySelector('[name=kind]:checked').value, each = ['cars', 'suvs'].flatMap(g => [all.hev, all.gas].map(a => by(a).find(r => r.g === g))) // 전체에는 승용차와 SUV의 하이브리드와 휘발유차를 총비용이 가장 적은 것으로 하나씩. 탭을 바꿔도 그 탭의 가장 싼 차가 전체에 있다
   const rows = by([...new Set([...(kind === 'all' ? [...evs.slice(0, 5), ev[0], ev.find(r => r.late >= 0), ...each] : kind === 'ev' ? ev : [...all.hev, ...all.gas].filter(r => inTab(r, kind))), ride, ref])].filter(Boolean))
   const end = decide({ now: fresh ? Infinity : now.cost, train: ride, cars: [...ev.filter(r => r.late >= 0), ...hev, ...gas], min })
   if (ref.t && end.pick === 'both' && ref.cost < end.best.cost) end.pick = 'train' // 이미 대중교통으로 다니는 사람에게 돈이 더 드는 차를 함께 권하지 않는다
@@ -423,7 +423,7 @@ function costs() {
   if (one && R.pick !== 'wait' && !chosen(one, R)) $('#end-h').prepend('그러나, ')
   $('#bars').innerHTML = bars.map(r => { const [a, b] = label(r, R); return `<li class="${r.t ? 't' : r.now ? 'now' : r.k}${r === one ? ' best' : ''}"${r === R.ref ? ' data-ref' : ''}><div><b>${a}</b><small>${r.c ? b.replace(ranked(r).join(' '), t => `<a href="${rankUrl(r)}" title="GenRank.com ${ranked(r)[0]} 순위 보기">GenRank ${t}</a>`) : b}</small></div><div class="v"><i style="--w:${(run(r) / max).toFixed(3)}"></i><span>${won(run(r))}</span></div></li>` }).join('')
   const out = pool.length - can.length, blank = can.length - ev.length
-  $('#cost-note').textContent = `보험, 정비·수리비는 뺐습니다. ${bars.some(r => r.k === 'ev' && r.run < r.full) ? '전기차는 통행료 20% 할인(2027년 말까지)을 받은 값입니다. ' : ''}${one?.t ? '' : '초록은 유지비가 가장 적은 것입니다. '}${ok ? `파랑은 ${R.ride.name}입니다. ` : ''}${kind === 'all' ? '종류마다 몇 대만 놓았습니다. ' : ''}${kind === 'all' || kind === 'ev' ? `${out ? `왕복하지 못하는 전기차 ${out}대는 뺐습니다. ` : ''}${blank ? `신차비용을 확인하지 못한 전기차 ${blank}대도 뺐습니다. ` : ''}` : ''}${note}`.trim()
+  $('#cost-note').textContent = `보험, 정비·수리비는 뺐습니다. ${bars.some(r => r.k === 'ev' && r.run < r.full) ? '전기차는 통행료 20% 할인(2027년 말까지)을 받은 값입니다. ' : ''}${one?.t ? '' : '초록은 유지비가 가장 적은 것입니다. '}${ok ? `파랑은 ${R.ride.name}입니다. ` : ''}${kind === 'all' ? '승용차와 SUV는 휘발유와 하이브리드에서 총비용이 가장 적은 차를 하나씩 놓았습니다. ' : ''}${kind === 'all' || kind === 'ev' ? `${out ? `왕복하지 못하는 전기차 ${out}대는 뺐습니다. ` : ''}${blank ? `신차비용을 확인하지 못한 전기차 ${blank}대도 뺐습니다. ` : ''}` : ''}${note}`.trim()
 }
 // 차 종류 고르기는 두 탭이 함께 움직인다
 for (const x of document.querySelectorAll('[name=kind],[name=kind2]')) x.onchange = () => { document.querySelectorAll(`[name=kind][value=${x.value}],[name=kind2][value=${x.value}]`).forEach(y => { y.checked = true }); costs() }

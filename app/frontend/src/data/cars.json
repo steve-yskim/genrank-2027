@@ -1,9 +1,18 @@
 {
  "week": "2026-12-20",
- "built": "2026-12-26",
+ "built": "2026-12-28",
  "total": 167,
  "answers": 36,
  "winter": 5,
+ "told": {
+  "key": "casper-electric",
+  "from": "2026-11-29",
+  "to": "2026-12-20",
+  "answers": 155,
+  "pick": 73,
+  "winter": 17,
+  "km": 0
+ },
  "questions": [
   {
    "slug": "electric-cars-offer-value-money-ko",
@@ -599,8 +608,8 @@
   }
  ],
  "price": {
-  "gas": 1806.58,
-  "gasDate": "20261226",
+  "gas": 1806.09,
+  "gasDate": "20261228",
   "slow": 295,
   "fast": 393.1,
   "checked": "2026-12-26"

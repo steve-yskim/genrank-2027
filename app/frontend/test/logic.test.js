@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { DAYS, base, pair, twins, best, driveCost, farOrder, judge, legText, buyTax, carTax, posAt, reach, span, stopAt, trainCost, burden, decide, extra, fade, life, pickRide, tollCut, waiting } from '../src/logic.js'
-import { few, pickTrain, pickTransit, weekday, worth } from '../api/train.js'
+import { again, few, pickTrain, pickTransit, weekday, worth } from '../api/train.js'
 import { why } from '../api/commute.js'
 import { readFileSync } from 'node:fs'
 import { daily, fact, near } from '../src/render.js'
@@ -169,4 +169,10 @@ test('첫 화면의 생각해볼 것 네 가지', () => {
   // 하루 값은 비싼 순이고, 출근일을 모두 곱하면 총비용 차이가 된다. 값을 모르면 보이지 않는다
   const f = daily(d); assert.ok(f.cars.every((r, i) => !i || r.day <= f.cars[i - 1].day)); assert.ok(f.cars.every(r => Math.abs(r.day * DAYS * 12 * f.years - r.all) < 1))
   assert.equal(daily({ ...d, cars: d.cars.map(c => ({ ...c, lv: undefined })) }), null)
+})
+test('열차 시간표가 빈 답을 주면 다시 묻고, 끝까지 비면 실패로 알린다', async () => {
+  const good = { response: { body: { items: '' } } }, bad = { header: { resultCode: '99' } }, from = l => { let n = 0; return { ask: async () => { const x = l[Math.min(n++, l.length - 1)]; if (x instanceof Error) throw x; return x }, n: () => n } }
+  const a = from([bad, bad, good]); assert.equal(await again(a.ask, 6, 0), good); assert.equal(a.n(), 3)
+  const b = from([bad]); await assert.rejects(again(b.ask, 6, 0), { code: 'upstream_format' }); assert.equal(b.n(), 6)
+  const q = Object.assign(new Error(), { code: 'quota' }), c = from([q]); await assert.rejects(again(c.ask, 6, 0), { code: 'quota' }); assert.equal(c.n(), 2)
 })
