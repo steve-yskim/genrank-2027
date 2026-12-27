@@ -1283,6 +1283,11 @@ body:not(.intro) #intro {
   white-space: nowrap;
 }
 
+/* 예상 편도 시간: 누르면 시간 계산 창 */
+#end .took {
+  white-space: nowrap;
+}
+
 /* 결론과 비용에 함께 쓰는 내 정보. 넓은 화면에서는 왼쪽 칸에 있고, 바꾸면 바로 다시 계산한다 */
 .fields select {
   width: 100%;

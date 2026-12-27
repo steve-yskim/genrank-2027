@@ -241,16 +241,16 @@
     padding: 0;
   }
 
-  #end td:nth-child(3) small {
+  #end td:nth-child(4) small {
     display: inline;
     margin-left: 5px;
   }
 
-  #end td:nth-child(4) {
+  #end td:nth-child(5) {
     text-align: right;
   }
 
-  #end td:nth-child(4)::before {
+  #end td:nth-child(5)::before {
     content: attr(data-who) " ";
     color: var(--dim);
     font-size: 13px;
@@ -357,16 +357,16 @@
     margin-left: 1.9em;
   }
 
-  #end td:nth-child(4):has(>span:only-child)::before,
+  #end td:nth-child(5):has(>span:only-child)::before,
 #end .none {
     display: none;
   }
 
-  #end td:nth-child(3) {
+  #end td:nth-child(4) {
     white-space: nowrap;
   }
 
-  #end td:nth-child(4) small {
+  #end td:nth-child(5) small {
     display: block;
   }
 
@@ -383,7 +383,7 @@
   }
 
   /* 차값은 금액 아랫줄에. 옆의 차이 금액과 겹치지 않게 한다 */
-  #end td:nth-child(3) small {
+  #end td:nth-child(4) small {
     display: block;
     margin-left: 0;
   }
@@ -653,8 +653,26 @@
     line-height: 1.75;
   }
 
+  /* 이름 아래 설명의 오른쪽 끝에 편도 시간을 둔다 */
   #end td:first-child small {
     white-space: normal;
+    padding-right: 5.6em;
+  }
+
+  #end .took {
+    grid-area: 1/2;
+    align-self: end;
+    justify-self: end;
+    font-size: 13px;
+  }
+
+  #end .took::before {
+    content: "편도 ";
+    color: var(--dim);
+  }
+
+  #end .took small {
+    display: none;
   }
 
   #end td:first-child small:empty {
