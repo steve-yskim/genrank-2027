@@ -8,6 +8,13 @@
 
 써 보기: https://genrank-2027.vercel.app (설치와 로그인 없음, 휴대폰에서도 됩니다)
 
+AI 추천 순위에 내 출퇴근길을 넣어 보고 알게 된 것입니다.
+
+- **1위 차를 추천한 AI 답 65건 가운데 겨울에 몇 km 가는지 알려 준 답은 0건입니다.** 한 번 충전으로 가는 인증 거리는 상온 320km에서 겨울 255km로 줄어듭니다.
+- **1위 차는 출퇴근길 132곳 가운데 129곳을 겨울에도 왕복하지만, 그 차로 바꾸는 편이 나은 길은 15곳입니다.** 51곳은 대중교통이나 기차가 나았습니다.
+
+센 방법은 [찾은 사실](#찾은-사실)에 있습니다.
+
 ## 쓴 GenRank.com API와 실행
 
 순위, 질문, AI 답은 코드에 적어 두지 않고 모두 API 응답에서 만듭니다. [scripts/build_data.py](scripts/build_data.py)가 [fetch_genrank.py](scripts/fetch_genrank.py)의 `get()`으로 받아 `app/frontend/src/data/cars.json`을 만들고, 첫 HTML(`src/render.js`의 `shell`)과 화면(`src/main.js`의 `import data`)이 이 파일을 읽습니다.
@@ -28,6 +35,8 @@ npm run dev                     # http://localhost:5173
 npm test
 ```
 
+앱 서버의 경로는 일곱 개이고 모두 `POST`입니다([app/frontend/api/](app/frontend/api/)): `/api/search` 장소, `/api/commute` 길, `/api/rush` 출퇴근 시간대, `/api/train` 열차, `/api/chargers` 충전소, `/api/regions` 지나는 지역, `/api/weather` 최저 기온.
+
 ## 어디서 확인하나
 
 | 무엇 | 화면과 코드 |
@@ -36,8 +45,7 @@ npm test
 | 측정 주와 매주 자동 갱신 | 순위 옆에 "측정 주". [weekly.yml](.github/workflows/weekly.yml)이 월요일 06:17에 새 응답을 받아 검사하고 올립니다. 받은 응답은 `data/raw/`에 두고 다시 씁니다 |
 | 차, 분류, 질문마다 따로 열리는 주소 | 분류 3개 [/c/ev/](https://genrank-2027.vercel.app/c/ev/), [/c/cars/](https://genrank-2027.vercel.app/c/cars/), [/c/suvs/](https://genrank-2027.vercel.app/c/suvs/)(순위 옆에 왕복 거리별 총비용), 차 25대 [/car/casper-electric/](https://genrank-2027.vercel.app/car/casper-electric/), 질문 6개 [/q/electric-cars-long-distance-driving-ko/](https://genrank-2027.vercel.app/q/electric-cars-long-distance-driving-ko/). 제목, 설명, 공유 그림이 저마다 다릅니다. [pages.mjs](app/frontend/pages.mjs)의 `page()`, [sitemap.xml](https://genrank-2027.vercel.app/sitemap.xml) |
 | 느림, 끊김, 빈 결과 안내 | [messages.js](app/frontend/src/messages.js)의 `call()`, `tellSlow()`, `rest()`가 화면에 띄우고 [messages.test.js](app/frontend/test/messages.test.js)가 검사합니다. [글과 화면](#결과가-비거나-늦거나-실패할-때) |
-| 결과를 보고 이어서 할 일 | 멈춘 차의 "충전소", 결론의 "그림 복사"·"표 복사", "결과 저장", 월요일 캘린더 알림(`src/alarm.js`) |
-| 다시 열 이유 | 저장한 길을 다시 열면 바뀐 순위를 알려 줍니다. 이사 갈 집마다 결과를 저장해 견줍니다 |
+| 결과를 보고 이어서 할 일, 다시 열 이유 | [아래 표](#결과를-본-다음) |
 | 함께 엮은 데이터 | 전기차 인증 주행거리, 표시연비, 열차 시간, 기름값, 길찾기, 대중교통, 최저 기온 |
 
 순위 옆 링크는 첫 HTML에 이렇게 들어 있습니다(주소의 한글을 풀고 title은 뺌).
@@ -48,11 +56,23 @@ npm test
 <a href="https://www.genrank.com/ko-kr/c/products-vehicles-ev">전기차</a>, 측정 주 2026-12-27
 ```
 
+## 결과를 본 다음
+
+차는 하루에 정하지 않습니다. 이사 갈 집을 보러 다니고, 가족과 의논하고, 그 사이 순위도 매주 바뀝니다. 그래서 결론 다음에 할 일을 같은 화면에서 이어서 합니다.
+
+| 이럴 때 | 화면에서 이어서 하는 일 | 코드 |
+|---|---|---|
+| 마음에 둔 전기차가 멈춤 | "충전소"로 멈춘 곳에서 가까운 충전소를 찾고, "직장에서도 충전"을 켜 다시 계산 | `main.js`의 `#dlg` |
+| 대중교통이나 기차가 나음 | 시간을 눌러 요일별 예상 시간과 타는 구간을 봄 | `main.js`의 `#calc` |
+| 이사 갈 집이 여러 곳 | "결과 저장"으로 집마다 남기고 "지난 결과"에서 견줌 | `main.js`의 `#keep` |
+| 가족과 의논 | "그림 복사", "표 복사"로 결론을 메신저나 표 계산 프로그램에 붙여 넣음 | `src/copy.js` |
+| 아직 정하지 못함 | "내 길 저장·알림"이 월요일 캘린더 알림을 넣고, 다시 열면 저장한 뒤 바뀐 순위를 보여 줌 | `src/alarm.js`, `main.js`의 `#i-news` |
+
 ## 휴대폰 화면
 
 ![휴대폰 첫 화면: 320×568, 390×844, 430×932](docs/phones.png)
 
-고속도로 표지판에서 색을 가져왔습니다. 초록은 돌아오는 차와 권하는 답, 빨강은 멈춘 차에 쓰고, 글꼴은 Pretendard, 본문은 16px입니다. 폭 700px 이하에서는 한 줄로 세우고 집·직장 칸을 맨 위에 둡니다. 내리지 않아도 "결과 보기"가 보이고, 자주 쓰는 단추 셋은 엄지가 닿는 맨 아래에 붙습니다. 규칙은 [phone.css](app/frontend/src/phone.css) 한 파일에 있습니다.
+출퇴근길을 다루는 앱이라 고속도로 표지판에서 색을 가져왔습니다. 초록은 돌아오는 차와 권하는 답, 빨강은 멈춘 차에만 써서 글을 읽기 전에도 구분됩니다. 결과는 표보다 먼저, 차가 길을 달리다 멈추는 그림으로 답하고 세부 숫자는 누르면 펼칩니다. 폭 700px 이하에서는 한 줄로 세우고 집·직장 칸을 맨 위에 두어, 내리지 않아도 "결과 보기"가 보입니다. 자주 쓰는 단추 셋은 엄지가 닿는 맨 아래에 붙습니다. 글꼴은 Pretendard, 본문은 16px입니다. 규칙은 [phone.css](app/frontend/src/phone.css) 한 파일에 있습니다.
 
 | 화면 크기 | 옆으로 넘침 | 집·직장 칸 | "결과 보기" | 결과의 아래 단추 줄 |
 |---|---|---|---|---|

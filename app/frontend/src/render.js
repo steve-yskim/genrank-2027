@@ -114,5 +114,5 @@ export const shell = d => ({
   long: esc(d.lists.find(l => l.slug === LONG)?.text ?? ''), moves: moves(d.cars).slice(0, 6).join(', ') || '지난주와 같음',
   // 순위에서 번호가 비는 까닭
   gaps: d.gaps.map(g => `${g.rank}위 ${esc(g.full)}: ${g.same ? `${g.same}위 ${esc(d.cars.find(c => c.rank === g.same).full)}의 트림이라 한 줄로 합침` : '국내 인증 거리 자료와 잇지 못해 뺌'}. `).join(''),
-  fact: fact(d), cold: coldRows(d.cars, d.gaps), week: esc(d.week), priced: esc(d.price.checked), n: d.cars.length,
+  fact: fact(d), cold: coldRows(d.cars, d.gaps), week: esc(d.week), top: d.cars.slice(0, 3).map(c => ranked(c, `${c.rank}위 ${esc(c.name)}`)).join(', '), priced: esc(d.price.checked), n: d.cars.length,
 })

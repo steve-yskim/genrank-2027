@@ -1,4 +1,6 @@
 // 화면의 동작. 순위, 질문, 측정 주는 모두 cars.json에서 온다. cars.json은 scripts/build_data.py가 GenRank.com API 응답으로 만든다
+// 결과 뒤에 이어서 할 일: 멈춘 차의 충전소(#dlg), 총비용·시간의 세부 내역(#calc), 그림·표 복사(copy.js), 결과 저장과 지난 결과(#keep), 저장한 길의 월요일 알림(alarm.js)
+// 다시 열면: 저장한 길(KEEP)을 채워 두고, 저장한 뒤 바뀐 순위를 보여 준다(#i-news)
 import data from './data/cars.json'
 import { AGE, base, best, burden, buyTax, carTax, CLOSE, COLD, DAYS, decide, driveCost, eun, evCut, extra, fade, FARMIN, farOrder, handy, judge, legText, life, LIFE, pair, pickRide, posAt, ro, span, tollCut, town, trainCost, twins, waiting } from './logic.js'
 import { watchBrand } from './brand.js'
