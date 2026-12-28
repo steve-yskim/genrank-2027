@@ -2,7 +2,7 @@
 
 > GenRank.com AI 추천 1위 차량, 내 출근길에서도 1위일까?
 
-갑작스러운 발령으로 직장이 멀어지거나 결혼으로 이사를 가면, 출퇴근길이 바뀌고 차를 새로 사야 할 때가 있습니다. AI에게 물으면 누구에게나 같은 순위를 알려 주지만 집과 직장은 저마다 다릅니다. 차바꾸까는 GenRank.com AI 추천에 공공·교통 데이터를 더하여, 바뀐 출퇴근길에 맞는 **판단의 기준**을 제시합니다.
+갑작스러운 발령으로 직장이 멀어지거나 결혼으로 이사를 가면, 출퇴근길이 바뀌고 차를 새로 사야 할 때가 있습니다. AI에게 물으면 누구에게나 같은 순위를 알려 주지만 집과 직장은 저마다 다릅니다. 차바꾸까는 [GenRank.com](https://www.genrank.com/ko-kr) AI 추천에 공공·교통 데이터를 더하여, 바뀐 출퇴근길에 맞는 **판단의 기준**을 제시합니다.
 
 집과 직장을 넣으면 추천받은 전기차가 겨울에도 충전 없이 왕복하는지, 한 달 유지비와 총비용은 얼마인지 견주어 신차, 타던 차, 대중교통, 이사 가운데 나은 쪽을 알려 줍니다.
 
@@ -15,7 +15,11 @@ AI 추천 순위에 내 출퇴근길을 넣어 보고 알게 된 것입니다.
 
 센 방법은 [찾은 사실](#찾은-사실)에 있습니다.
 
-## 쓴 GenRank.com API와 실행
+## GenRank.com 연결
+
+```
+GenRank.com API v2 → scripts/build_data.py → cars.json → 화면의 순위·질문·AI 답 → 누르면 GenRank.com의 그 차·분류·질문 페이지
+```
 
 순위, 질문, AI 답은 코드에 적어 두지 않고 모두 API 응답에서 만듭니다. [scripts/build_data.py](scripts/build_data.py)가 [fetch_genrank.py](scripts/fetch_genrank.py)의 `get()`으로 받아 `app/frontend/src/data/cars.json`을 만들고, 첫 HTML(`src/render.js`의 `shell`)과 화면(`src/main.js`의 `import data`)이 이 파일을 읽습니다.
 
@@ -25,6 +29,15 @@ AI 추천 순위에 내 출퇴근길을 넣어 보고 알게 된 것입니다.
 | `GET /api/v2/categories/{key}/questions` | "어떤 AI 추천 순위로 볼까요"의 질문 6개(`questions`) | 질문마다 [/q/electric-cars-long-distance-driving-ko](https://www.genrank.com/ko-kr/q/electric-cars-long-distance-driving-ko) |
 | `GET /api/v2/questions/results` | 질문마다 어느 AI가 어떤 차를 추천했나(`questions`) | 위와 같음 |
 | `GET /api/v2/questions/{slug}/results` | 최근 5주의 답으로 만든 이번 주와 지난주의 질문별 순위(`lists`), "겨울 거리를 알려 준 AI 답 0건"(`told`) | 위와 같음 |
+
+부르는 코드는 이렇습니다(`get()`에서 줄임). 키(`genrank_key`)는 내 컴퓨터에서는 `.env`, 매주 자동 갱신에서는 GitHub Secrets에 두고 브라우저로 보내지 않습니다.
+
+```python
+url = "https://www.genrank.com/api/v2/" + "categories/products-vehicles-ev/rankings" + "?language=ko&limit=100"
+req = urllib.request.Request(url, headers={"Authorization": "Bearer " + env("genrank_key")})
+```
+
+실행은 이렇게 합니다.
 
 ```
 cp .env.example .env            # 키 4개를 채운다. 서버와 스크립트에서만 읽는다
