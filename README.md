@@ -35,7 +35,7 @@ npm run dev                     # http://localhost:5173
 npm test
 ```
 
-앱 서버의 경로는 일곱 개이고 모두 `POST`입니다([app/frontend/api/](app/frontend/api/)): `/api/search` 장소, `/api/commute` 길, `/api/rush` 출퇴근 시간대, `/api/train` 열차, `/api/chargers` 충전소, `/api/regions` 지나는 지역, `/api/weather` 최저 기온.
+화면이 부르는 앱 서버의 경로는 일곱 개이고 모두 `POST`입니다([app/frontend/api/](app/frontend/api/)): `/api/search` 장소, `/api/commute` 길, `/api/rush` 출퇴근 시간대, `/api/train` 열차, `/api/chargers` 충전소, `/api/regions` 지나는 지역, `/api/weather` 최저 기온. `GET /api/refresh`는 Vercel 타이머만 부르며, 월요일 아침 순위 갱신을 켭니다.
 
 ## 어디서 확인하나
 
@@ -173,7 +173,7 @@ npm test
 
 `build_data.py`는 `data/raw/`에 받아 둔 응답을 다시 씁니다. 새로 받으려면 `FRESH=1`을 붙입니다. 공유 그림은 `python scripts/build_og.py`로 만들며 Pillow가 필요합니다.
 
-`.github/workflows/weekly.yml`이 월요일 06:17(한국 시각)에 순위와 공공데이터를 새로 받아 커밋합니다. 깃허브 예약이 늦거나 빠질 때를 대비해 09:17과 13:17에 한 번씩 더 받고, 바뀐 값이 없으면 커밋하지 않습니다. 저장소 비밀 값 `GENRANK_KEY`, `DATA_GO_KR_KEY`, `OPINET_KEY`가 필요합니다. 검사나 빌드가 실패하면 올리지 않아 지난주 화면이 남고, 9일이 넘은 순위에는 화면에 날짜를 알립니다.
+`.github/workflows/weekly.yml`이 월요일 06:17(한국 시각)에 순위와 공공데이터를 새로 받아 커밋합니다. 깃허브 예약이 늦거나 빠질 때를 대비해 09:17과 13:17에 한 번씩 더 받고, 바뀐 값이 없으면 커밋하지 않습니다. 깃허브 예약이 아예 돌지 않을 때를 위해 Vercel 타이머([vercel.json](app/frontend/vercel.json)의 `crons`)도 월요일 6시대에 [api/refresh.js](app/frontend/api/refresh.js)를 불러 같은 작업을 켭니다. Vercel 환경 변수 `CRON_SECRET`과 `GITHUB_REFRESH_TOKEN`(이 저장소의 Actions 쓰기만)을 넣어야 돕니다. 저장소 비밀 값 `GENRANK_KEY`, `DATA_GO_KR_KEY`, `OPINET_KEY`가 필요합니다. 검사나 빌드가 실패하면 올리지 않아 지난주 화면이 남고, 9일이 넘은 순위에는 화면에 날짜를 알립니다.
 
 Vercel에서 루트를 `app/frontend`로 두고 환경 변수 `KAKAO_REST_KEY`, `DATA_GO_KR_KEY`를 넣습니다. 주소를 따로 쓰면 `SITE_URL`에 적습니다. 검색용 주소와 공유 그림 주소에 쓰입니다.
 
