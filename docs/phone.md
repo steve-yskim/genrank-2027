@@ -18,4 +18,4 @@
 
 규칙은 `app/frontend/src/phone.css`에 있습니다.
 
-![320×568, 390×844, 430×932의 첫 화면](phones.png)
+![390×844의 첫 화면](phone.png)

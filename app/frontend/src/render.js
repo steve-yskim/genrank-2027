@@ -108,7 +108,10 @@ const tollgate = d => {
 export const fact = d => d.cars.some(c => c.rank === 1) ? [going, saving, seasons, tollgate].map(f => f(d)).filter(Boolean).map(([h, s, b]) => `<details class="fx" name="fact"><summary><h2>${h}</h2><small>${s}</small></summary><div>${b}</div></details>`).join('') : ''
 export const coldRows = (cars, gaps) => [...cars].sort((a, b) => b.cold[1] - a.cold[1]).map(c => `<tr${c.rank === 1 ? ' class="ai1"' : ''}><td>${place(cars, c)}등</td><th scope="row">${link(c)}</th><td>${range(c.cold)}</td><td>${rankText(c, gaps)}</td></tr>`).join('')
 // 첫 HTML에 들어가는 조각
+// 첫 화면 제목을 누르면 뜨는 이번 주 순위: 전기차, 승용차, SUV의 1~10위. 줄마다 그 차의 GenRank.com 페이지로 잇는다
+const topLists = d => d.tops.map((t, i) => `<section><h3><a href="${G}c/${t.cat}">${['전기차', '승용차', 'SUV'][i]}</a></h3><ol>${t.cars.map(c => `<li><a href="${G}e/${encodeURIComponent(c.slug)}"><i>${c.rank}</i><span>${esc(c.name)}</span></a></li>`).join('')}</ol></section>`).join('')
 export const shell = d => ({
+  tops: topLists(d),
   lanes: lanesHtml(longList(d), d), source: source(longList(d)),
   options: d.lists.map(l => `<option value="${l.slug}">${esc(l.text)}</option>`).join(''),
   long: esc(d.lists.find(l => l.slug === LONG)?.text ?? ''), moves: moves(d.cars).slice(0, 6).join(', ') || '지난주와 같음',

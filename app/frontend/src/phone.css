@@ -27,6 +27,38 @@
     gap: 8px;
   }
 
+  #tops {
+    padding: 14px 10px;
+    width: calc(100vw - 16px);
+  }
+
+  #tops h2 {
+    font-size: clamp(17px,5.2vw,20px);
+  }
+
+  .tops {
+    gap: 6px;
+  }
+
+  .tops section {
+    border-radius: 10px;
+  }
+
+  .tops h3 {
+    font-size: 15px;
+  }
+
+  .tops h3 a {
+    padding: 9px 8px;
+  }
+
+  .tops li a {
+    gap: 4px;
+    padding: 0 6px 0 8px;
+    font-size: clamp(11px,3.4vw,13px);
+    word-break: keep-all;
+  }
+
   .place label {
     width: 2.4em;
   }

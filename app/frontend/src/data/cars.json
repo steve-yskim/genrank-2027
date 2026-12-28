@@ -6058,5 +6058,172 @@
     }
    ]
   }
+ ],
+ "tops": [
+  {
+   "cat": "products-vehicles-ev",
+   "cars": [
+    {
+     "rank": 1,
+     "name": "캐스퍼 일렉트릭",
+     "slug": "현대-캐스퍼-일렉트릭"
+    },
+    {
+     "rank": 2,
+     "name": "EV3",
+     "slug": "기아-ev3"
+    },
+    {
+     "rank": 3,
+     "name": "레이 EV",
+     "slug": "기아-레이-ev"
+    },
+    {
+     "rank": 4,
+     "name": "모델 Y",
+     "slug": "테슬라-model-y"
+    },
+    {
+     "rank": 5,
+     "name": "돌핀",
+     "slug": "byd-dolphin"
+    },
+    {
+     "rank": 6,
+     "name": "아이오닉 5",
+     "slug": "현대-아이오닉-5"
+    },
+    {
+     "rank": 7,
+     "name": "EX30",
+     "slug": "볼보-ex30"
+    },
+    {
+     "rank": 8,
+     "name": "EV6",
+     "slug": "기아-ev6"
+    },
+    {
+     "rank": 9,
+     "name": "EV5",
+     "slug": "기아-ev5"
+    },
+    {
+     "rank": 10,
+     "name": "모델 Y RWD",
+     "slug": "tesla-model-y-rwd"
+    }
+   ]
+  },
+  {
+   "cat": "products-vehicles-cars",
+   "cars": [
+    {
+     "rank": 1,
+     "name": "아반떼",
+     "slug": "현대-아반떼"
+    },
+    {
+     "rank": 2,
+     "name": "모닝",
+     "slug": "기아-모닝"
+    },
+    {
+     "rank": 3,
+     "name": "그랜저",
+     "slug": "현대-그랜저"
+    },
+    {
+     "rank": 4,
+     "name": "G80",
+     "slug": "제네시스-g80"
+    },
+    {
+     "rank": 5,
+     "name": "K8",
+     "slug": "기아-k8"
+    },
+    {
+     "rank": 6,
+     "name": "레이",
+     "slug": "기아-레이"
+    },
+    {
+     "rank": 7,
+     "name": "아반떼 하이브리드",
+     "slug": "현대-아반떼-하이브리드"
+    },
+    {
+     "rank": 8,
+     "name": "캐스퍼",
+     "slug": "캐스퍼"
+    },
+    {
+     "rank": 9,
+     "name": "K5",
+     "slug": "기아-k5"
+    },
+    {
+     "rank": 10,
+     "name": "K5 하이브리드",
+     "slug": "기아-k5-하이브리드"
+    }
+   ]
+  },
+  {
+   "cat": "products-vehicles-suvs",
+   "cars": [
+    {
+     "rank": 1,
+     "name": "셀토스",
+     "slug": "기아-셀토스"
+    },
+    {
+     "rank": 2,
+     "name": "팰리세이드",
+     "slug": "hyundai-palisade-2"
+    },
+    {
+     "rank": 3,
+     "name": "쏘렌토",
+     "slug": "기아-쏘렌토"
+    },
+    {
+     "rank": 4,
+     "name": "싼타페",
+     "slug": "현대-싼타페"
+    },
+    {
+     "rank": 5,
+     "name": "스포티지",
+     "slug": "기아-스포티지"
+    },
+    {
+     "rank": 6,
+     "name": "트랙스 크로스오버",
+     "slug": "쉐보레-트랙스-크로스오버"
+    },
+    {
+     "rank": 7,
+     "name": "니로 하이브리드",
+     "slug": "기아-니로-하이브리드"
+    },
+    {
+     "rank": 8,
+     "name": "투싼",
+     "slug": "현대-투싼"
+    },
+    {
+     "rank": 9,
+     "name": "쏘렌토 하이브리드",
+     "slug": "기아-쏘렌토-하이브리드"
+    },
+    {
+     "rank": 10,
+     "name": "모델 Y",
+     "slug": "테슬라-model-y"
+    }
+   ]
+  }
  ]
 }

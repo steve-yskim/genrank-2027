@@ -2329,7 +2329,8 @@ body:not(.intro) #intro {
 }
 
 /* 제목은 쉼표 뒤에서만 줄을 바꾼다 */
-h1 .ln {
+h1 .ln,
+#tops .ln {
   white-space: nowrap;
 }
 
@@ -2340,6 +2341,133 @@ h1 .ln {
   line-height: 1.15;
   letter-spacing: -.035em;
   text-wrap: balance;
+}
+
+.tops-b {
+  min-height: 0;
+  line-height: inherit;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  text-decoration: underline;
+  text-decoration-color: #9aa39e;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 2px;
+  text-underline-offset: .16em;
+  text-decoration-skip-ink: none;
+  cursor: pointer;
+}
+
+.tops-b:hover {
+  color: var(--home);
+}
+
+/* 이번 주 순위 팝업: 세 차종의 1~10위를 한 화면에 나란히 */
+#tops {
+  width: min(900px,calc(100vw - 32px));
+  background: var(--bg);
+}
+
+#tops form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+#tops h2 {
+  margin: 0;
+}
+
+#tops form button {
+  flex: none;
+  width: auto;
+  padding: 0 16px;
+  white-space: nowrap;
+  min-height: 44px;
+}
+
+.tops {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 16px;
+}
+
+.tops section {
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 6px 18px #1a1f1c12;
+}
+
+.tops h3 {
+  margin: 0;
+  border-bottom: 1px solid var(--edge);
+  font-size: 18px;
+}
+
+.tops h3 a {
+  display: block;
+  padding: 11px 18px;
+}
+
+.tops ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tops li {
+  padding: 0;
+}
+
+.tops li + li {
+  border-top: 1px solid var(--soft);
+}
+
+.tops li a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 18px;
+  line-height: 1.25;
+}
+
+.tops a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.tops a:hover span,
+.tops h3 a:hover {
+  text-decoration: underline;
+}
+
+.tops i {
+  flex: 0 0 1.3em;
+  font-style: normal;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.tops li:first-child a {
+  background: #16803f29;
+  color: var(--home);
+  font-weight: 700;
+}
+
+.tops li:first-child i {
+  color: var(--home);
+}
+
+#tops .src {
+  margin: 14px 0 0;
 }
 
 #intro .lead {
@@ -2445,6 +2573,62 @@ h1 .ln {
 
 #i-news:empty {
   display: none;
+}
+
+/* 다시 열었을 때: 지난번 내 답과 그 뒤 바뀐 것 */
+#last {
+  padding-block: 4px 20px;
+}
+
+#last > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  padding: 14px 16px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+}
+
+#last h2 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+
+#last h2 small,
+#last p span,
+#last .then {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--dim);
+}
+
+#last p {
+  margin: 0;
+}
+
+#last p span,
+#last p span + b {
+  display: block;
+}
+
+#last .then {
+  margin-top: 6px;
+}
+
+#last .then b {
+  color: var(--ink);
+}
+
+#last button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+  font-weight: 600;
 }
 
 /* 길 그림: 집에서 직장을 거쳐 집까지 편 길. 차가 달리다 멈춘 자리에 선다 */
@@ -3685,3 +3869,110 @@ gen-rank {
   vertical-align: -1px;
 }
 
+/* 기타 정보: 넓은 화면에서는 틀 왼쪽 끝의 손잡이로 펴고 접는다. 오른쪽의 지난 결과와 짝을 이룬다. 처음에는 접혀 있다 */
+#n-etc .shut {
+  display: none;
+}
+
+@media (min-width:1201px) {
+  #n-f .more {
+    min-height: 20px;
+  }
+
+  #n-etc {
+    --l: max(0px,calc(50% - 940px));
+  }
+
+  #n-etc summary {
+    position: fixed;
+    z-index: 18;
+    top: 200px;
+    left: max(0px,calc(50% - 600px));
+    min-height: 138px;
+    padding: 16px 11px;
+    border: 1.5px solid var(--home);
+    border-left: 0;
+    border-radius: 0 12px 12px 0;
+    background: #fff;
+    box-shadow: 3px 3px 12px #1a1f1c1a;
+    font-size: 16px;
+    text-align: center;
+    writing-mode: vertical-rl;
+    list-style: none;
+  }
+
+  #n-etc summary::-webkit-details-marker {
+    display: none;
+  }
+
+  #n-etc summary:hover {
+    color: var(--home);
+  }
+
+  #n-etc[open] summary {
+    left: max(340px,calc(50% - 600px));
+  }
+
+  #n-etc[open] summary span {
+    display: none;
+  }
+
+  #n-etc[open] summary .shut {
+    display: inline;
+  }
+
+  #n-etc .fields {
+    position: fixed;
+    z-index: 17;
+    inset: 0 auto 0 var(--l);
+    box-sizing: border-box;
+    width: 340px;
+    margin: 0;
+    padding: 64px 18px 20px;
+    align-content: start;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    overflow-y: auto;
+    border-width: 0 1px;
+    border-radius: 0;
+    background: var(--bg);
+  }
+
+  #n-etc .fields::before {
+    content: "기타 정보 (선택)";
+    position: absolute;
+    top: 20px;
+    left: 18px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  #n-etc .deep {
+    position: fixed;
+    z-index: 18;
+    top: 12px;
+    left: calc(var(--l) + 250px);
+  }
+}
+
+@media (min-width:1201px) and (max-width:1879px) {
+  .intro:has(#n-etc[open]) #intro {
+    width: auto;
+    margin-left: 340px;
+    margin-right: 0;
+  }
+
+  /* 본문이 화면 끝까지 닿으므로 반대쪽 손잡이도 끝에 붙인다 */
+  .intro:has(#n-etc[open]) #n-old {
+    right: 0;
+  }
+
+  .side #n-etc:not([open]) summary {
+    left: 0;
+  }
+
+  .intro:has(#n-etc[open]) #intro > *,
+  .side #intro > * {
+    padding-inline: max(62px,calc((100vw - 1360px)/2));
+  }
+}

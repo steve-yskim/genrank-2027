@@ -144,6 +144,17 @@ for m in PRICES["more"]:
     if e and v: fuel.append({"name": m["name"], "full": e["name"], "slug": e["slug"], "cat": cat, "kind": m["kind"], "rank": e["rank"], "eff": v["value"], "cc": v["cc"], "lv": m["lv"]})
     else: print("비용 비교에서 빠짐:", m["name"], "순위" if not e else "연비")
 fuel.sort(key=lambda f: f["rank"])
+def top10(cat):
+    """첫 화면 팝업의 1~10위. 비용을 계산하지 않는 차도 빠뜨리지 않는다. 이름은 화면에서 쓰는 짧은 이름, 같은 차의 다른 트림은 트림까지 적는다"""
+    known, out = {f["slug"]: f["name"] for f in fuel if f["cat"] == cat}, []
+    for e in get(f"rank_{cat}", f"categories/{cat}/rankings", limit=100)["rankings"][:10]:
+        m = next((m for m in EV if re.search(m[1], e["name"], re.I)), None)
+        name = known.get(e["slug"]) or (m and m[0]) or e["name"].split(" ", 1)[-1]
+        if m and any(x["name"] == name for x in out): name = f"{name} {(re.sub(m[1], '', e['name'], flags=re.I).split() or [e['name']])[-1]}"
+        out.append({"rank": e["rank"], "name": name, "slug": e["slug"]})
+    return {"cat": cat, "cars": out}
+tops = [top10("products-vehicles-" + c) for c in ("ev", "cars", "suvs")]
+for t in tops: print(t["cat"], [(c["rank"], c["name"]) for c in t["cars"]])
 overall = {}  # 전기차 종합 순위(100위까지). 이름이 여럿이면 가장 앞선 것
 for e in rank["rankings"]:
     m = next((m for m in EV if re.search(m[1], e["name"], re.I)), None)
@@ -164,7 +175,7 @@ except Exception as e:
     print("기름값을 못 받아 지난 값을 씀:", type(e).__name__); old = json.loads(OUT.read_text(encoding="utf-8"))["price"]; price = {k: old[k] for k in ("gas", "gasDate")}
 if len(cars) < SHOW or not n: sys.exit(f"자료가 모자라 고치지 않음: 차 {len(cars)}대, 답변 {n}개")
 out = {"week": rank["week_start"], "built": datetime.date.today().isoformat(), "total": rank["total"], "answers": n, "winter": winter, "told": told, "questions": Q,
-       "price": {**price, "slow": 295, "fast": 393.1, "checked": PRICES["checked"]}, "cars": cars, "gaps": gaps, "lists": lists, "fuel": fuel}
+       "price": {**price, "slow": 295, "fast": 393.1, "checked": PRICES["checked"]}, "cars": cars, "gaps": gaps, "lists": lists, "fuel": fuel, "tops": tops}
 OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 print(out["week"], "답변", n, "겨울 언급", winter, "| 앞쪽에서 빠진 이름", skipped[:8])
 for c in cars: print(c["rank"], c["name"], c["year"], c["cold"], c["warm"], c["eff"], len(c["ais"]), c["q"])

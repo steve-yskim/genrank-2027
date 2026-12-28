@@ -1,11 +1,12 @@
 // 화면의 동작. 순위, 질문, 측정 주는 모두 cars.json에서 온다. cars.json은 scripts/build_data.py가 GenRank.com API 응답으로 만든다
 // 결과 뒤에 이어서 할 일: 멈춘 차의 충전소(#dlg), 총비용·시간의 세부 내역(#calc), 그림·표 복사(copy.js), 결과 저장과 지난 결과(#keep), 저장한 길의 월요일 알림(alarm.js)
-// 다시 열면: 저장한 길(KEEP)을 채워 두고, 저장한 뒤 바뀐 순위를 보여 준다(#i-news)
+// 다시 열면: 지난번 내 답과 그 뒤 바뀐 순위·기름값을 첫 화면에 보여 주고(#last, last.js), 저장한 길(KEEP)을 채워 둔다(#i-news)
 import data from './data/cars.json'
 import { AGE, base, best, burden, buyTax, carTax, CLOSE, COLD, DAYS, decide, driveCost, eun, evCut, extra, fade, FARMIN, farOrder, handy, judge, legText, life, LIFE, pair, pickRide, posAt, ro, span, tollCut, town, trainCost, twins, waiting } from './logic.js'
 import { watchBrand } from './brand.js'
 import { copyImage, copyTable, table } from './copy.js'
 import { call, MSG, rest, status, tellSlow } from './messages.js' // 비거나, 늦거나, 실패했을 때의 글
+import { SAMPLES, seen, since } from './last.js' // 첫 화면의 지난번 내 답
 import { esc, FAR, G, guestOf, lanesHtml, longList, moves, range, source } from './render.js'
 
 watchBrand(); document.fonts?.load('16px GenRankName', 'GenRank.com').catch(() => {}) // 복사하는 그림이 쓰기 전에 읽어 둔다
@@ -539,6 +540,8 @@ const copying = (id, f) => {
 copying('#c-img', s => copyImage(s.pic())); copying('#c-tab', s => copyTable(table(s.head, s.rows)))
 $('#cost-how').textContent = `휘발유 1L ${P.gas.toLocaleString()}원(오피넷 전국 평균, ${P.gasDate.replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3')}), 전기 완속 ${P.slow}원, 초급속 ${Math.round(P.fast)}원(공공 충전요금)`
 // 계산 방법은 팝업으로 연다. 바깥을 누르면 닫힌다
+for (const b of document.querySelectorAll('.tops-b')) b.onclick = () => { $('#tops').showModal(); $('#tops').scrollTop = 0 }
+$('#tops').onclick = e => { if (e.target === e.currentTarget) e.currentTarget.close() }
 $('#how-b').onclick = () => { $('#how').showModal() }
 if ($('#cold-b')) $('#cold-b').onclick = () => { $('#cold').showModal() }
 // GenRank 링크는 새 탭에서 열어 보던 결과를 잃지 않게 한다
@@ -604,6 +607,7 @@ try { const v = localStorage.getItem(PAST); fresh = v === null; past = JSON.pars
 if (!Array.isArray(past)) past = []
 for (const p of past) if (typeof p?.head === 'string') p.head = p.head.replaceAll('지금 차', '내 차') // 예전에 저장한 결론의 말도 맞춘다
 if (fresh && kept) past = [{ home: kept.home, work: kept.work, workCharge: kept.workCharge, ask: kept.ask, season: 'temp' }]
+else if (fresh) past = [...SAMPLES] // 처음 온 사람은 저장하면 무엇이 보이는지 예시로 본다
 const keepPast = () => { try { localStorage.setItem(PAST, JSON.stringify(past)); return true } catch { return false } }
 // 결과 저장을 눌러야 첫 화면 목록에 남는다. 넣은 값과 결론이 모두 같으면 이미 저장된 것이다
 const TWO = '<svg class="arrow2" viewBox="0 0 18 8" role="img" aria-label="왕복"><path d="M0 4 5.500 .5v2.700h7V.5L18 4l-5.500 3.500V4.800h-7v2.700z"/></svg>' // 출퇴근은 오가는 길이라 양쪽 화살표
@@ -613,10 +617,10 @@ const tell = (h, b) => { $('#msg-h').textContent = h; $('#msg-b').textContent = 
 let keepT
 $('#keep').onclick = () => {
   if (!ran || !board || board.R.pick === 'wait') return tell('아직 계산하고 있습니다', '대중교통 요금과 출퇴근 시간을 읽고 나면 저장할 수 있습니다. 잠시 뒤 다시 눌러 주세요.')
-  const r = { at: Date.now(), week: data.week, home: spot(ran.home), work: spot(ran.work), workCharge: opt().workCharge, ice: $('#ice').checked, buy: $('#buy').value, season: opt().season, ask: ask.value, asked, head: $('#end-h').firstElementChild.textContent }
+  const r = { at: Date.now(), week: data.week, home: spot(ran.home), work: spot(ran.work), workCharge: opt().workCharge, ice: $('#ice').checked, buy: $('#buy').value, season: opt().season, ask: ask.value, asked, head: $('#end-h').firstElementChild.textContent, seen: seen(board.R.best?.c, data) }
   for (const k in VALS) r[k] = num(k, VALS[k])
-  if (past.some(p => sameKeep(p, r))) return tell('이미 저장되었습니다', '같은 조건의 결과가 첫 화면의 “지난 결과”에 있습니다.')
-  const was = past; past = [r, ...past].slice(0, MAXPAST)
+  if (past.some(p => !p.sample && sameKeep(p, r))) return tell('이미 저장되었습니다', '같은 조건의 결과가 첫 화면의 “지난 결과”에 있습니다.')
+  const was = past; past = [r, ...past.filter(p => !p.sample)].slice(0, MAXPAST)
   if (!keepPast()) { past = was; return tell(...MSG.noSave) }
   if (was.length === MAXPAST) tell('저장했습니다', `결과는 ${MAXPAST}개까지 남아, 가장 오래된 것을 지웠습니다.`)
   $('#keep').textContent = '저장했습니다'; clearTimeout(keepT); keepT = setTimeout(() => { $('#keep').textContent = '결과 저장' }, 2000)
@@ -624,18 +628,22 @@ $('#keep').onclick = () => {
 // 목록에서 비슷한 결과를 구분하게, 기본값과 다른 조건만 덧붙인다
 const extras = p => esc([p.season === 'warm' && '상온', p.season === 'temp' && '출근날 기온', p.workCharge && '직장에서도 충전', p.buy !== 'new' && p.mile !== VALS.mile && p.mile != null && `${p.mile}만km`, p.buy !== 'new' && p.trade > 0 && `시세 ${p.trade}만원`, p.trim != null && p.trim !== 1 && (p.trim === 3 ? `옵션 ${p.opt}만원` : LEVEL[p.trim]), p.buy !== 'new' && p.stay === 0 && '대중교통이면 차 처분', p.aid > 0 && `지방 보조금 ${p.aid}만원`, p.park > 0 && `부대비용 ${(+p.park).toLocaleString()}원`, p.ask && p.ask !== 'all' && data.lists.find(l => l.slug === p.ask)?.text].filter(Boolean).map(t => `, ${t}`).join(''))
 // 넓은 화면은 편 상태를 기억하고, 본문 옆에 자리가 남으면 처음부터 펴 둔다. 좁은 화면은 본문을 덮으므로 늘 접은 채로 시작한다
-const SIDE = 'sidebar', wide = matchMedia('(min-width:1200px)')
+const SIDE = 'sidebar', wide = matchMedia('(min-width:1200px)'), both = matchMedia('(min-width:1880px)')
 // 넓은 화면의 손잡이는 편 뒤에도 제자리에 남아 접는 단추가 된다
 const grip = () => { const on = document.body.classList.contains('side') && wide.matches, b = $('#n-old'); b.innerHTML = on ? '접기' : `지난 결과 <b>${past.length}</b>`; b.setAttribute('aria-expanded', on); b.setAttribute('aria-label', on ? '지난 결과 접기' : `지난 결과 ${past.length}개 펼치기`) }
 const bar = (on, save) => {
-  document.body.classList.toggle('side', on); grip()
+  document.body.classList.toggle('side', on); if (on && !both.matches && wide.matches) $('#n-etc').open = false; grip()
   if (save && wide.matches) try { localStorage.setItem(SIDE, on ? 1 : 0) } catch { /* 저장을 막은 브라우저 */ }
 }
 const sideStart = () => { let v = null; try { v = localStorage.getItem(SIDE) } catch { /* 저장을 막은 브라우저 */ } bar(!!past.length && wide.matches && (v === null ? innerWidth >= 1720 : v === '1')) }
 const fold = () => { bar(false, true); $('#n-old').focus({ preventScroll: true }) }
 function intro() {
+  const day = p => p.sample ? `예시, ${p.week} 순위` : new Date(p.at).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' })
+  const p = (past[0]?.at || past[0]?.sample) && past[0].head ? past[0] : null, s = p && since(p, data)
+  $('#last').hidden = !p
+  if (p) $('#last').innerHTML = `<div><div><h2>지난번 내 답 <small>${p.sample ? '예시, 결과를 저장하면 이렇게 보입니다' : day(p)}</small></h2><p><span>${esc(p.home.name)} ${TWO}${esc(p.work.name)}</span><b>${esc(p.head)}</b></p>${s ? `<p class="then">${s}</p>` : ''}</div><button type="button">${p.week === data.week ? '다시 보기' : '이번 주 값으로 다시 계산'}</button></div>`
   $('#n-old').hidden = !past.length; grip(); $('#past-n').textContent = past.length; if (!past.length) bar(false)
-  $('#i-list').innerHTML = past.map((p, i) => `<li><button type="button" data-i="${i}"><b>${esc(p.home.name)} ${TWO}${esc(p.work.name)}</b><span>${esc(p.head ?? '저장한 길')}</span><small>${p.at ? `${new Date(p.at).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' })}, 월 ${esc(p.days)}일 출근, ${p.buy === 'new' ? '차 없음' : `내 차 ${esc(p.now)}km/L`}${extras(p)}` : '불러오면 계산합니다'}</small></button><button type="button" class="del" data-x="${i}" aria-label="${esc(p.home.name)}에서 ${esc(p.work.name)} 결과 지우기" title="지우기">×</button></li>`).join('')
+  $('#i-list').innerHTML = past.map((p, i) => `<li><button type="button" data-i="${i}"><b>${esc(p.home.name)} ${TWO}${esc(p.work.name)}</b><span>${esc(p.head ?? '저장한 길')}</span><small>${p.at || p.sample ? `${day(p)}, 월 ${esc(p.days)}일 출근, ${p.buy === 'new' ? '차 없음' : `내 차 ${esc(p.now)}km/L`}${extras(p)}` : '불러오면 계산합니다'}</small></button><button type="button" class="del" data-x="${i}" aria-label="${esc(p.home.name)}에서 ${esc(p.work.name)} 결과 지우기" title="지우기">×</button></li>`).join('')
 }
 const view = on => { document.body.classList.toggle('intro', on); scrollTo(0, 0) }
 // 결과 화면으로 넘어간다. 집이나 직장이 비었으면 칸을 비운 채 넘어가 무엇이 필요한지 알린다
@@ -670,6 +678,8 @@ $('#n-f').onsubmit = e => {
 }
 // 칸을 누르면 들어 있는 예시 값이 골라져 바로 고쳐 쓸 수 있다
 $('#n-f').addEventListener('focusin', e => { if (e.target.matches('input:not([type=checkbox])')) e.target.select() })
+// 넓은 화면의 기타 정보는 왼쪽에 펴진다. 양옆을 다 펼 자리가 없으면 한쪽만 편다
+$('#n-etc').addEventListener('toggle', () => { if ($('#n-etc').open && wide.matches && !both.matches && document.body.classList.contains('side')) bar(false) })
 $('#n-etc').addEventListener('input', () => deep('n-')); deep('n-')
 $('#n-old').onclick = () => { if (wide.matches && document.body.classList.contains('side')) return fold(); bar(true, true); if (!wide.matches) $('#past-x').focus({ preventScroll: true }) }
 wide.addEventListener('change', grip)
@@ -681,6 +691,7 @@ $('#i-list').onclick = e => {
   if (b.dataset.x) { past.splice(+b.dataset.x, 1); keepPast(); intro(); return (document.querySelectorAll('#i-list .del')[Math.min(b.dataset.x, past.length - 1)] ?? $('#n-home')).focus({ preventScroll: true }) }
   want = past[b.dataset.i]; place.home = place.work = null; open(want)
 }
+$('#last').onclick = e => { if (e.target.closest('button')) { want = past[0]; place.home = place.work = null; open(want) } }
 // 예시 결과: 결론이 대중교통, 전기차, 내 차로 갈리는 길. 정해 둔 답이 아니라 누를 때 새로 계산한다
 $('#ex').onclick = e => { const b = e.target.closest('button'); if (b) { want = place.home = place.work = null; open({ home: { name: b.dataset.home }, work: { name: b.dataset.work } }) } }
 $('#back').onclick = () => history.back()
