@@ -109,7 +109,7 @@ function lineup() {
   lanes = [...document.querySelectorAll('.lane')]
 }
 // 길을 찾는 동안에는 옛 길로 다시 달리지 않는다. 찾고 나면 새 조건으로 달린다
-const again = () => { if ($('#start').disabled) return; lineup(); if (route) begin() }
+const again = () => { etc(); if ($('#start').disabled) return; lineup(); if (route) begin() }
 ask.onchange = () => { asked = true; again() }
 const opt = () => ({ season: document.querySelector('[name=season]:checked').value, workCharge: $('#workCharge').checked, temp: temp?.temp })
 const season = () => ({ cold: '겨울', warm: '상온', temp: temp ? `${temp.day} ${temp.temp}도` : '겨울' })[opt().season]
@@ -134,7 +134,7 @@ function begin() {
   // 휴대폰은 결론의 줄 수가 달라, 나올 높이를 미리 재서 비워 둔다. 도착할 때 화면이 밀리지 않는다
   const s0 = $('#status'); s0.style.minHeight = ''
   if (narrow.matches) { status(verdict()); s0.style.minHeight = s0.offsetHeight + 'px' }
-  const t0 = performance.now(), ms = 3500
+  const t0 = performance.now(), ms = 2500
   // 휴대폰은 결론이 나올 표지판에서 거리 숫자가 올라간다. 숫자는 화면 낭독기가 읽지 않는다
   status(`${narrow.matches ? `<span aria-hidden="true"><span id="leg">출근길</span> <em id="km">0km</em>, </span>${cars.length}대가 함께 달립니다` : `${cars.length}대가 함께 출발했습니다`}<small>${ask.value ? '' : `편도 ${FAR}km ${go.km >= FAR ? '이상은' : '미만은'} `}${list.slug ? `“${esc(list.text)}”` : '전기차 종합'} 순위의 차로 달립니다.</small>`)
   const tick = t => { const f = Math.min(1, (t - t0) / ms); frame(total() * f); if (f < 1) raf = requestAnimationFrame(tick); else finish() }
@@ -195,10 +195,12 @@ function finish() {
   costs()
 }
 const stale = () => (Date.now() - Date.parse(data.week)) / 864e5 > 9 ? MSG.old(data.week) : ''
+let auto = 'off', used = 0, autoAt = 0, autoRaf // 자동 넘김: on 넘기는 중, pause 멈춤, off 끝났거나 켜지 않음. used: 지금 탭을 보여 준 시간(ms)
 let pickd = null, running = false // running: 차가 달리는 중
 // 다음 할 일: 멈추는 곳, 결론, 비용 차례로 넘어간다
 const step = () => (Math.min(2, tabs.findIndex(t => t.getAttribute('aria-selected') === 'true')) + 1) % 3
-const nextText = () => { $('#next').title = `다음: ${tabs[step()].textContent.trim()}`; $('#next').setAttribute('aria-label', $('#next').title); $('#next').textContent = `다음: ${['왕복', '유지비', '결론'][step()]}` }
+const SHORT = ['왕복', '유지비', '결론']
+const nextText = () => { $('#next').title = `${auto === 'on' ? '건너뛰기' : '다음'}: ${tabs[step()].textContent.trim()}`; $('#next').setAttribute('aria-label', $('#next').title); $('#next').textContent = auto === 'on' ? '건너뛰기' : `다음: ${SHORT[step()]}` }
 $('#next').onclick = () => { const t = tabs[step()]; show(t); t.focus({ preventScroll: true }); toPanel(true) }
 $('#lanes').onclick = e => { const b = e.target.closest('.near'); if (b) near(b.closest('.lane').dataset.i) }
 async function near(i) {
@@ -309,7 +311,7 @@ function ending(R) {
   if (move) { if (never || pick !== 'car' || fresh) h += '. 혹은 이사를 고려해 보세요'; p += ` 하루 왕복에 ${hours}이 걸립니다.` }
   // AI 추천 순위와 총비용 순위의 차이
   const cheap = R.ev.find(r => r.late >= 0) ?? R.ev[0], more = cheap && top && top !== cheap ? top.cost - cheap.cost : 0
-  const felt = !can.length ? `왕복 ${km}km를 충전 없이 돌아오는 전기차가 이 목록에 없습니다.${opt().workCharge ? '' : ' 직장에서 충전할 수 있으면 “직장에서도 충전”을 켜 보세요.'}`
+  const felt = !can.length ? `왕복 ${km}km를 충전 없이 돌아오는 전기차가 이 목록에 없습니다.${opt().workCharge ? '' : ' 직장에서 충전할 수 있으면 기타 정보의 “직장에서도 충전”을 켜 보세요.'}`
     : top?.late < 0 && cheap?.late >= 0 ? `추천 차 ${n(top)}${eun(top.c.name)} ${year(years)} 뒤 배터리가 줄면 왕복하지 못할 수 있어, 전기차 가운데 ${n(cheap)}${ro(cheap.c.name)} 비교했습니다.`
     : more > 0 ? `추천 차는 ${n(top)}, 전기차 가운데 총비용이 가장 적은 것은 ${n(cheap)}. ${all(more)} 차이입니다.`
     : top ? `추천 차 ${n(top)}, 전기차 가운데 총비용도 가장 적습니다.` : `추천 차 ${esc(pickd != null ? cars[pickd].name : can[0].c.name)}, 신차비용을 확인하지 못해 총비용 순위에서 뺐습니다.`
@@ -394,7 +396,7 @@ document.addEventListener('click', e => { if (board && e.target.closest('[data-t
 $('#end-t').addEventListener('click', e => { const b = e.target.closest('.why[data-r]'); if (b && board) why(board.R.rows[b.dataset.r]) })
 $('#calc').onclick = e => { if (e.target === e.currentTarget) e.currentTarget.close() }
 // 접어 둔 기타 정보에 지금 쓰는 값을 한 줄로 보인다
-const etc = () => { const fresh = anew(); deep(''); $('#etc-b').textContent = [fresh ? '차 없음' : `${num('now', 10, 3, 40)}km/L`, `월 ${days()}일`, !fresh && num('trade', 0) && `시세 ${num('trade', 0).toLocaleString()}만원`, num('park', 0) && `부대비용 ${num('park', 0).toLocaleString()}원`, lev() !== 1 && (lev() === 3 ? `옵션 ${num('opt', 0, 0, 9000).toLocaleString()}만원` : LEVEL[lev()]), changed('')].filter(Boolean).join(', ') }
+const etc = () => { const fresh = anew(); deep(''); $('#etc-b').textContent = [fresh ? '차 없음' : `${num('now', 10, 3, 40)}km/L`, `월 ${days()}일`, $('#workCharge').checked && '직장에서도 충전', !fresh && num('trade', 0) && `시세 ${num('trade', 0).toLocaleString()}만원`, num('park', 0) && `부대비용 ${num('park', 0).toLocaleString()}원`, lev() !== 1 && (lev() === 3 ? `옵션 ${num('opt', 0, 0, 9000).toLocaleString()}만원` : LEVEL[lev()]), changed('')].filter(Boolean).join(', ') }
 // 결론을 자주 바꾸는 칸만 늘 보이고, 영향이 작은 칸은 '더 자세히'에 접어 둔다. 접혀 있어도 기본값에서 바꾼 값은 보인다. p는 첫 화면 칸이면 'n-'
 const changed = p => {
   const e = k => $('#' + p + k), own = e('buy').value !== 'new', diff = (k, d) => e(k).value !== '' && +e(k).value !== d
@@ -543,6 +545,9 @@ $('#cost-how').textContent = `휘발유 1L ${P.gas.toLocaleString()}원(오피�
 for (const b of document.querySelectorAll('.tops-b')) b.onclick = () => { $('#tops').showModal(); $('#tops').scrollTop = 0 }
 $('#tops').onclick = e => { if (e.target === e.currentTarget) e.currentTarget.close() }
 $('#how-b').onclick = () => { $('#how').showModal() }
+// 휴대폰은 탭 셋이 줄을 꽉 채우고, 계산 방법은 요약 아래 복사 단추 줄의 왼쪽에 온다
+const slim = matchMedia('(max-width:700px)'), seat = () => slim.matches ? $('#copy').before($('#how-b')) : $('.tabs').append($('#how-b'))
+slim.addEventListener('change', seat); seat()
 if ($('#cold-b')) $('#cold-b').onclick = () => { $('#cold').showModal() }
 // GenRank 링크는 새 탭에서 열어 보던 결과를 잃지 않게 한다
 addEventListener('click', e => { const a = e.target.closest?.('a'); if (typeof a?.href === 'string' && a.href.startsWith(G)) { a.target = '_blank'; a.rel = 'noopener' } }, true)
@@ -560,12 +565,43 @@ function toPanel(always) { const y = $('.top').getBoundingClientRect().bottom + 
 const tabs = [...document.querySelectorAll('.tabs [role=tab]')]
 // 차 종류는 탭을 열 때마다 전체에서 시작한다
 const allKinds = () => { const all = document.querySelectorAll('[name=kind][value=all],[name=kind2][value=all]'); if ([...all].every(x => x.checked)) return; all.forEach(x => { x.checked = true }); costs() }
-function show(t) { if (t.getAttribute('aria-selected') !== 'true') allKinds(); for (const x of tabs) { const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; $('#' + x.getAttribute('aria-controls')).hidden = !on } document.querySelectorAll('.head').forEach((h, i) => { h.hidden = tabs[i] !== t }); nextText(); if (running && t !== tabs[0]) { cancelAnimationFrame(raf); finish() } } // 다른 탭으로 가면 달리기를 끝낸다
+function show(t) { if (t.getAttribute('aria-selected') !== 'true') allKinds(); for (const x of tabs) { const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; $('#' + x.getAttribute('aria-controls')).hidden = !on } document.querySelectorAll('.head').forEach((h, i) => { h.hidden = tabs[i] !== t }); used = 0; if (auto !== 'off' && t === tabs[2]) auto = 'off'; autoText(); if (running && t !== tabs[0]) { cancelAnimationFrame(raf); finish() } } // 다른 탭으로 가면 달리기를 끝낸다
 tabs.forEach((t, i) => {
   t.onclick = () => { show(t); toPanel() }
   t.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; show(n); n.focus() } }
 })
-$('#f').addEventListener('submit', () => show(tabs[0]))
+$('#f').addEventListener('submit', () => { show(tabs[0]); if (!calm.matches) play() })
+
+// 자동 넘김: 출발을 누르면 왕복, 유지비, 결론을 차례로 보여 준다. 화면을 만지면 읽는 중으로 보고 멈춘다
+const STAY = [4000, 4000], // 왕복은 차가 달리는 2.5초를 포함한다
+  here = () => tabs.findIndex(t => t.getAttribute('aria-selected') === 'true')
+const autoReady = () => route && !$('#start').disabled && (here() === 0 || (rush !== undefined && train !== undefined)) && !document.querySelector('dialog[open]')
+function autoText() {
+  const i = here(), on = auto === 'on', left = Math.max(1, Math.ceil((STAY[i] - used) / 1000))
+  $('#auto').hidden = !route; $('#auto').className = auto
+  $('.tabs').classList.toggle('auto', on); $('.tabs').style.setProperty('--p', on ? Math.min(1, used / STAY[i]) : 0)
+  const say = on ? `<b>자동</b> ${autoReady() ? `${left}초 뒤 ${SHORT[i + 1]}` : '계산 중'}` : auto === 'pause' ? '<b>자동 멈춤</b>' : ''
+  if ($('#auto-s').innerHTML !== say) $('#auto-s').innerHTML = say
+  const b = on ? '멈춤' : auto === 'pause' ? '이어서' : '자동 보기'
+  if ($('#auto-b').textContent !== b) { $('#auto-b').textContent = b; $('#auto-b').dataset.i = on ? 'stop' : 'go' }
+  nextText()
+}
+function autoTick(t) {
+  if (auto !== 'on') return
+  if (!route && !$('#start').disabled) { auto = 'off'; return autoText() } // 길을 찾지 못했다
+  if (autoReady()) used += Math.min(100, t - autoAt) // 다른 창을 보는 동안은 세지 않는다
+  autoAt = t
+  if (used >= STAY[here()] && !running) { show(tabs[here() + 1]); toPanel(true) } else autoText()
+  autoRaf = requestAnimationFrame(autoTick)
+}
+const play = () => { cancelAnimationFrame(autoRaf); auto = 'on'; autoAt = performance.now(); autoText(); autoRaf = requestAnimationFrame(autoTick) }
+const hold = () => { if (auto === 'on') { auto = 'pause'; autoText() } }
+$('#auto-b').onclick = () => {
+  if (auto === 'on') return hold()
+  if (here() === 2) { show(tabs[0]); begin(); toPanel(true) } // 결론까지 봤으면 처음부터
+  play()
+}
+for (const k of ['pointerdown', 'keydown', 'wheel', 'touchmove']) addEventListener(k, e => { if (!e.target.closest?.('#auto,#next')) hold() }, { passive: true })
 
 // 내 길 저장: 다시 열면 칸을 채우고, 저장한 뒤 바뀐 순위와 다음 출근날 기온으로 보여 준다
 const rankOf = l => Object.fromEntries(l.cars.map(c => [c.key, c.rank])), current = v => data.lists.find(l => l.slug === v) ?? data
@@ -628,7 +664,7 @@ $('#keep').onclick = () => {
 // 목록에서 비슷한 결과를 구분하게, 기본값과 다른 조건만 덧붙인다
 const extras = p => esc([p.season === 'warm' && '상온', p.season === 'temp' && '출근날 기온', p.workCharge && '직장에서도 충전', p.buy !== 'new' && p.mile !== VALS.mile && p.mile != null && `${p.mile}만km`, p.buy !== 'new' && p.trade > 0 && `시세 ${p.trade}만원`, p.trim != null && p.trim !== 1 && (p.trim === 3 ? `옵션 ${p.opt}만원` : LEVEL[p.trim]), p.buy !== 'new' && p.stay === 0 && '대중교통이면 차 처분', p.aid > 0 && `지방 보조금 ${p.aid}만원`, p.park > 0 && `부대비용 ${(+p.park).toLocaleString()}원`, p.ask && p.ask !== 'all' && data.lists.find(l => l.slug === p.ask)?.text].filter(Boolean).map(t => `, ${t}`).join(''))
 // 넓은 화면은 편 상태를 기억하고, 본문 옆에 자리가 남으면 처음부터 펴 둔다. 좁은 화면은 본문을 덮으므로 늘 접은 채로 시작한다
-const SIDE = 'sidebar', wide = matchMedia('(min-width:1200px)'), both = matchMedia('(min-width:1880px)')
+const SIDE = 'sidebar', wide = matchMedia('(min-width:1201px)'), both = matchMedia('(min-width:1880px)')
 // 넓은 화면의 손잡이는 편 뒤에도 제자리에 남아 접는 단추가 된다
 const grip = () => { const on = document.body.classList.contains('side') && wide.matches, b = $('#n-old'); b.innerHTML = on ? '접기' : `지난 결과 <b>${past.length}</b>`; b.setAttribute('aria-expanded', on); b.setAttribute('aria-label', on ? '지난 결과 접기' : `지난 결과 ${past.length}개 펼치기`) }
 const bar = (on, save) => {
@@ -680,12 +716,31 @@ $('#n-f').onsubmit = e => {
 $('#n-f').addEventListener('focusin', e => { if (e.target.matches('input:not([type=checkbox])')) e.target.select() })
 // 넓은 화면의 기타 정보는 왼쪽에 펴진다. 양옆을 다 펼 자리가 없으면 한쪽만 편다
 $('#n-etc').addEventListener('toggle', () => { if ($('#n-etc').open && wide.matches && !both.matches && document.body.classList.contains('side')) bar(false) })
+// 좁은 화면의 기타 정보는 지난 결과처럼 본문을 덮는 서랍이다. 왼쪽에서 나오고, 접기나 바깥이나 Esc로 닫는다
+const drawer = () => !wide.matches && $('#n-etc').open
+const shut = () => { $('#n-etc').open = false; $('#n-etc summary').focus({ preventScroll: true }) }
+$('#n-etc').addEventListener('toggle', () => { if (drawer()) requestAnimationFrame(() => requestAnimationFrame(() => $('#n-x').focus({ preventScroll: true }))) })
+// 접기 책갈피는 누른 책갈피와 같은 높이에서 서랍 가장자리에 붙는다
+const mark = b => { const r = b.getBoundingClientRect(); document.body.style.setProperty('--y', `${Math.max(8, Math.min(r.top, innerHeight - r.height - 8))}px`) }
+$('#n-etc summary').addEventListener('click', e => mark(e.currentTarget))
+$('#n-x').onclick = shut
+// 결과 화면도 폭이 좁으면 기타 정보가 같은 책갈피와 서랍이다. 책갈피는 집, 직장 칸 옆에 서야 해서 그 양식 안으로 옮긴다
+const tight = matchMedia('(max-width:1279px)'), pulled = () => tight.matches && $('#etc').open
+const push = () => { $('#etc').open = false; $('#etc summary').focus({ preventScroll: true }) }
+const dock = () => { $('#etc').open = false; tight.matches ? $('#f').append($('#etc')) : $('#mark').before($('#etc')) }
+tight.addEventListener('change', dock); dock()
+$('#etc summary').addEventListener('click', e => mark(e.currentTarget))
+$('#etc').addEventListener('toggle', () => { if (pulled()) requestAnimationFrame(() => requestAnimationFrame(() => $('#etc-x').focus({ preventScroll: true }))) })
+$('#etc-x').onclick = push
+$('#f').addEventListener('submit', () => { if (pulled()) $('#etc').open = false })
+addEventListener('popstate', () => { if (pulled()) $('#etc').open = false })
+$('#n-f').addEventListener('submit', () => { if (drawer()) $('#n-etc').open = false })
 $('#n-etc').addEventListener('input', () => deep('n-')); deep('n-')
-$('#n-old').onclick = () => { if (wide.matches && document.body.classList.contains('side')) return fold(); bar(true, true); if (!wide.matches) $('#past-x').focus({ preventScroll: true }) }
+$('#n-old').onclick = () => { if (wide.matches && document.body.classList.contains('side')) return fold(); mark($('#n-old')); bar(true, true); if (!wide.matches) requestAnimationFrame(() => requestAnimationFrame(() => $('#past-x').focus({ preventScroll: true }))) }
 wide.addEventListener('change', grip)
-$('#past-x').onclick = $('#past-bg').onclick = fold
-addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && document.body.matches('.intro.side') && !document.querySelector('dialog[open]')) fold() })
-wide.onchange = sideStart
+$('#past-x').onclick = fold; $('#past-bg').onclick = () => pulled() ? push() : drawer() ? shut() : fold()
+addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) { if (pulled()) return push(); if (drawer()) return shut() } if (e.key === 'Escape' && !e.defaultPrevented && document.body.matches('.intro.side') && !document.querySelector('dialog[open]')) fold() })
+wide.onchange = () => { if (drawer()) $('#n-etc').open = false; sideStart() }
 $('#i-list').onclick = e => {
   const b = e.target.closest('button'); if (!b) return
   if (b.dataset.x) { past.splice(+b.dataset.x, 1); keepPast(); intro(); return (document.querySelectorAll('#i-list .del')[Math.min(b.dataset.x, past.length - 1)] ?? $('#n-home')).focus({ preventScroll: true }) }
@@ -695,6 +750,6 @@ $('#last').onclick = e => { if (e.target.closest('button')) { want = past[0]; pl
 // 예시 결과: 결론이 대중교통, 전기차, 내 차로 갈리는 길. 정해 둔 답이 아니라 누를 때 새로 계산한다
 $('#ex').onclick = e => { const b = e.target.closest('button'); if (b) { want = place.home = place.work = null; open({ home: { name: b.dataset.home }, work: { name: b.dataset.work } }) } }
 $('#back').onclick = () => history.back()
-onpopstate = e => { const run = !!e.state?.run; if (!run) { intro(); sideStart() } view(!run) }
+onpopstate = e => { const run = !!e.state?.run; if (!run) { hold(); intro(); sideStart() } view(!run) }
 history.replaceState(null, ''); etc(); intro(); sideStart(); document.body.classList.remove('wait')
 $('#start').disabled = false // 여기까지 다 읽은 뒤에야 누를 수 있다
