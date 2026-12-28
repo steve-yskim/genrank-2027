@@ -4,7 +4,7 @@ import { DAYS, base, pair, twins, best, driveCost, farOrder, judge, legText, buy
 import { again, few, pickTrain, pickTransit, weekday, worth } from '../api/train.js'
 import { why } from '../api/commute.js'
 import { readFileSync } from 'node:fs'
-import { daily, fact, near } from '../src/render.js'
+import { daily, fact, kindCost, near } from '../src/render.js'
 import { nextDay } from '../api/weather.js'
 import { calendar, monday } from '../src/alarm.js'
 test('월요일 알림', () => {
@@ -175,4 +175,12 @@ test('열차 시간표가 빈 답을 주면 다시 묻고, 끝까지 비면 실�
   const a = from([bad, bad, good]); assert.equal(await again(a.ask, 6, 0), good); assert.equal(a.n(), 3)
   const b = from([bad]); await assert.rejects(again(b.ask, 6, 0), { code: 'upstream_format' }); assert.equal(b.n(), 6)
   const q = Object.assign(new Error(), { code: 'quota' }), c = from([q]); await assert.rejects(again(c.ask, 6, 0), { code: 'quota' }); assert.equal(c.n(), 2)
+})
+test('분류 페이지: 순위대로 놓고, 총비용이 가장 적은 차를 고르고, 겨울에 못 돌아오는 전기차는 값을 매기지 않는다', () => {
+  const d = JSON.parse(readFileSync(new URL('../src/data/cars.json', import.meta.url), 'utf8'))
+  for (const k of ['ev', 'cars', 'suvs']) {
+    const { rows, low } = kindCost(d, k); assert.ok(rows.length >= 5); assert.ok(rows.every((r, i) => !i || rows[i - 1].c.rank <= r.c.rank))
+    low.forEach((l, i) => assert.equal(l.all[i], Math.min(...rows.map(r => r.all[i] ?? Infinity))))
+    if (k === 'ev') for (const r of rows) assert.equal(r.all[2] === null, r.c.cold[0] < 200)
+  }
 })

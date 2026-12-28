@@ -74,6 +74,16 @@ const seasons = d => {
 // 4. 싼 차를 권하지 않고, 더 내는 돈(기회비용)과 그 대가로 더 가는 겨울 거리를 나란히 보인다. 상위 다섯 대의 총비용을 종합 1위 차와 견줘 출근일로 나눈다. 결론 탭의 기본값과 같은 식이다
 // 길은 첫 화면 예시인 서울 강동구 천호동 ↔ 홍천군청, 거리와 통행료는 2026-12-27 길찾기 값
 const ROAD = { go: 87.628, back: 89.429, toll: 11000, name: '서울 강동구 천호동 ↔ 홍천군청' }
+// 분류(전기차, 승용차, SUV) 페이지: AI 추천 순위 옆에 하루 왕복 거리마다의 총비용을 붙인다. 통행료와 주차료는 없다고 보고, 나머지는 결론 탭의 기본값과 같은 식이다
+export const KINDS = { ev: '전기차', cars: '승용차', suvs: 'SUV' }, TRIPS = [40, 100, 200]
+export function kindCost(d, kind) {
+  const now = Date.parse(d.built), list = kind === 'ev' ? d.cars : d.fuel.filter(c => c.cat.endsWith('-' + kind))
+  const rows = list.map(c => ({ ...c, ...c.lv?.[1] })).filter(c => c.price).sort((a, b) => a.rank - b.rank).map(c => {
+    const ev = kind === 'ev', price = c.price * 1e4, net = Math.max(0, price - (ev && c.aid ? c.aid + c.swap : 0) * 1e4) + buyTax(price, { ev, mini: c.key === 'ray-ev' || c.cc <= 1000, now })
+    return { c, all: TRIPS.map(km => { const years = life(km * DAYS * 12); return km > (ev ? c.cold[0] : Infinity) ? null : burden(net, driveCost({ km, toll: 0, days: DAYS, eff: c.eff, unit: ev ? d.price.slow : d.price.gas }) + Math.round(carTax(ev ? null : c.cc, years) / 12), years) * years * 12 }) }
+  })
+  return { rows, low: TRIPS.map((_, i) => rows.filter(r => r.all[i] !== null).reduce((a, b) => b.all[i] < a.all[i] ? b : a)), years: TRIPS.map(km => life(km * DAYS * 12)) }
+}
 export function daily(d) {
   const km = ROAD.go + ROAD.back, years = life(km * DAYS * 12), now = Date.parse(d.built)
   const of = c => {

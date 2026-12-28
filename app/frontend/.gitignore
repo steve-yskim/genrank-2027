@@ -2,6 +2,7 @@ node_modules/
 dist/
 /car/
 /q/
+/c/
 public/sitemap.xml
 public/alarm.ics
 public/robots.txt

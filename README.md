@@ -34,7 +34,7 @@ npm test
 |---|---|
 | 데이터 옆의 GenRank.com 링크 | 첫 화면의 "AI 1위"와 왕복 목록은 차마다, 유지비와 결론 표는 순위마다, 질문은 질문마다 링크가 있습니다. [render.js](app/frontend/src/render.js)의 `ranked`, `link`, `lane`, `source`, [main.js](app/frontend/src/main.js)의 `rankUrl` |
 | 측정 주와 매주 자동 갱신 | 순위 옆에 "측정 주". [weekly.yml](.github/workflows/weekly.yml)이 월요일 06:17에 새 응답을 받아 검사하고 올립니다. 받은 응답은 `data/raw/`에 두고 다시 씁니다 |
-| 차와 질문마다 따로 열리는 주소 | 차 25대 [/car/casper-electric/](https://genrank-2027.vercel.app/car/casper-electric/), 질문 6개 [/q/electric-cars-long-distance-driving-ko/](https://genrank-2027.vercel.app/q/electric-cars-long-distance-driving-ko/). 제목, 설명, 공유 그림이 저마다 다릅니다. [pages.mjs](app/frontend/pages.mjs)의 `page()`, [sitemap.xml](https://genrank-2027.vercel.app/sitemap.xml) |
+| 차, 분류, 질문마다 따로 열리는 주소 | 분류 3개 [/c/ev/](https://genrank-2027.vercel.app/c/ev/), [/c/cars/](https://genrank-2027.vercel.app/c/cars/), [/c/suvs/](https://genrank-2027.vercel.app/c/suvs/)(순위 옆에 왕복 거리별 총비용), 차 25대 [/car/casper-electric/](https://genrank-2027.vercel.app/car/casper-electric/), 질문 6개 [/q/electric-cars-long-distance-driving-ko/](https://genrank-2027.vercel.app/q/electric-cars-long-distance-driving-ko/). 제목, 설명, 공유 그림이 저마다 다릅니다. [pages.mjs](app/frontend/pages.mjs)의 `page()`, [sitemap.xml](https://genrank-2027.vercel.app/sitemap.xml) |
 | 느림, 끊김, 빈 결과 안내 | [messages.js](app/frontend/src/messages.js)의 `call()`, `tellSlow()`, `rest()`가 화면에 띄우고 [messages.test.js](app/frontend/test/messages.test.js)가 검사합니다. [글과 화면](#결과가-비거나-늦거나-실패할-때) |
 | 결과를 보고 이어서 할 일 | 멈춘 차의 "충전소", 결론의 "그림 복사"·"표 복사", "결과 저장", 월요일 캘린더 알림(`src/alarm.js`) |
 | 다시 열 이유 | 저장한 길을 다시 열면 바뀐 순위를 알려 줍니다. 이사 갈 집마다 결과를 저장해 견줍니다 |
@@ -170,5 +170,5 @@ Vercel에서 루트를 `app/frontend`로 두고 환경 변수 `KAKAO_REST_KEY`, 
 - `app/frontend/src/messages.js` 비거나, 늦거나, 실패했을 때의 글과 그 글을 띄우는 함수
 - `app/frontend/src/phone.css` 휴대폰 규칙, `app/frontend/src/style.css` 나머지 화면
 - `app/frontend/src/render.js` 첫 HTML에 넣는 글, `app/frontend/src/main.js` 화면 동작
-- `app/frontend/pages.mjs` 차마다(`/car/…/`), 질문마다(`/q/…/`) 페이지와 `sitemap.xml`을 만듭니다. `npm run dev`와 `npm run build` 앞에 저절로 돕니다
+- `app/frontend/pages.mjs` 차마다(`/car/…/`), 분류마다(`/c/…/`), 질문마다(`/q/…/`) 페이지와 `sitemap.xml`을 만듭니다. `npm run dev`와 `npm run build` 앞에 저절로 돕니다
 - `app/frontend/api/` 키를 쓰는 서버 함수. 개발 서버가 같은 파일을 실행합니다

@@ -35,5 +35,5 @@ export default defineConfig(({ mode }) => {
   // 키는 저장소 맨 위 .env에서 읽어 서버 쪽에만 둔다 (VITE_ 접두사가 없어 화면 코드에 들어가지 않는다)
   const e = loadEnv(mode, '../..', '')
   for (const k of ['KAKAO_REST_KEY', 'DATA_GO_KR_KEY']) if (e[k]) process.env[k] = e[k]
-  return { build: { rollupOptions: { input: ['index.html', ...globSync('{car,q}/*/index.html')] } }, plugins: [api(), first()], server: { port: 5173, strictPort: true, fs: { deny: ['.env', '.env.*'] } } }
+  return { build: { rollupOptions: { input: ['index.html', ...globSync('{car,q,c}/*/index.html')] } }, plugins: [api(), first()], server: { port: 5173, strictPort: true, fs: { deny: ['.env', '.env.*'] } } }
 })
