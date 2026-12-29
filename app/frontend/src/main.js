@@ -390,7 +390,7 @@ function why(i, R) {
   $('#kinds3').hidden = false
   $('#calc-h').innerHTML = `<select id="calc-s" aria-label="총 예상비용을 볼 차">${R.rows.map((x, k) => `<option value="${k}">${x.now ? '내 차' : x.t ? x.name : esc(x.c.name)}</option>`).join('')}</select><span>${year(years)} 총 예상비용</span>`
   $('#calc-s').value = shown = i; $('#calc-s').onchange = e => { why(+e.target.value, R); $('#calc-s').focus() }
-  $('#calc-b').innerHTML = `<p>${full ? `1년에 ${(Math.round(yr / 1000) / 10).toLocaleString()}만km를 달려, 수명 ${LIFE.km / 1e4}만km까지 ${year(years)}입니다.` : `수명을 ${LIFE.years}년으로 가정했습니다.`}</p>`
+  $('#calc-b').innerHTML = `<p class="yr3"><b>${year(years)} 총 예상비용</b><span>수명 ${full ? `${LIFE.km / 1e4}만km` : `${LIFE.years}년`} 가정</span></p><p class="life3">${full ? `1년에 ${(Math.round(yr / 1000) / 10).toLocaleString()}만km를 달려, 수명 ${LIFE.km / 1e4}만km까지 ${year(years)}입니다.` : `수명을 ${LIFE.years}년으로 가정했습니다.`}</p>`
     + box(r.c ? '구매비용' : '내 차 시세', b.buy) + box(`유지비용 (${year(years)})`, b.run, 1)
     + `<p class="sum3"><span>총 예상비용</span><b>${man1(r.cost * months)}</b></p>${r === ref ? '' : `<p class="gap3">${fresh ? (ref.t ? ref.name : esc(ref.c.name)) : '내 차'} 대비 <b class="${Math.abs(gap) < 1000 ? '' : gap > 0 ? 'more' : r.t ? 'less rail' : 'less'}">${gap < 0 ? '-' : '+'}${man1(Math.abs(gap) * months)}</b></p>`}`
     + (b.time ? `<h3>편도 시간<b>${r.min}분</b></h3><ul>${b.time.map(([k, v]) => `<li><span>${k}</span><span>${v}분</span></li>`).join('')}</ul>` : '')
