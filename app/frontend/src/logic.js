@@ -56,7 +56,7 @@ export const AGE = 1.3 // 내 차가 몇 년 됐는지는 한 해 1.3만km씩 �
 // 차 한 대를 얼마나 타나: 30만km는 요즘 차가 오래 간다고 보고 정한 값(국내 폐차 평균은 약 21만km), 15년은 국내 폐차 평균 연수. 출근 거리로 먼저 닿는 쪽까지 탄다고 본다
 export const LIFE = { km: 30e4, years: 15 }
 export const life = year => Math.min(LIFE.years, LIFE.km / year)
-// 총비용을 그 기간의 달수로 나눈 한 달 값. 신차비용(보조금을 뺀 값)에 연료비, 통행료, 주차료를 더한다. 내 차는 바꾸지 않고 끝까지 탄다고 보고, 신차비용 자리에 중고 시세(계속 타면 없어지는 값)를 넣는다
+// 총 예상비용을 그 기간의 달수로 나눈 한 달 값. 신차비용(보조금을 뺀 값)에 연료비, 통행료, 주차료를 더한다. 내 차는 바꾸지 않고 끝까지 탄다고 보고, 신차비용 자리에 중고 시세(계속 타면 없어지는 값)를 넣는다
 export const burden = (net, run, years) => Math.round(Math.max(0, net) / (years * 12) + run)
 // 배터리는 해마다 평균 2.3% 준다(Geotab). years년 뒤의 겨울 거리
 export const FADE = 0.023

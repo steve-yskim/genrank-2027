@@ -124,7 +124,7 @@ test('새로 살 때 본전은 기준 차보다 더 낸 신차비용만 따진�
   assert.equal(decide({ now: Infinity, train: null, cars: [{ cost: 9 }, { cost: 5 }], min: 30 }).pick, 'car')
 })
 
-test('총비용: 30만km와 15년 가운데 먼저 닿는 쪽까지, 내 차는 바꾸지 않고 시세만 더한다', () => {
+test('총 예상비용: 30만km와 15년 가운데 먼저 닿는 쪽까지, 내 차는 바꾸지 않고 시세만 더한다', () => {
   assert.equal(life(60000), 5); assert.equal(life(5000), 15)
   assert.equal(burden(0, 60e4, 5), 60e4); assert.equal(burden(600e4, 60e4, 5), 70e4)
   assert.equal(Math.round(fade(300, 8)), 245)
@@ -163,10 +163,10 @@ test('같은 이름의 곳은 상대쪽에 가까운 도시로', () => {
 test('첫 화면의 생각해볼 것 다섯 가지', () => {
   const d = JSON.parse(readFileSync(new URL('../src/data/cars.json', import.meta.url), 'utf8')), h = fact(d), t = near(d)
   assert.ok(!/NaN|undefined|Infinity/.test(h)); assert.equal((h.match(/<details/g) ?? []).length, 5); assert.ok(!/ open>/.test(h))
-  // 유지비는 적고 총비용은 많을 때만 두 번째 사실을 보인다
+  // 유지비는 적고 총 예상비용은 많을 때만 두 번째 사실을 보인다
   assert.equal(h.includes('유지비가 저렴하다고'), !!t && t.ev < t.mine && t.evAll > t.mineAll)
   assert.equal(near({ ...d, cars: d.cars.map(c => ({ ...c, lv: undefined })) }), null)
-  // 하루 값은 비싼 순이고, 출근일을 모두 곱하면 총비용 차이가 된다. 값을 모르면 보이지 않는다
+  // 하루 값은 비싼 순이고, 출근일을 모두 곱하면 총 예상비용 차이가 된다. 값을 모르면 보이지 않는다
   const f = daily(d); assert.ok(f.cars.every((r, i) => !i || r.day <= f.cars[i - 1].day)); assert.ok(f.cars.every(r => Math.abs(r.day * DAYS * 12 * f.years - r.all) < 1))
   assert.equal(daily({ ...d, cars: d.cars.map(c => ({ ...c, lv: undefined })) }), null)
 })
@@ -176,7 +176,7 @@ test('열차 시간표가 빈 답을 주면 다시 묻고, 끝까지 비면 실�
   const b = from([bad]); await assert.rejects(again(b.ask, 6, 0), { code: 'upstream_format' }); assert.equal(b.n(), 6)
   const q = Object.assign(new Error(), { code: 'quota' }), c = from([q]); await assert.rejects(again(c.ask, 6, 0), { code: 'quota' }); assert.equal(c.n(), 2)
 })
-test('분류 페이지: 순위대로 놓고, 총비용이 가장 적은 차를 고르고, 겨울에 못 돌아오는 전기차는 값을 매기지 않는다', () => {
+test('분류 페이지: 순위대로 놓고, 총 예상비용이 가장 적은 차를 고르고, 겨울에 못 돌아오는 전기차는 값을 매기지 않는다', () => {
   const d = JSON.parse(readFileSync(new URL('../src/data/cars.json', import.meta.url), 'utf8'))
   for (const k of ['ev', 'cars', 'suvs']) {
     const { rows, low } = kindCost(d, k); assert.ok(rows.length >= 5); assert.ok(rows.every((r, i) => !i || rows[i - 1].c.rank <= r.c.rank))

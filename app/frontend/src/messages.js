@@ -41,7 +41,8 @@ export const MSG = {
 }
 
 // 결과 제목 자리에 글을 띄운다. err이면 빨간 글씨
-export function status(html, err) { $('#status').innerHTML = html; $('#status').className = err ? 'head err' : 'head' }
+// 좁은 화면에서는 단추 이름이 “결과 보기”다
+export function status(html, err) { $('#status').innerHTML = globalThis.matchMedia?.('(max-width: 1279px)').matches ? html.replace('출발을', '결과 보기를') : html; $('#status').className = err ? 'head err' : 'head' }
 
 // 서버 함수를 부른다. 끊기거나 API가 오류를 돌려주면 화면에 띄울 글을 담아 던진다
 export async function call(name, body) {

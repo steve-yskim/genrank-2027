@@ -11,6 +11,7 @@
   --home: #16803f;
   --part: #a5d3b5;
   --err: #c0261c;
+  --more: #ab382c;
   --train: #2f62a3;
   --out: #e67700;
   --edge: #cfd6d2;
@@ -1262,9 +1263,21 @@ body:not(.intro) #intro {
   margin-left: 0;
 }
 
-#end .less {
+/* 비교 기준보다 덜 들면 초록(대중교통은 파랑), 더 들면 멈춤의 빨강보다 가라앉은 붉은색. 표와 총 예상비용 창이 같다 */
+#end .less,
+#calc .less {
   color: var(--home);
   font-weight: 700;
+}
+
+#end .more,
+#calc .more {
+  color: var(--more);
+  font-weight: 700;
+}
+
+#calc .less.rail {
+  color: var(--train);
 }
 
 @media (min-width:1280px) and (max-height:860px) {
@@ -3409,7 +3422,7 @@ details:not([open])>.deep {
   font-size: 16px;
 }
 
-/* 총비용은 막대의 높이 가운데, 오른쪽 끝에 흰 글씨로 얹는다 */
+/* 총 예상비용은 막대의 높이 가운데, 오른쪽 끝에 흰 글씨로 얹는다 */
 .way3 strong {
   position: absolute;
   z-index: 2;
@@ -3482,7 +3495,7 @@ details:not([open])>.deep {
   grid-template-columns: 12em 1fr;
 }
 
-/* 처음 펼칠 때 유지비를 먼저 보이고, 잠깐 쉰 뒤 신차비용과 총비용을 보인다 */
+/* 처음 펼칠 때 유지비를 먼저 보이고, 잠깐 쉰 뒤 신차비용과 총 예상비용을 보인다 */
 .show .say2 {
   font-size: 16px;
   font-weight: 700;
@@ -3772,7 +3785,7 @@ gen-rank {
   margin-top: 0;
 }
 
-/* 총비용을 누르면 뜨는 계산 */
+/* 총 예상비용을 누르면 뜨는 계산 */
 .why {
   min-height: 0;
   padding: 0;
@@ -3791,19 +3804,70 @@ gen-rank {
   text-decoration-style: solid;
 }
 
+/* 차를 바꿔 내용의 길이가 달라져도 제목이 움직이지 않게 위에 맞춘다 */
 #calc {
   width: min(560px,calc(100vw - 24px));
+  margin-top: 60px;
+  max-height: calc(100dvh - 72px);
+  padding-top: 0;
 }
 
 #calc form {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  padding: 18px 0 8px;
+  background: #fff;
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
 }
 
+#kinds3 {
+  flex: 1 0 100%;
+}
+
+#kinds3 label {
+  flex: 1 1 auto;
+}
+
+#kinds3 span {
+  padding-inline: 4px;
+}
+
 #calc h2 {
+  flex: 1;
+  min-height: 44px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
   margin: 0;
+}
+
+#calc form button {
+  flex: none;
+}
+
+#calc-s {
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+/* 창이 열리면 바로 초점을 받아 초록 테두리가 생긴다. 대신 칸의 선만 조금 진하게 한다 */
+#calc-s:focus-visible {
+  outline: 0;
+  border-color: #8b9590;
 }
 
 #calc p {
@@ -3864,6 +3928,12 @@ gen-rank {
   padding-right: 10px;
   text-align: right;
   color: var(--dim);
+}
+
+/* 총 예상비용 아래 안내는 위의 금액과 오른쪽 끝을 맞춘다 */
+#calc .end3 {
+  padding-right: 10px;
+  text-align: right;
 }
 
 #calc .src {
@@ -4497,8 +4567,8 @@ gen-rank {
   }
 }
 
-/* 휴대폰: 탭 셋의 칸과 아래 막대를 같은 길이로 나눠 줄을 꽉 채운다. 계산 방법은 복사 단추 줄의 왼쪽에 둔다 */
-@media (max-width:700px) {
+/* 좁은 화면: 탭 셋의 칸과 아래 막대를 같은 길이로 나눠 줄을 꽉 채운다. 계산 방법은 복사 단추 줄의 왼쪽에 둔다 */
+@media (max-width:1279px) {
   .board .tabs {
     column-gap: 2px;
   }
@@ -4534,158 +4604,18 @@ gen-rank {
   }
 }
 
-/* 결과 화면의 기타 정보도 폭이 좁으면 첫 화면과 같은 왼쪽 책갈피와 서랍이다 */
-#etc-x {
+/* 조건 서랍의 책갈피, 윗줄의 단추, 짧은 동네 이름은 좁은 화면에서만 쓴다(phone.css) */
+#row,
+#pull,
+.go-m,
+#cond,
+.short {
   display: none;
 }
 
-@media (max-width:1279px) {
-  .screen #f {
-    position: relative;
-    padding-left: 26px;
-  }
-
-  .screen #etc {
-    --w: min(340px,calc(100vw - 40px));
-    position: absolute;
-    bottom: 0;
-    left: calc(-1 * var(--g));
-    grid-column: auto;
-    border: 0;
-  }
-
-  .screen #etc > summary,
-  .screen #etc #etc-x {
-    box-sizing: border-box;
-    width: 34px;
-    height: 112px;
-    min-height: 0;
-    padding: 0;
-    border: 1.5px solid var(--tab);
-    border-left: 0;
-    border-radius: 0 10px 10px 0;
-    background: #fff;
-    box-shadow: 0 3px 10px #1a1f1c1a;
-    color: var(--ink);
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 31px;
-    text-align: center;
-    writing-mode: vertical-rl;
-    list-style: none;
-    cursor: pointer;
-  }
-
-  .screen #etc > summary::-webkit-details-marker,
-  .screen #etc > summary small {
-    display: none;
-  }
-
-  /* 접기만 보이게 본문의 책갈피는 잠시 감춘다 */
-  .screen #etc[open] > summary {
-    visibility: hidden;
-  }
-
-  .screen #etc #etc-x {
-    display: block;
-    position: fixed;
-    z-index: 22;
-    top: var(--y,200px);
-    left: calc(var(--w) - 1px);
-    box-shadow: none;
-  }
-
-  .screen #etc #mycar {
-    position: fixed;
-    z-index: 20;
-    inset: 0 auto 0 0;
-    box-sizing: border-box;
-    width: var(--w);
-    margin: 0;
-    padding: 0 18px calc(24px + env(safe-area-inset-bottom));
-    align-content: start;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    border-right: 1px solid var(--line);
-    background: var(--bg);
-    box-shadow: 8px 0 28px #1a1f1c1a;
-  }
-
-  .screen #etc #mycar::before {
-    content: "기타 정보";
-    position: sticky;
-    z-index: 1;
-    top: 0;
-    grid-column: 1/-1;
-    height: 44px;
-    margin: 0 -18px;
-    padding: 18px 18px 0;
-    background: var(--bg);
-    font-size: 18px;
-    font-weight: 700;
-    line-height: 1.4;
-  }
-
-  .screen #etc .deep {
-    position: fixed;
-    z-index: 22;
-    top: 10px;
-    left: calc(var(--w) - 92px);
-    width: 78px;
-    height: 40px;
-    padding: 0 8px;
-    color: var(--dim);
-    font-size: 15px;
-    font-weight: 500;
-    text-decoration: none;
-  }
-
-  body:not(.intro):has(#etc[open]) #past-bg {
-    display: block;
-  }
-}
-
-/* 책갈피가 집, 직장 줄과 그 위 순위 고르는 줄 옆에 걸친다 */
-@media (min-width:701px) and (max-width:1279px) {
-  .screen .opts {
-    padding-left: 26px;
-  }
-}
-
-@media (max-width:700px) {
-  .screen #f {
-    padding-left: 20px;
-  }
-
-  .screen #etc {
-    top: 0;
-  }
-
-  .screen #etc > summary {
-    width: 30px;
-    height: 100%;
-    line-height: 27px;
-  }
-
-  .screen #etc #etc-x {
-    width: 30px;
-    height: 100px;
-    line-height: 27px;
-  }
-}
-
-@media (max-width:1279px) and (prefers-reduced-motion:no-preference) {
-  #etc::details-content {
-    transition: content-visibility .22s allow-discrete;
-  }
-
-  .screen #etc :is(#mycar,.deep,#etc-x) {
-    animation: drawer-out .22s ease both;
-  }
-
-  .screen #etc[open] :is(#mycar,.deep,#etc-x) {
-    animation: drawer-in .22s ease;
-  }
+/* 결론의 핵심 숫자. 좁은 화면에서만 크게 보인다(phone.css) */
+.head .num b {
+  font-weight: inherit;
 }
 
 /* 칸보다 긴 주소는 글자 중간에서 끊지 않고 줄임표로 보인다 */
@@ -4697,33 +4627,6 @@ gen-rank {
   #intro #n-f .place {
     gap: 4px;
     padding: 0 6px;
-  }
-}
-
-/* 결과 화면의 책갈피는 살짝 비친다. 휴대폰은 집, 직장 칸을 아래 칸들과 같은 너비로 쓰고, 책갈피가 칸 왼쪽 여백 위에 걸친다 */
-@media (max-width:1279px) {
-  .screen #etc > summary {
-    background: #ffffffa6;
-    box-shadow: none;
-  }
-}
-
-@media (max-width:700px) {
-  .screen #f {
-    padding-left: 0;
-    grid-template-columns: repeat(2,minmax(0,1fr));
-  }
-
-  .screen #etc > summary {
-    width: 26px;
-    line-height: 24px;
-    font-size: 13px;
-  }
-}
-
-@media (max-width:700px) {
-  .screen #f .place:first-of-type {
-    padding-left: 15px;
   }
 }
 

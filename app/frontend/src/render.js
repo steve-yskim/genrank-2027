@@ -52,7 +52,7 @@ const going = d => {
   }
   return ['AI 추천 1위도 내 출근길에는 안 맞을 수 있습니다', `왕복 ${GO + BACK}km면 ${run(top).state === 'back' ? '돌아옴' : '멈춤'}`, pane('green', 'car', `<p>충전 없이 왕복 ${GO + BACK}km를 달리면(상온 인증 거리)</p>`, card5(`<div class="ends3" aria-hidden="true"><span>집</span><span>직장</span><span>집</span></div>${row(top, ranked(top, 'AI 1위'))}${other ? row(other, ranked(other, other.all ? `AI ${other.all}위` : `장거리 ${other.rank}위`)) : ''}`))]
 }
-// 2. 가까운 길을 다니면 종합 1위 차는 유지비가 적어도 신차비용 때문에 총비용이 더 든다. 유지비 탭과 결론 탭의 기본값과 같은 식이다
+// 2. 가까운 길을 다니면 종합 1위 차는 유지비가 적어도 신차비용 때문에 총 예상비용이 더 든다. 유지비 탭과 결론 탭의 기본값과 같은 식이다
 export const NEAR = 10, MINE = { eff: 10, cc: 1598, km: 10 }
 export function near(d, km = NEAR) {
   const top = d.cars.find(c => c.rank === 1), c = { ...top, ...top.lv?.[1] }, years = life(km * DAYS * 12); if (!c.price) return null
@@ -64,10 +64,10 @@ export function near(d, km = NEAR) {
 const saving = d => {
   const t = near(d); if (!t || t.ev >= t.mine || t.evAll <= t.mineAll) return null
   const { c, years, ev, mine, evAll, mineAll } = t, m = v => `${(Math.round(v / 1000) / 10).toLocaleString('ko-KR')}만 원`, pct = (v, max) => `${Math.round(v / max * 1000) / 10}%`
-  // 총비용 막대 하나에 유지비와 신차비용을 잇고, 한 달 유지비를 그 안에 적는다. 유지비가 적어도 전체는 더 길 수 있다
+  // 총 예상비용 막대 하나에 유지비와 신차비용을 잇고, 한 달 유지비를 그 안에 적는다. 유지비가 적어도 전체는 더 길 수 있다
   const row = (name, run, all, win) => { const fuel = run * years * 12, car = all - fuel; return `<div class="sum2${win ? ' win' : ''}"><div><b>${name}</b><strong>${man(all)}</strong></div><div class="way3"><i class="k2${fuel / evAll < .2 ? ' thin' : ''}" style="--at:${pct(fuel, evAll)}"><span>유지비 월 ${m(run)}<br>${years}년 ${man(fuel)}</span><span aria-hidden="true">월<br>${m(run).replace(' 원', '')}</span></i>${car > 0 ? `<i class="k3" style="--at:${pct(car, evAll)}"><span>신차비용·취득세<br>${man(car)}</span></i>` : ''}</div></div>` }
   return ['유지비가 저렴하다고 항상 유리한 것은 아닙니다', `왕복 ${NEAR}km면 내 차가 덜 듦`, `<p class="say2">유지비는 ${esc(c.name)}${subject(c.name)} 덜 들지만, <span>신차비용까지 생각하면 바꾸지 <em>않는</em> 것이 나을 수도 있습니다.</span></p>
-    ${pane('blue', 'won', `<p>${years}년 총비용 <span><i class="k2"></i>유지비</span> <span><i class="k3"></i>신차비용·취득세</span></p>`, card5(row(link(c), ev, evAll) + row('내 차', mine, mineAll, true)), `<p class="given">가정: 하루 왕복 ${NEAR}km, 한 달 ${DAYS}일, 내 차 연비 ${MINE.eff}km/L, 전기차 완속 충전·중간 트림</p>`)}`]
+    ${pane('blue', 'won', `<p>${years}년 총 예상비용 <span><i class="k2"></i>유지비</span> <span><i class="k3"></i>신차비용·취득세</span></p>`, card5(row(link(c), ev, evAll) + row('내 차', mine, mineAll, true)), `<p class="given">가정: 하루 왕복 ${NEAR}km, 한 달 ${DAYS}일, 내 차 연비 ${MINE.eff}km/L, 전기차 완속 충전·중간 트림</p>`)}`]
 }
 // 3. 같은 차의 상온(25도)과 겨울(영하 7도) 인증 거리. 가장 멀리 가는 트림끼리 견준다
 const five5 = v => Math.round(v / 5) * 5 // 막대 안의 거리는 5km 단위로 적는다
@@ -84,10 +84,10 @@ const roads = () => {
   return ['차 바꾸는 것이 좋을지, 안 바꾸는 것이 좋을지 꼼꼼히 따져보고 결정하세요', `300여 건 중 ${keep}건은 지금 차를 유지하는 편이 나음`, `<p class="say2">전국 출퇴근길 300여 건 테스트 결과, 지금 차를 유지하는 것이 좋은 경우도 <em>절반 이상(${keep}건)</em>이었습니다.</p>
     ${pane('green one', 'scale', '', `<div class="road4">${part('swap', '바꾸는게 유리 (전기차)', swap)}${part('even', '애매', even)}${part('stay', '내 차 유지 (대중교통 포함)', keep)}</div>`, `<p class="given">비교한 차: GenRank.com AI 추천 <a href="${G}c/products-vehicles-ev">전기차</a>, <a href="${G}c/products-vehicles-cars">승용차</a>, <a href="${G}c/products-vehicles-suvs">SUV</a><br>2026-12-28 기준. 현재 휘발유차 ${MINE.eff}km/L 가정</p>`)}`]
 }
-// 5. 싼 차를 권하지 않고, 더 내는 돈(기회비용)과 그 대가로 더 가는 겨울 거리를 나란히 보인다. 상위 다섯 대의 총비용을 종합 1위 차와 견줘 출근일로 나눈다. 결론 탭의 기본값과 같은 식이다
+// 5. 싼 차를 권하지 않고, 더 내는 돈(기회비용)과 그 대가로 더 가는 겨울 거리를 나란히 보인다. 상위 다섯 대의 총 예상비용을 종합 1위 차와 견줘 출근일로 나눈다. 결론 탭의 기본값과 같은 식이다
 // 길은 첫 화면 예시인 서울 강동구 천호동 ↔ 홍천군청, 거리와 통행료는 2026-12-27 길찾기 값
 const ROAD = { go: 87.628, back: 89.429, toll: 11000, name: '서울 강동구 천호동 ↔ 홍천군청' }
-// 분류(전기차, 승용차, SUV) 페이지: AI 추천 순위 옆에 하루 왕복 거리마다의 총비용을 붙인다. 통행료와 주차료는 없다고 보고, 나머지는 결론 탭의 기본값과 같은 식이다
+// 분류(전기차, 승용차, SUV) 페이지: AI 추천 순위 옆에 하루 왕복 거리마다의 총 예상비용을 붙인다. 통행료와 주차료는 없다고 보고, 나머지는 결론 탭의 기본값과 같은 식이다
 export const KINDS = { ev: '전기차', cars: '승용차', suvs: 'SUV' }, TRIPS = [40, 100, 200]
 export function kindCost(d, kind) {
   const now = Date.parse(d.built), list = kind === 'ev' ? d.cars : d.fuel.filter(c => c.cat.endsWith('-' + kind))

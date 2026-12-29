@@ -7,7 +7,7 @@
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <meta name="description" content="집과 직장을 넣으면 AI 6곳이 추천한 전기차들이 내 출퇴근길을 달립니다. 겨울 인증 거리로 어디서 멈추는지, 한 달에 얼마가 드는지, 대중교통이 더 싼지 봅니다.">
 <link rel="canonical" href="<!--site-->/">
-<meta property="og:type" content="website"><meta property="og:site_name" content="차바꾸까"><meta property="og:title" content="차바꾸까 | 출퇴근용 신차 구매 길라잡이"><meta property="og:description" content="GenRank.com에서 추천받은 차가 내 출근길에 맞는지 왕복, 유지비, 총비용으로 따져 봅니다."><meta property="og:url" content="<!--site-->/"><meta property="og:image" content="<!--site-->/og/home.png"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:site_name" content="차바꾸까"><meta property="og:title" content="차바꾸까 | 출퇴근용 신차 구매 길라잡이"><meta property="og:description" content="GenRank.com에서 추천받은 차가 내 출근길에 맞는지 왕복, 유지비, 총 예상비용으로 따져 봅니다."><meta property="og:url" content="<!--site-->/"><meta property="og:image" content="<!--site-->/og/home.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/src/style.css">
 <link rel="stylesheet" href="/src/phone.css">
 </head>
@@ -15,7 +15,7 @@
 <section id="intro">
   <p class="brand"><img src="/logo-name.svg" alt="차바꾸까" width="138" height="93"><span>출퇴근용 신차 구매 길라잡이</span></p>
   <h1><span class="ln"><button type="button" class="tops-b" aria-haspopup="dialog" title="이번 주 순위 보기">GenRank.com AI 추천 1위 그 차</button>,</span> <span class="ln">내 출근길에서도 1위일까?</span></h1>
-  <p class="lead">AI 6곳이 추천한 <a href="https://www.genrank.com/ko-kr/c/products-vehicles-ev">차량</a>을 내 출근길에 대입해, 주행 가능 거리부터 유지비, 총비용까지 다시 비교합니다.</p>
+  <p class="lead">AI 6곳이 추천한 <a href="https://www.genrank.com/ko-kr/c/products-vehicles-ev">차량</a>을 내 출근길에 대입해, 주행 가능 거리부터 유지비, 총 예상비용까지 다시 비교합니다.</p>
   <form id="n-f" autocomplete="off" novalidate>
     <div class="go3">
       <div class="place"><label for="n-home">집</label><input id="n-home" value="서울 마포구 망원동" placeholder="집 근처 역이나 건물"><ul id="n-home-list" hidden></ul></div>
@@ -55,19 +55,21 @@
   <p class="src">이번 주 AI 추천 전기차: <!--top--><br>AI 추천 차량 순위 출처: <a href="https://www.genrank.com/ko-kr/">GenRank.com</a> <a href="https://www.genrank.com/ko-kr/c/products-vehicles-ev">전기차</a>, <a href="https://www.genrank.com/ko-kr/c/products-vehicles-cars">승용차</a>, <a href="https://www.genrank.com/ko-kr/c/products-vehicles-suvs">SUV</a>, 측정 주 <!--week--> (매주 월요일 업데이트)<br>결과를 저장하면 다음에 열 때 지난번 내 답과 그 뒤 바뀐 순위, 기름값을 여기서 보여 줍니다. 저장 결과는 이 브라우저에만 남습니다.</p>
 </section>
 <div class="screen">
-<header class="sign">
+<div id="row" aria-hidden="true"><span><i>집</i><b></b></span><span><i>직장</i><b></b></span><em>결과 보기</em></div>
+<header class="sign fold" id="sign">
   <button type="button" id="back">처음으로</button>
+  <button type="button" id="pull" aria-controls="sign" aria-expanded="false">조건</button><button id="cond" form="f">결과 보기</button>
   <h1><span class="ln"><button type="button" class="tops-b" aria-haspopup="dialog" title="이번 주 순위 보기">GenRank.com AI 추천 1위 그 차</button>,</span> <span class="ln">내 출근길에서도 1위일까?</span></h1>
   <div class="opts">
     <label class="ask">어떤 AI 추천 순위로 볼까요 <select id="ask"><option value="">자동: 편도 100km부터 장거리 질문</option><option value="all">전기차 종합 순위</option><!--options--></select></label>
     <fieldset><legend>계절</legend><label><input type="radio" name="season" value="cold" checked><span>겨울</span></label><label><input type="radio" name="season" value="warm"><span>상온</span></label><label><input type="radio" name="season" value="temp"><span id="temp">출근날 기온</span></label></fieldset>
   </div>
   <form id="f" autocomplete="off">
-    <div class="place"><label for="home">집</label><input id="home" value="서울 마포구 망원동" placeholder="동네, 역, 건물 이름" required><ul id="home-list" hidden></ul></div>
-    <div class="place"><label for="work">직장</label><input id="work" value="서울시청" placeholder="동네, 역, 건물 이름" required><ul id="work-list" hidden></ul></div>
-    <button id="start" disabled>출발</button>
+    <div class="place"><label for="home">집</label><input id="home" value="서울 마포구 망원동" placeholder="동네, 역, 건물 이름" required><span class="short" aria-hidden="true"></span><ul id="home-list" hidden></ul></div>
+    <div class="place"><label for="work">직장</label><input id="work" value="서울시청" placeholder="동네, 역, 건물 이름" required><span class="short" aria-hidden="true"></span><ul id="work-list" hidden></ul></div>
+    <button id="start" disabled><span>출발</span><span class="go-m">결과 보기</span></button>
   </form>
-  <details id="etc"><summary>기타 정보<small id="etc-b"></small></summary><button type="button" class="deep" id="deep" aria-expanded="false">더 자세히</button><button type="button" id="etc-x">접기</button>
+  <details id="etc"><summary>기타 정보<small id="etc-b"></small></summary><button type="button" class="deep" id="deep" aria-expanded="false">더 자세히</button>
   <div class="fields" id="mycar" role="group" aria-label="내 정보">
     <b class="grp">현재 차량</b>
     <label>소유 여부<span><select id="buy"><option value="have">있음</option><option value="new">없음</option></select></span></label>
@@ -95,9 +97,9 @@
     <button role="tab" id="t-stop" aria-controls="p-stop" aria-selected="true">왕복가능 전기차</button><button role="tab" id="t-cost" aria-controls="cost" aria-selected="false" tabindex="-1">한 달 유지비</button><button role="tab" id="t-end" aria-controls="end" aria-selected="false" tabindex="-1">결론</button>
   </div><button type="button" id="how-b" aria-haspopup="dialog">계산 방법</button></div>
   <div id="heads">
-    <p class="head" id="status" role="status">집과 직장을 넣고 출발을 누르면 계산해 드립니다<small>GenRank.com에서 추천받은 차가 내 상황에 맞는지, 왕복, 유지비, 총비용으로 따져 봅니다.</small></p>
+    <p class="head" id="status" role="status">집과 직장을 넣고 출발을 누르면 계산해 드립니다<small>GenRank.com에서 추천받은 차가 내 상황에 맞는지, 왕복, 유지비, 총 예상비용으로 따져 봅니다.</small></p>
     <h2 class="head" id="cost-h" hidden>한 달 유지비<small>출발을 누르면 차 유지비와 대중교통 요금이 나옵니다.</small></h2>
-    <h2 class="head" id="end-h" hidden>총비용 순위<small>출발을 누르면 추천받은 차와 내 차, 대중교통을 총비용으로 줄 세웁니다.</small></h2>
+    <h2 class="head" id="end-h" hidden>총 예상비용 순위<small>출발을 누르면 추천받은 차와 내 차, 대중교통을 총 예상비용으로 줄 세웁니다.</small></h2>
     <div class="copy" id="copy" inert><button type="button" id="c-img">그림 복사</button><button type="button" id="c-tab">표 복사</button></div>
   </div>
   <section id="wait" aria-label="다시 시도할 때까지 남은 시간" hidden>
@@ -128,7 +130,7 @@
 </main>
 </div>
 <dialog id="how" aria-labelledby="how-h"><form method="dialog"><h2 id="how-h">계산 방법</h2><button>닫기</button></form>
-  <div id="how-t" role="tablist" aria-label="계산 방법"><button type="button" role="tab" id="hw0" aria-controls="hp0" aria-selected="true">추천 순위</button><button type="button" role="tab" id="hw1" aria-controls="hp1" aria-selected="false" tabindex="-1">왕복</button><button type="button" role="tab" id="hw2" aria-controls="hp2" aria-selected="false" tabindex="-1">유지비</button><button type="button" role="tab" id="hw3" aria-controls="hp3" aria-selected="false" tabindex="-1">총비용</button><button type="button" role="tab" id="hw4" aria-controls="hp4" aria-selected="false" tabindex="-1">결론 기준</button><button type="button" role="tab" id="hw5" aria-controls="hp5" aria-selected="false" tabindex="-1">안 될 때 등</button></div>
+  <div id="how-t" role="tablist" aria-label="계산 방법"><button type="button" role="tab" id="hw0" aria-controls="hp0" aria-selected="true">추천 순위</button><button type="button" role="tab" id="hw1" aria-controls="hp1" aria-selected="false" tabindex="-1">왕복</button><button type="button" role="tab" id="hw2" aria-controls="hp2" aria-selected="false" tabindex="-1">유지비</button><button type="button" role="tab" id="hw3" aria-controls="hp3" aria-selected="false" tabindex="-1">총 예상비용</button><button type="button" role="tab" id="hw4" aria-controls="hp4" aria-selected="false" tabindex="-1">결론 기준</button><button type="button" role="tab" id="hw5" aria-controls="hp5" aria-selected="false" tabindex="-1">안 될 때 등</button></div>
   <div role="tabpanel" id="hp0" aria-labelledby="hw0"><dl>
     <div><dt>출처</dt><dd>GenRank.com <a href="https://www.genrank.com/ko-kr/c/products-vehicles-ev" target="_blank" rel="noopener">전기차</a>, <a href="https://www.genrank.com/ko-kr/c/products-vehicles-cars" target="_blank" rel="noopener">승용차</a>, <a href="https://www.genrank.com/ko-kr/c/products-vehicles-suvs" target="_blank" rel="noopener">SUV</a> 종합 순위를 그대로 씁니다.<small>측정 주 <!--week--></small></dd></div>
     <div><dt>이번 주 변화</dt><dd><!--moves--></dd></div>
@@ -154,7 +156,7 @@
     <div><dt>세워 둔 내 차</dt><dd>대중교통으로 다녀도 내 차는 팔지 않는다고 보고 자동차세를 더합니다.<small>기타 정보에서 바꿀 수 있습니다.</small></dd></div>
   </dl></div>
   <div role="tabpanel" id="hp3" aria-labelledby="hw3" hidden><dl>
-    <div><dt>계산</dt><dd><b>신차비용 − 보조금 + 취득세 + 수명까지의 유지비</b><small>결론 표의 총비용을 누르면 항목별 금액이 나옵니다.</small></dd></div>
+    <div><dt>계산</dt><dd><b>신차비용 − 보조금 + 취득세 + 수명까지의 유지비</b><small>결론 표의 총 예상비용을 누르면 항목별 금액이 나옵니다.</small></dd></div>
     <div><dt>수명</dt><dd>30만km와 15년 가운데 먼저 닿는 쪽입니다. 30만km는 이 사이트의 가정입니다.<small>국내 폐차 평균은 <a href="https://www.ddaily.co.kr/page/view/2026080415463351120" target="_blank" rel="noopener">약 21만km</a>, <a href="https://www.news1.kr/industry/auto-industry/5578450" target="_blank" rel="noopener">15년</a>이고, <a href="https://www.hyundaimotorgroup.com/ko/story/CONT0000000000175355" target="_blank" rel="noopener">58만km를 달린 아이오닉 5</a>도 있습니다.</small></dd></div>
     <div><dt>내 차</dt><dd>바꾸지 않고 끝까지 탄다고 봅니다. 중고 시세를 넣으면 비용에 더합니다.<small>주행거리는 자동차세를 어림하고 앞으로 달릴 거리를 보일 때만 씁니다.</small></dd></div>
     <div><dt>차가 없을 때</dt><dd>대중교통(먼 길은 기차)과 비교합니다.<small>다닐 만한 대중교통이 없으면 GenRank 순위가 가장 높은 휘발유 승용차와 비교합니다.</small></dd></div>
@@ -164,11 +166,11 @@
     <div><dt>뺀 것</dt><dd>옵션, 탁송료, 공채, 등록 대행, 충전기 설치비, 보험, 정비·수리비, 되팔 값</dd></div>
   </dl></div>
   <div role="tabpanel" id="hp4" aria-labelledby="hw4" hidden><dl>
-    <div><dt>비교하는 것</dt><dd>왕복하는 전기차, 휘발유차, 하이브리드, 대중교통, 내 차<small>휘발유차와 하이브리드는 승용차와 SUV에서 GenRank 순위가 높은 3대씩입니다. 48V 보조 모터만 있으면 휘발유차로 봅니다. 거리별 총비용: <a href="/c/ev/">전기차</a>, <a href="/c/cars/">승용차</a>, <a href="/c/suvs/">SUV</a></small></dd></div>
-    <div><dt>고르는 법</dt><dd>총비용이 가장 적은 것을 권합니다.</dd></div>
+    <div><dt>비교하는 것</dt><dd>왕복하는 전기차, 휘발유차, 하이브리드, 대중교통, 내 차<small>휘발유차와 하이브리드는 승용차와 SUV에서 GenRank 순위가 높은 3대씩입니다. 48V 보조 모터만 있으면 휘발유차로 봅니다. 거리별 총 예상비용: <a href="/c/ev/">전기차</a>, <a href="/c/cars/">승용차</a>, <a href="/c/suvs/">SUV</a></small></dd></div>
+    <div><dt>고르는 법</dt><dd>총 예상비용이 가장 적은 것을 권합니다.</dd></div>
     <div><dt>대중교통 조건</dt><dd>편도가 차보다 30분 넘게 더 걸리지 않을 때만 권합니다.<small>기차는 기다리는 시간까지 넣고, 하루 6번 이상 다녀야 합니다.</small></dd></div>
     <div><dt>둘 다 괜찮음</dt><dd>대중교통과 가장 싼 차가 모두 내 차보다 싸고, 차이가 한 달 10만 원 안쪽일 때</dd></div>
-    <div><dt>경계</dt><dd>가장 싼 차와 내 차의 총비용 차이가 5% 안쪽일 때</dd></div>
+    <div><dt>경계</dt><dd>가장 싼 차와 내 차의 총 예상비용 차이가 5% 안쪽일 때</dd></div>
     <div><dt>먼 길</dt><dd>차로 편도 1시간 55분이 넘으면 비용과 상관없이 대중교통을 권합니다.<small>위의 대중교통 조건에 맞을 때만입니다.</small></dd></div>
     <div><dt>이사</dt><dd>권하는 것으로 다녀도 하루 왕복 3시간이 넘으면 함께 권합니다.</dd></div>
     <div><dt>차 시간</dt><dd>월~금 8시 출근, 18시 퇴근 예상 시간의 평균입니다(카카오모빌리티).</dd></div>
@@ -191,7 +193,7 @@
   <p class="src">거리는 저온 인증 거리이고, 같은 차도 모델(트림)마다 달라 범위로 적었습니다. 긴 쪽으로 줄을 세웠습니다. AI 추천은 <a href="https://www.genrank.com/ko-kr/c/products-vehicles-ev">GenRank.com 전기차 순위</a>입니다.</p>
   <form method="dialog"><button>닫기</button></form></dialog>
 <dialog id="dlg" aria-labelledby="dlg-h"><h2 id="dlg-h"></h2><div id="dlg-b"></div><p class="src">카카오맵에서 찾은 곳입니다. 외부인도 쓸 수 있는지 확인하고 가세요.</p><form method="dialog"><button>닫기</button></form></dialog>
-<dialog id="calc" aria-labelledby="calc-h"><form method="dialog"><h2 id="calc-h"></h2><button>닫기</button></form><div id="calc-b"></div></dialog>
+<dialog id="calc" aria-labelledby="calc-h"><form method="dialog"><fieldset id="kinds3"><legend>차 종류</legend><label><input type="radio" autocomplete="off" name="kind3" value="all" checked><span>전체</span></label><label><input type="radio" autocomplete="off" name="kind3" value="ev"><span>전기차</span></label><label><input type="radio" autocomplete="off" name="kind3" value="hev"><span>하이브리드</span></label><label><input type="radio" autocomplete="off" name="kind3" value="cars"><span>승용차</span></label><label><input type="radio" autocomplete="off" name="kind3" value="suvs"><span>SUV</span></label></fieldset><h2 id="calc-h"></h2><button>닫기</button></form><div id="calc-b"></div></dialog>
 <dialog id="mine" aria-labelledby="mine-h"><h2 id="mine-h">내 출근길을 저장했습니다</h2>
   <p id="mine-b"></p>
   <h3>월요일 아침마다 알림 받기</h3>

@@ -36,7 +36,7 @@ for c in every:
     card(c["key"], [c["name"], f"겨울에 {km(c['cold'])} 갑니다"], [(o["name"], o) for o in [c, *others]], foot)
 for q in D["questions"]: card(q["slug"], [f"“{q['text']}”", "AI 답에 겨울 거리를 붙이면"], [(by[c["key"]]["name"], by[c["key"]]) for c in q["cars"][:5]], foot)
 for k, n in (("ev", "전기차"), ("cars", "승용차"), ("suvs", "SUV")):
-    head = [f"AI 추천 {n}", "출퇴근 거리별 총비용"]
+    head = [f"AI 추천 {n}", "출퇴근 거리별 총 예상비용"]
     if k == "ev": card("c-ev", head, [(c["name"], c) for c in D["cars"][:5]], foot)
     else: card(f"c-{k}", head, [(c["name"], c) for c in D["fuel"] if c["cat"].endswith("-" + k)][:5], f"출처: GenRank.com {D['week']} · 막대는 표시연비", lambda c: c["eff"], lambda c: f"{c['eff']}km/L")
 print("공유 그림", len(list(OUT.glob("*.png"))))

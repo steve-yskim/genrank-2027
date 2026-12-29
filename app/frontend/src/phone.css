@@ -1,6 +1,7 @@
-/* 휴대폰 화면의 규칙. 휴대폰에서만 달라지는 것은 모두 이 파일에 있고, 모든 쪽이 style.css 다음에 불러온다.
+/* 휴대폰과 중간 크기 화면의 규칙. 좁은 화면에서만 달라지는 것은 모두 이 파일에 있고, 모든 쪽이 style.css 다음에 불러온다.
    700px 이하   한 줄로 세운다. 첫 화면은 집·직장 칸과 "결과 보기"가 내리지 않아도 보이고,
                결과는 결론 칸, 지도, 목록 순서이며 자주 쓰는 단추 셋은 엄지가 닿는 화면 아래에 붙는다.
+   701~1279px  휴대폰과 같은 틀(조건 책갈피, 한 줄 입력, 답 칸, 아래 단추 셋)에서 칸과 글씨만 키운다.
    380px 이하   겨울 거리 표의 칸 사이를 줄인다.
    374px 이하   차 이름과 멈춘 자리가 한 줄에 들어가게 한다.
    화면 크기마다 확인한 값은 docs/phone.md에 있다. */
@@ -430,11 +431,11 @@
   }
 
   /* 차 종류는 다섯 칸이라, 휴대폰에서는 글자 길이대로 폭을 나눈다 */
-  :is(#kinds,#kinds2) label {
+  :is(#kinds,#kinds2,#kinds3) label {
     flex: 1 1 auto;
   }
 
-  :is(#kinds,#kinds2) span {
+  :is(#kinds,#kinds2,#kinds3) span {
     padding-inline: 2px;
     font-size: 14px;
   }
@@ -1056,5 +1057,1113 @@
 
   .pane .fare4 :is(th,td) {
     padding-inline: 5px;
+  }
+}
+
+/* 결과 화면: 답은 크게, 조건과 덧붙인 말은 작고 흐리게 */
+@media (max-width:1279px) {
+  /* 맨 윗줄: 왼쪽 가장자리에 조건 책갈피, 그 옆에 너비가 같은 집과 직장 칸, 결과 보기 */
+  .screen .sign.fold {
+    position: relative;
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr) 52px;
+    grid-template-rows: 40px;
+    align-items: center;
+    gap: 0 8px;
+    padding: 6px 16px 6px 34px;
+  }
+
+  .screen .fold #f {
+    display: contents;
+  }
+
+  .screen .fold #f .place {
+    grid-area: 1/1;
+    height: 40px;
+    padding: 0 8px;
+  }
+
+  .screen .fold #f .place:nth-of-type(2) {
+    grid-area: 1/2;
+  }
+
+  .screen .fold #f .place {
+    gap: 4px;
+  }
+
+  /* 이름표 너비를 정해 두어야 겹쳐 놓은 짧은 이름이 칸의 글과 같은 자리에 온다 */
+  .screen .fold #f .place label {
+    flex: none;
+    width: 12px;
+    font-size: 12px;
+  }
+
+  .screen .fold #f .place:nth-of-type(2) label {
+    width: 22px;
+  }
+
+  .screen .fold #f .place input {
+    min-height: 38px;
+    font-size: 14px;
+    letter-spacing: -.03em;
+  }
+
+  /* 16px보다 작은 칸을 누르면 아이폰이 화면을 키운다 */
+  .screen .fold #f .place input:focus {
+    font-size: 16px;
+  }
+
+  /* 고치지 않을 때는 좁은 칸에 다 들어가는 짧은 동네 이름을 보인다 */
+  .screen .fold #f .place:not(:focus-within):has(.short:not(:empty)) input {
+    color: transparent;
+  }
+
+  .screen .fold #f .place:not(:focus-within) .short:not(:empty) {
+    display: block;
+    position: absolute;
+    inset: 0 6px 0 24px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 38px;
+    letter-spacing: -.03em;
+    pointer-events: none;
+  }
+
+  .screen .fold #f .place:nth-of-type(2):not(:focus-within) .short:not(:empty) {
+    left: 34px;
+  }
+
+  /* 찾은 곳 목록은 화면 너비로 편다 */
+  /* 붙어 있는 탭 줄보다 위에 */
+  .screen #f .place ul {
+    z-index: 8;
+  }
+
+  .screen .fold #f .place ul {
+    left: -19px;
+    right: auto;
+    width: calc(100vw - 32px);
+  }
+
+  .screen .fold #f #work-list {
+    left: auto;
+    right: -61px;
+  }
+
+  .screen .fold > #cond {
+    display: block;
+    grid-area: 1/3;
+    min-height: 40px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--home);
+    color: #fff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.25;
+    word-break: keep-all;
+    cursor: pointer;
+  }
+
+  .screen .fold > #cond:disabled {
+    opacity: .55;
+  }
+
+  /* 첫 화면과 같은 단추 */
+  .screen #start {
+    background: var(--home);
+    color: #fff;
+    font-size: 17px;
+  }
+
+  #start span:not(.go-m) {
+    display: none;
+  }
+
+  #start .go-m {
+    display: inline;
+  }
+
+  .screen .fold :is(#back,h1,.opts,#start,#etc,#mark) {
+    display: none;
+  }
+
+  /* 책갈피: 첫 화면 서랍의 것과 같은 모양. 서랍이 나오면 그 가장자리에 붙어 함께 움직인다 */
+  .screen #pull {
+    display: block;
+    position: absolute;
+    z-index: 5;
+    top: 6px;
+    left: 0;
+    box-sizing: border-box;
+    width: 26px;
+    height: 40px;
+    min-height: 0;
+    padding: 0;
+    border: 1.5px solid var(--tab);
+    border-left: 0;
+    border-radius: 0 10px 10px 0;
+    background: #fff;
+    color: var(--dim);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 23px;
+    letter-spacing: -.02em;
+    text-align: center;
+    writing-mode: vertical-rl;
+    cursor: pointer;
+  }
+
+  /* 누르는 자리는 집 칸 앞까지 넓힌다 */
+  .screen #pull::after {
+    content: "";
+    position: absolute;
+    inset: -6px -7px -5px 0;
+  }
+
+  /* 조건 서랍: 왼쪽에서 나와 본문을 덮는다. 윗줄은 같은 모양의 #row가 대신 남아 본문이 움직이지 않는다 */
+  .screen {
+    --w: min(340px,calc(100vw - 40px));
+  }
+
+  #row:has(+ .sign:not(.fold)) {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr) 52px;
+    gap: 0 8px;
+    padding: 6px 16px 6px 34px;
+    border-bottom: 1px solid var(--line);
+    background: #fff;
+  }
+
+  #row :is(span,em) {
+    display: flex;
+    align-items: center;
+    height: 40px;
+    border-radius: 10px;
+  }
+
+  #row span {
+    gap: 4px;
+    padding: 0 8px;
+    border: 1px solid var(--edge);
+    font-size: 14px;
+    letter-spacing: -.03em;
+    white-space: nowrap;
+  }
+
+  #row i {
+    flex: none;
+    width: 12px;
+    color: var(--dim);
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+
+  #row span + span i {
+    width: 22px;
+  }
+
+  #row b {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 600;
+  }
+
+  #row em {
+    justify-content: center;
+    padding: 0 8px;
+    background: var(--home);
+    color: #fff;
+    font-size: 13px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: center;
+    word-break: keep-all;
+  }
+
+  .screen .sign:not(.fold) {
+    position: fixed;
+    z-index: 20;
+    inset: 0 auto 0 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    width: var(--w);
+    margin: 0;
+    padding: 14px 18px calc(16px + env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 0;
+    border-right: 1px solid var(--line);
+    background: #fff;
+    box-shadow: 8px 0 28px #1a1f1c1a;
+  }
+
+  .sign:not(.fold) #f {
+    display: contents;
+  }
+
+  .sign:not(.fold) > * {
+    flex: none;
+  }
+
+  .sign:not(.fold) h1 {
+    order: 1;
+    margin: 6px 0 4px;
+    font-size: min(19px,5.2vw);
+  }
+
+  .sign:not(.fold) #f > :is(.place,#start) {
+    flex: none;
+    order: 2;
+  }
+
+  .sign:not(.fold) .opts {
+    order: 3;
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+    gap: 12px;
+    margin: 6px 0;
+    padding-block: 14px 0;
+    padding-inline: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .sign:not(.fold) .ask {
+    display: grid;
+    gap: 6px;
+  }
+
+  .sign:not(.fold) .ask select {
+    width: 100%;
+  }
+
+  .sign:not(.fold) .opts fieldset {
+    width: 100%;
+  }
+
+  .sign:not(.fold) .opts fieldset label {
+    flex: 1 1 auto;
+  }
+
+  .sign:not(.fold) .opts fieldset label span {
+    padding-inline: 6px;
+    white-space: nowrap;
+  }
+
+  .sign:not(.fold) #mark {
+    order: 5;
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 12px;
+  }
+
+  .sign:not(.fold) #rank {
+    display: block;
+    margin: 0;
+    font-size: 12px;
+  }
+
+  .sign:not(.fold) #rank span {
+    display: block;
+  }
+
+  .sign:not(.fold) #logo {
+    display: block;
+    width: 84px;
+    height: auto;
+  }
+
+  .screen .sign:not(.fold) #f .place ul {
+    left: -1px;
+    right: auto;
+    width: calc(var(--w) - 37px);
+  }
+
+  .screen .sign:not(.fold) #pull {
+    position: fixed;
+    z-index: 22;
+    top: var(--y,6px);
+    left: calc(var(--w) - 1px);
+  }
+
+  body:not(.intro):has(.sign:not(.fold,.out)) #past-bg {
+    display: block;
+  }
+
+  /* 기타 정보는 서랍 안의 마지막 줄에서 바로 펴진다 */
+  .screen .sign:not(.fold) #etc {
+    position: relative;
+    left: 0;
+    flex: none;
+    order: 4;
+  }
+
+  .screen #etc > summary {
+    padding: 8px 0;
+  }
+
+  .screen #etc .deep {
+    left: auto;
+    right: 0;
+    padding: 0;
+    color: var(--dim);
+    font-size: 13px;
+    font-weight: 400;
+  }
+
+  /* 자동 보기는 따로 한 줄을 쓰지 않고 계산 방법, 복사와 같은 줄에 둔다 */
+  .board .tabs {
+    padding-top: 0;
+  }
+
+  #heads {
+    grid-template-columns: auto auto 1fr;
+  }
+
+  /* 세 탭의 답 칸을 같은 자리에 겹쳐, 높이를 가장 긴 것에 맞춘다. 탭을 바꿔도 아래의 자동 보기 줄이 움직이지 않는다 */
+  .board:not(:has(.idle)) #heads:not(:has(.err)) > .head {
+    grid-area: 1/1/2/-1;
+  }
+
+  .board:not(:has(.idle)) #heads:not(:has(.err)) > .head[hidden] {
+    display: block !important;
+    visibility: hidden;
+  }
+
+  #heads #how-b,
+  .copy button {
+    font-size: 12px;
+  }
+
+  #heads #auto {
+    order: 0;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 6px;
+    width: auto;
+    margin: 0 0 -8px;
+    padding: 0 0 0 8px;
+    font-size: 12px;
+  }
+
+  #heads #auto b {
+    display: none;
+  }
+
+  #heads #auto #auto-b {
+    justify-content: flex-start;
+    width: 70px;
+    min-height: 36px;
+    padding: 0 4px;
+    border: 0;
+    background: none;
+    color: var(--dim);
+    font-size: 12px;
+    font-weight: 400;
+  }
+
+  .copy {
+    gap: 0;
+  }
+
+  .copy button {
+    min-width: 56px;
+  }
+
+  /* 답: 숫자 하나를 가장 크게 */
+  .board:not(:has(.idle)) .head:not(.err) {
+    font-size: 17px;
+  }
+
+  .board .head em {
+    font-size: 20px;
+  }
+
+  #end-h em {
+    font-size: 26px;
+  }
+
+  .head .sep {
+    display: none;
+  }
+
+  .head .num {
+    display: block;
+    font-size: 17px;
+    color: var(--ink);
+  }
+
+  .head .num b {
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -.03em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .head small .num {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .head small .num b {
+    font-size: 30px;
+  }
+
+  .board .head small {
+    font-size: 13px;
+    color: var(--dim);
+  }
+
+  /* 덧붙인 말은 12px 회색 */
+  .board :is(.who small,.say small,#bars small,.src),
+  #end td small,
+  #end .rank,
+  #end .took,
+  #end td:nth-child(5)::before {
+    font-size: 12px;
+  }
+
+  #end-b p {
+    font-size: 13px;
+    color: var(--dim);
+  }
+
+  #end-b p .why {
+    color: var(--ink);
+  }
+
+  /* 글씨는 그대로 두고 누르는 자리만 넓힌다 */
+  .board :is(.why,.who>a,.rank a,#bars b a,#bars small a,#end td b a) {
+    position: relative;
+  }
+
+  /* 차 이름의 ::after는 "추천" 표시가 쓰므로 ::before로 넓힌다 */
+  .board .who>a::before,
+  .board :where(.why,.rank a,#bars b a,#bars small a,#end td b a)::after {
+    content: "";
+    position: absolute;
+    inset: -7px -6px -3px;
+  }
+
+  .board :is(#bars b a,.rank a)::after {
+    inset: -10px -6px -2px;
+  }
+
+  .board :is(#bars small a,.took .why)::after {
+    inset: 0 -8px -12px;
+  }
+
+  #end td:nth-child(4) .why::after {
+    inset: -5px -10px -20px 0;
+  }
+}
+
+/* 폭이 좁은 휴대폰: 결론의 금액과 "덜 듭니다"가 한 줄에 들어가게 */
+@media (max-width:374px) {
+  .head small .num b {
+    font-size: 25px;
+  }
+
+  /* 남은 시간은 탭 아래 막대로 보인다. 글은 그림 복사와 겹쳐 뺀다 */
+  #heads #auto-s {
+    display: none;
+  }
+}
+
+@media (max-width:700px) {
+  #calc h2 {
+    gap: 2px 10px;
+    font-size: 19px;
+  }
+
+  /* 탭마다 차 이름의 길이가 달라도 제목이 한 줄과 두 줄을 오가지 않게 한다 */
+  #calc h2:has(#calc-s) {
+    flex-wrap: nowrap;
+  }
+
+  #calc-s {
+    flex: 1;
+  }
+
+  #calc-s + span {
+    flex: none;
+  }
+}
+
+@media (max-width:430px) {
+  #calc h2:has(#calc-s) {
+    flex-wrap: wrap;
+  }
+
+  #calc-s,
+  #calc-s + span {
+    flex: 0 0 100%;
+  }
+}
+
+/* 첫 화면: 결과 화면과 같은 틀. 흰 바탕에 묻는 칸, 그 아래 옅은 바탕에 흰 답 칸. 덧붙인 말은 작고 흐리게 */
+@media (max-width:1200px) {
+  #intro {
+    position: relative;
+  }
+
+  .brand {
+    padding-top: 6px;
+  }
+
+  #intro .lead {
+    margin: 6px 0 10px;
+    font-size: 14px;
+  }
+
+  /* 결과 화면 윗줄처럼 왼쪽에 단추(기타 정보), 그 옆에 집과 직장 칸을 같은 너비로 둔다 */
+  #intro #n-f {
+    position: static;
+    display: grid;
+    padding: 0 16px 12px;
+  }
+
+  #intro #n-f > :is(.go3,.more) {
+    grid-area: 1/1;
+  }
+
+  #intro #n-f .go3 {
+    grid-template-columns: 44px repeat(2,minmax(0,1fr));
+    gap: 8px;
+  }
+
+  #intro #n-f .place:first-child {
+    grid-column: 2;
+  }
+
+  #intro #n-f .place {
+    min-height: 46px;
+    padding: 0 4px 0 9px;
+    border: 1px solid var(--edge);
+    border-radius: 10px;
+  }
+
+  #intro #n-f .place input {
+    letter-spacing: -.04em;
+  }
+
+  #intro #n-f .place label {
+    font-size: 13px;
+  }
+
+  #intro #n-f .place ul {
+    z-index: 8;
+    width: calc(100vw - 32px);
+  }
+
+  #intro #n-home-list {
+    left: -53px;
+  }
+
+  #intro #n-work-list {
+    right: -1px;
+  }
+
+  #intro #n-f .big {
+    min-height: 48px;
+    border-radius: 10px;
+    font-size: 17px;
+  }
+
+  #intro #n-f .more {
+    place-self: start;
+    width: 44px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  #intro #n-f #n-etc summary {
+    position: static;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 46px;
+    border: 1px solid var(--edge);
+    border-radius: 10px;
+    box-shadow: none;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.3;
+    writing-mode: horizontal-tb;
+  }
+
+  #n-etc summary span:not(.shut) {
+    width: 2em;
+  }
+
+  /* 서랍이 열려 있어도 줄은 그대로 둔다. 어두운 막 뒤에 있어 눌리지 않는다 */
+  .intro #intro #n-f #n-etc summary,
+  .intro #intro #n-f #n-old {
+    visibility: visible;
+  }
+
+  #intro #n-etc .shut {
+    display: none;
+  }
+
+  #intro #n-f #n-etc[open] summary span:not(.shut) {
+    display: inline;
+  }
+
+  /* 지난 결과는 결과 화면의 "바꾸기"와 같은 자리, 같은 모양의 단추 */
+  #intro #n-f #n-old {
+    top: 6px;
+    right: 16px;
+    z-index: 1;
+    width: auto;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--edge);
+    border-radius: 10px;
+    box-shadow: none;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 38px;
+    writing-mode: horizontal-tb;
+  }
+
+  #n-old b {
+    margin: 0 0 0 2px;
+  }
+
+  /* 지난번 내 답은 결과 화면의 답 칸과 같은 모양 */
+  #intro #last {
+    padding-block: 11px;
+    border-top: 1px solid var(--line);
+    background: var(--bg);
+  }
+
+  #last > div {
+    gap: 8px;
+    padding: 11px 14px;
+    border-color: var(--line);
+    border-radius: 14px;
+    background: #fff;
+  }
+
+  #last h2 {
+    margin-bottom: 4px;
+    font-size: 14px;
+  }
+
+  #last h2 small,
+  #last .then {
+    font-size: 12px;
+  }
+
+  #last p span {
+    font-size: 13px;
+  }
+
+  #last p span + b {
+    font-size: 19px;
+    line-height: 1.35;
+    letter-spacing: -.02em;
+    text-wrap: balance;
+  }
+
+  #last > div > button {
+    font-size: 14px;
+  }
+
+  #last .mon {
+    margin-bottom: -11px;
+    border-color: var(--line);
+    font-size: 12px;
+  }
+
+  #last .mon button {
+    font-size: 13px;
+  }
+
+}
+
+@media (max-width:700px) {
+  #intro #ex-h {
+    font-size: 16px;
+  }
+
+  #ex-d summary small,
+  .fx summary small {
+    font-size: 12px;
+  }
+
+  #know {
+    font-size: 20px;
+  }
+
+  .show .fx h2 {
+    font-size: 16px;
+  }
+
+  #intro .src {
+    font-size: 12px;
+  }
+}
+
+/* 폭이 좁은 휴대폰: 소개 글을 두 줄로 접어 "지난 결과" 단추와 겹치지 않게 */
+@media (max-width:374px) {
+  .brand span {
+    max-width: 104px;
+    font-size: 12px;
+    line-height: 1.3;
+  }
+}
+
+@media (max-width:374px) {
+  .sign:not(.fold) .opts fieldset label span {
+    padding-inline: 4px;
+    font-size: 13px;
+  }
+}
+
+/* 첫 화면 서랍의 접기도 글자가 같은 회색 */
+@media (max-width:1200px) {
+  .intro #n-etc #n-x,
+  #past #past-x {
+    color: var(--dim);
+  }
+}
+
+/* 조건 서랍과 책갈피가 함께 밀려 나오고 들어간다. transform을 쓰면 안쪽의 책갈피가 서랍에 갇혀 잘린다 */
+@media (max-width:1279px) and (prefers-reduced-motion:no-preference) {
+  .screen .sign:not(.fold) {
+    animation: pull-out .22s ease;
+  }
+
+  .screen .sign:not(.fold) #pull {
+    animation: pull-tab .22s ease;
+  }
+
+  .screen .sign.out {
+    animation: push-in .22s ease both;
+  }
+
+  .screen .sign.out #pull {
+    animation: push-tab .22s ease both;
+  }
+}
+
+@keyframes pull-out {
+  from {
+    left: calc(-1 * var(--w));
+  }
+}
+
+@keyframes pull-tab {
+  from {
+    left: 0;
+  }
+}
+
+@keyframes push-in {
+  to {
+    left: calc(-1 * var(--w));
+  }
+}
+
+@keyframes push-tab {
+  to {
+    left: 0;
+  }
+}
+
+/* 중간 크기(701~1279px): 휴대폰과 같은 틀에서 칸과 글씨만 키운다. 결론 표는 넓은 화면처럼 한 줄에 다 보인다 */
+@media (min-width:701px) and (max-width:1279px) {
+  .screen .sign.fold {
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr) 116px;
+    grid-template-rows: 46px;
+    gap: 0 10px;
+    padding: 9px var(--g) 9px 44px;
+  }
+
+  .screen .fold #f .place,
+  .screen .fold > #cond {
+    height: 46px;
+  }
+
+  .screen .fold #f .place {
+    padding: 0 12px;
+  }
+
+  .screen .fold #f .place input,
+  .screen .fold > #cond {
+    font-size: 16px;
+  }
+
+  /* 자리가 넉넉하니 친 주소를 그대로 보인다 */
+  .screen .fold #f .place:not(:focus-within):has(.short:not(:empty)) input {
+    color: inherit;
+  }
+
+  .screen .fold #f .place:not(:focus-within) .short:not(:empty) {
+    display: none;
+  }
+
+  .screen .fold #f .place label,
+  .screen .fold #f .place:nth-of-type(2) label {
+    width: auto;
+    margin-right: 4px;
+    font-size: 14px;
+  }
+
+  .screen .fold #f .place ul,
+  .screen .fold #f #work-list {
+    left: -1px;
+    right: auto;
+    width: max(100%,380px);
+  }
+
+  .screen #pull {
+    top: 9px;
+    width: 32px;
+    height: 46px;
+    font-size: 14px;
+    line-height: 29px;
+  }
+
+  #row:has(+ .sign:not(.fold)) {
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr) 116px;
+    gap: 0 10px;
+    padding: 9px var(--g) 9px 44px;
+  }
+
+  #row :is(span,em) {
+    height: 46px;
+    font-size: 16px;
+  }
+
+  #row span {
+    padding: 0 12px;
+  }
+
+  #row i,
+  #row span + span i {
+    width: auto;
+    margin-right: 4px;
+    font-size: 14px;
+  }
+
+  .board {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-block: 0 24px;
+  }
+
+  .board:not(:has(.idle)) {
+    min-height: 100vh;
+    padding-bottom: 88px;
+  }
+
+  .top {
+    display: block;
+  }
+
+  .board .tabs {
+    position: sticky;
+    z-index: 5;
+    top: 0;
+    margin-inline: calc(-1 * var(--g));
+    padding-inline: var(--g);
+    background: var(--bg);
+  }
+
+  /* 자주 쓰는 단추 셋은 화면 아래에 붙인다 */
+  #after {
+    position: fixed;
+    z-index: 4;
+    inset: auto 0 0;
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 10px;
+    padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: #fff;
+  }
+
+  .tabs #next {
+    position: fixed;
+    left: 16px;
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    width: calc((100% - 52px)/3);
+    min-height: 44px;
+    margin: 0;
+  }
+
+  #save,
+  #keep {
+    grid-column: 2;
+    width: auto;
+    margin: 0;
+  }
+
+  #keep {
+    grid-column: 3;
+  }
+
+  .board:has(.idle) :is(#after,#next) {
+    display: none;
+  }
+
+  /* 답 칸 */
+  .board:not(:has(.idle)) .head:not(.err) {
+    padding: 14px 20px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #fff;
+    font-size: 20px;
+  }
+
+  .board .head em {
+    white-space: nowrap;
+    font-size: 23px;
+  }
+
+  .head .num {
+    font-size: 19px;
+  }
+
+  .head .num b,
+  .head small .num b {
+    font-size: 36px;
+  }
+
+  .board .head small {
+    font-size: 14px;
+  }
+
+  #heads #how-b,
+  #heads #auto,
+  #heads #auto #auto-b,
+  .copy button {
+    font-size: 13px;
+  }
+
+  #heads #auto #auto-b {
+    width: 78px;
+  }
+
+  .copy {
+    margin: 0 0 -8px;
+  }
+
+  .copy button {
+    min-height: 36px;
+  }
+
+  .board :is(.who small,.say small,#bars small,.src),
+  #end td small,
+  #end .rank,
+  #end .took {
+    font-size: 13px;
+  }
+
+  #end-b p {
+    font-size: 14px;
+  }
+
+  #cost.panel,
+  #end.panel {
+    max-width: none;
+  }
+
+  #end td:nth-child(4) .why::after {
+    inset: -7px -6px -3px;
+  }
+}
+
+/* 막대를 넓혀 그 위의 지명 셋이 붙지 않게 한다 */
+@media (min-width:701px) and (max-width:900px) {
+  .lane {
+    grid-template-columns: 150px minmax(0,1fr) 150px 60px;
+    gap: 0 8px;
+  }
+
+  .ends {
+    gap: 6px;
+    margin-inline: 158px 226px;
+    font-size: 12.5px;
+    letter-spacing: -.03em;
+  }
+
+  .ends span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* 중간 크기의 첫 화면: 기타 정보, 집, 직장, 결과 보기를 한 줄에 */
+@media (min-width:701px) and (max-width:1200px) {
+  #intro .lead {
+    font-size: 16px;
+  }
+
+  #intro #n-f,
+  #intro #last {
+    padding-inline: max(20px,calc((100vw - 1040px)/2));
+  }
+
+  #intro #n-f .go3 {
+    grid-template-columns: 88px repeat(2,minmax(0,1fr)) 140px;
+    gap: 10px;
+  }
+
+  #intro #n-f .place {
+    min-height: 50px;
+    padding: 0 12px;
+  }
+
+  #intro #n-f .place input {
+    letter-spacing: 0;
+  }
+
+  #intro #n-f .place ul,
+  #intro #n-f :is(#n-home-list,#n-work-list) {
+    left: -1px;
+    right: auto;
+    width: max(100%,380px);
+  }
+
+  #intro #n-f .more,
+  #intro #n-f #n-etc summary {
+    width: 88px;
+  }
+
+  #intro #n-f #n-etc summary {
+    height: 50px;
+    font-size: 14px;
+  }
+
+  #n-etc summary span:not(.shut) {
+    width: auto;
+  }
+
+  #intro #n-f #n-old {
+    top: 14px;
+    right: max(20px,calc((100vw - 1040px)/2));
+    font-size: 14px;
   }
 }

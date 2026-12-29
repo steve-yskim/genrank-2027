@@ -16,7 +16,7 @@ const page = ({ path, og, title, desc, h1, body }) => {
 <link rel="stylesheet" href="/src/style.css"><link rel="stylesheet" href="/src/phone.css"></head>
 <body class="doc"><header class="sign"><a class="up" href="/"><img src="/logo-name.svg" alt="차바꾸까 첫 화면으로" width="95" height="64"></a><h1>${h1}</h1></header>
 <main>${body}<p><a class="go" href="/">내 출근길로 달려 보기</a></p>
-<nav aria-label="다른 페이지"><h2>다른 차</h2><p class="links">${ALL.map(c => `<a href="/car/${c.key}/">${esc(c.name)}</a>`).join(' ')}</p><h2>분류별 총비용</h2><p class="links">${Object.entries(KINDS).map(([k, n]) => `<a href="/c/${k}/">${n}</a>`).join(' ')}</p><h2>AI에게 한 질문</h2><p class="links">${D.questions.map(q => `<a href="/q/${q.slug}/">${esc(q.text)}</a>`).join(' ')}</p></nav></main></body></html>
+<nav aria-label="다른 페이지"><h2>다른 차</h2><p class="links">${ALL.map(c => `<a href="/car/${c.key}/">${esc(c.name)}</a>`).join(' ')}</p><h2>분류별 총 예상비용</h2><p class="links">${Object.entries(KINDS).map(([k, n]) => `<a href="/c/${k}/">${n}</a>`).join(' ')}</p><h2>AI에게 한 질문</h2><p class="links">${D.questions.map(q => `<a href="/q/${q.slug}/">${esc(q.text)}</a>`).join(' ')}</p></nav></main></body></html>
 `)
   return path
 }
@@ -42,12 +42,12 @@ const made = ALL.map(c => {
   const { rows, low, years } = kindCost(D, k), top = rows[0], ev = k === 'ev', all = v => `${Math.round(v / 1e4).toLocaleString('ko-KR')}만`, y = v => `${Math.round(v * 10) / 10}년`, url = `${G}c/products-vehicles-${k}`, same = low.every(r => r === low[0]) ? low[0] : null
   const name = c => ev ? `<a href="/car/${c.key}/">${esc(c.name)}</a>` : esc(c.name)
   return page({
-    path: `c/${k}/`, og: `c-${k}`, title: `AI 추천 ${n}, 출퇴근 거리별 총비용`,
-    desc: `GenRank.com AI 추천 ${n} ${rows.length}대를 출퇴근에 쓰면 얼마가 들까요. 하루 왕복 ${TRIPS.join(', ')}km마다 차값, 세금, 연료비를 더한 총비용을 견줍니다.`,
-    h1: `AI 추천 ${n},<br>출퇴근 거리별 총비용`,
-    body: `<p class="lead">AI 추천 1위는 <b>${esc(top.c.name)}</b>, ${same ? `총비용은 어느 거리에서나 <b>${esc(same.c.name)}</b>${same === top ? '도 1위로' : subject(same.c.name)} 가장 적습니다` : `총비용이 가장 적은 차는 ${[...new Set(low)].map(r => `왕복 ${TRIPS.filter((_, i) => low[i] === r).join('·')}km면 <b>${esc(r.c.name)}</b>`).join(', ')}입니다`}.</p>
+    path: `c/${k}/`, og: `c-${k}`, title: `AI 추천 ${n}, 출퇴근 거리별 총 예상비용`,
+    desc: `GenRank.com AI 추천 ${n} ${rows.length}대를 출퇴근에 쓰면 얼마가 들까요. 하루 왕복 ${TRIPS.join(', ')}km마다 차값, 세금, 연료비를 더한 총 예상비용을 견줍니다.`,
+    h1: `AI 추천 ${n},<br>출퇴근 거리별 총 예상비용`,
+    body: `<p class="lead">AI 추천 1위는 <b>${esc(top.c.name)}</b>, ${same ? `총 예상비용은 어느 거리에서나 <b>${esc(same.c.name)}</b>${same === top ? '도 1위로' : subject(same.c.name)} 가장 적습니다` : `총 예상비용이 가장 적은 차는 ${[...new Set(low)].map(r => `왕복 ${TRIPS.filter((_, i) => low[i] === r).join('·')}km면 <b>${esc(r.c.name)}</b>`).join(', ')}입니다`}.</p>
 <div class="scroll"><table><thead><tr><th><a href="${url}">GenRank</a> 순위</th>${TRIPS.map((km, i) => `<th>왕복 ${km}km<br>${y(years[i])}</th>`).join('')}</tr></thead><tbody>${rows.map(({ c, all: v }) => `<tr><td>${c.rank}위 ${name(c)} <a class="g" href="${G}e/${encodeURIComponent(c.slug)}">GenRank</a></td>${v.map((x, i) => `<td>${x === null ? '못 돌아옴' : low[i].c === c ? `<b>${all(x)}</b>` : all(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
-<p class="src">금액은 원입니다. 굵은 글씨는 그 거리에서 총비용이 가장 적은 차입니다.${ev ? ' "못 돌아옴"은 겨울에 집에서만 충전하면 왕복하지 못하는 차입니다.' : ''} 총비용은 차 한 대를 30만km 또는 15년까지 탈 때의 차값(중간 트림), 취득세, ${ev ? '충전비' : '기름값'}, 자동차세입니다. 한 달 ${DAYS}일 출근, ${ev ? `완속 ${P.slow}원/kWh, 국비 보조금과 전환지원금을 뺀 값` : `휘발유 ${Math.round(P.gas).toLocaleString('ko-KR')}원/L`}으로 계산했고 통행료, 주차료, 보험, 정비비는 넣지 않았습니다. 차값을 확인한 차만 실었습니다.</p>
+<p class="src">금액은 원입니다. 굵은 글씨는 그 거리에서 총 예상비용이 가장 적은 차입니다.${ev ? ' "못 돌아옴"은 겨울에 집에서만 충전하면 왕복하지 못하는 차입니다.' : ''} 총 예상비용은 차 한 대를 30만km 또는 15년까지 탈 때의 차값(중간 트림), 취득세, ${ev ? '충전비' : '기름값'}, 자동차세입니다. 한 달 ${DAYS}일 출근, ${ev ? `완속 ${P.slow}원/kWh, 국비 보조금과 전환지원금을 뺀 값` : `휘발유 ${Math.round(P.gas).toLocaleString('ko-KR')}원/L`}으로 계산했고 통행료, 주차료, 보험, 정비비는 넣지 않았습니다. 차값을 확인한 차만 실었습니다.</p>
 <p class="src">순위 출처: <a href="https://www.genrank.com/ko-kr/">GenRank.com</a> <a href="${url}">${n} 순위</a>, 측정 주 ${esc(D.week)}. 연비는 한국에너지공단 표시연비${ev ? ', 겨울 거리는 전기차 주행거리 인증정보(공공데이터포털)' : ', 기름값은 오피넷 전국 평균'}입니다.</p>` })
 }))
 // 이번 주에 빠진 차의 페이지는 지운다
