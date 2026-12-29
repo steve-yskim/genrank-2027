@@ -33,6 +33,9 @@ $('#w-go').onclick = () => $('#f').requestSubmit()
 // 집과 직장 칸의 높이를 글에 맞춘다. field-sizing을 아는 브라우저는 CSS가 한다
 const tall = () => { if (!CSS.supports('field-sizing', 'content')) for (const x of document.querySelectorAll('.place textarea')) { x.style.height = 'auto'; if (x.scrollHeight) x.style.height = x.scrollHeight + 'px' } }
 addEventListener('resize', tall); addEventListener('focusin', e => { if (e.target.matches('.place textarea')) tall() }); addEventListener('load', tall)
+// 고치지 않을 때 보이는 한 줄. 휴대폰의 결과 화면은 칸이 좁아 시·도를 뺀 동네 이름을 쓴다
+const lineOf = () => { for (const x of document.querySelectorAll('.place textarea')) { const s = x.nextElementSibling, v = x.value.trim(), w = v.split(/\s+/); s.textContent = !v ? x.placeholder : x.id.startsWith('n-') || innerWidth > 700 ? v : w.slice(w.length > 2 ? 1 : 0).join(' '); s.classList.toggle('ph', !v) } }
+addEventListener('resize', lineOf); addEventListener('focusout', lineOf); addEventListener('load', lineOf); addEventListener('pageshow', lineOf)
 
 // 장소 고르기
 for (const box of ['home', 'work', 'n-home', 'n-work']) {
@@ -48,7 +51,7 @@ for (const box of ['home', 'work', 'n-home', 'n-work']) {
         const { items } = await call('search', { q: input.value }); if (n !== seq || m !== turn) return // 그사이 출발을 눌렀으면 목록을 띄우지 않는다
         list.innerHTML = items.length ? items.map((p, i) => `<li><button type="button" data-i="${i}">${esc(p.name)}<small>${esc(p.sub)}</small></button></li>`).join('') : `<li><button type="button">${MSG.noPlace}</button></li>`
         list.hidden = false
-        list.onclick = e => { const b = e.target.closest('button'), p = b && items[b.dataset.i]; if (p) { place[id] = p; input.value = p.name; tall() } hide() }
+        list.onclick = e => { const b = e.target.closest('button'), p = b && items[b.dataset.i]; if (p) { place[id] = p; input.value = p.name; tall(); lineOf() } hide() }
       } catch { hide() }
     }, 300)
   }
@@ -131,7 +134,7 @@ let sliding
 const folded = () => $('#pull').getAttribute('aria-expanded') === 'false'
 const condText = () => {
   // 좁은 칸에는 시도를 뺀 이름을 보인다. 찾은 곳의 이름이 아니라 친 글에서 만들어, 계산이 끝나도 글이 바뀌지 않는다
-  for (const k of ['home', 'work']) { const w = $('#' + k).value.trim().split(/\s+/); $(`#${k} ~ .short`).textContent = w.slice(w.length > 2 ? 1 : 0).join(' ') }
+  lineOf()
   // 서랍이 열리면 입력칸이 그리로 옮겨 가므로, 윗줄에는 같은 모양의 그림을 남긴다
   document.querySelectorAll('#row b').forEach((b, i) => { b.textContent = innerWidth > 700 ? $(['#home', '#work'][i]).value : $(['#home', '#work'][i] + ' ~ .short').textContent })
   $('#cond').disabled = $('#start').disabled

@@ -133,6 +133,10 @@ button {
   padding: 0;
 }
 
+.place .short {
+  font-size: 17px;
+}
+
 .place textarea::placeholder {
   color: var(--dim);
   font-weight: 400;
@@ -1378,6 +1382,10 @@ body:not(.intro) #intro {
     padding-block: 7px;
   }
 
+  .screen .place .short {
+    padding-block: 7px;
+  }
+
   .screen #start {
     min-height: 42px;
   }
@@ -1437,6 +1445,10 @@ body:not(.intro) #intro {
 
   .screen .place textarea {
     min-height: 34px;
+    padding-block: 5px;
+  }
+
+  .screen .place .short {
     padding-block: 5px;
   }
 
@@ -2203,6 +2215,10 @@ body:not(.intro) #intro {
     padding-block: 8px;
   }
 
+  .screen .sign:has(#etc[open]) .place .short {
+    padding-block: 8px;
+  }
+
   .sign:has(#etc[open]) .opts {
     gap: 8px;
     padding-top: 10px;
@@ -2520,6 +2536,10 @@ h1 .ln,
 }
 
 #n-f .place textarea {
+  font-size: 18px;
+}
+
+#n-f .place .short {
   font-size: 18px;
 }
 
@@ -4637,7 +4657,8 @@ gen-rank {
   font-weight: inherit;
 }
 
-/* 칸보다 긴 이름은 다음 줄로 넘기고, 칸이 아래로 늘어난다. field-sizing을 모르는 브라우저는 main.js의 tall()이 높이를 맞춘다 */
+/* 집과 직장 칸: 평소에는 한 줄이고, 칸보다 긴 이름은 줄임표로 보인다(.short). 고칠 때만 글자 칸이 나온다.
+   높이는 field-sizing이 맞추고, 모르는 브라우저는 main.js의 tall()이 맞춘다 */
 .place textarea {
   display: block;
   box-sizing: border-box;
@@ -4647,8 +4668,39 @@ gen-rank {
   overflow: hidden;
   resize: none;
   line-height: 24px;
+  white-space: nowrap;
   word-break: keep-all;
   overflow-wrap: anywhere;
+}
+
+.place .short {
+  padding-block: 10px;
+  line-height: 24px;
+}
+
+.place:not(:focus-within) textarea {
+  position: absolute;
+  inset: 0;
+  height: 100% !important;
+  min-height: 0;
+  opacity: 0;
+  cursor: text;
+}
+
+.place:not(:focus-within) .short {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.place:not(:focus-within) .short.ph {
+  color: var(--dim);
+  font-weight: 400;
 }
 
 @media (max-width:420px) {
