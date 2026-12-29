@@ -3660,6 +3660,32 @@ details:not([open])>.deep {
   color: #7fdc9f;
 }
 
+/* 중간 폭: 결론 표의 차 이름은 한 줄에 두고 트림은 그 아래로 */
+@media (min-width:701px) and (max-width:1199px) {
+  #end td:first-child b {
+    white-space: nowrap;
+  }
+
+  #end td:first-child small {
+    display: block;
+    margin-left: 0;
+  }
+}
+
+/* 306곳을 넣어 본 결과 한 줄 */
+.show .all306 {
+  margin: 0 0 16px;
+  font-size: 15px;
+}
+
+.all306 b {
+  display: block;
+  font-size: 18px;
+  line-height: 1.45;
+  color: #fff;
+  text-wrap: balance;
+}
+
 /* GenRank.com 로고와 같은 글씨체. 이 이름의 열 글자만 담았다. 한글 옆에서 작아 보이지 않게 조금 키운다 */
 @font-face {
   font-family: GenRankName;

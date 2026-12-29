@@ -1,4 +1,5 @@
 import { AGE, burden, buyTax, carTax, DAYS, driveCost, judge, legText, life, ro, tollCut } from './logic.js'
+import { MSG } from './messages.js'
 export const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
 export const G = 'https://www.genrank.com/ko-kr/'
 // 질문을 고르지 않으면 편도 100km부터 장거리 질문의 순위를 쓴다
@@ -110,7 +111,15 @@ export const coldRows = (cars, gaps) => [...cars].sort((a, b) => b.cold[1] - a.c
 // 첫 HTML에 들어가는 조각
 // 첫 화면 제목을 누르면 뜨는 이번 주 순위: 전기차, 승용차, SUV의 1~10위. 줄마다 그 차의 GenRank.com 페이지로 잇는다
 const topLists = d => d.tops.map((t, i) => `<section><h3><a href="${G}c/${t.cat}">${['전기차', '승용차', 'SUV'][i]}</a></h3><ol>${t.cars.map(c => `<li><a href="${G}e/${encodeURIComponent(c.slug)}"><i>${c.rank}</i><span>${esc(c.name)}</span></a></li>`).join('')}</ol></section>`).join('')
+// 계산 방법의 "안 될 때": 화면에 뜨는 글과 그때 할 일
+const fails = d => [
+  ['없는 장소', MSG.noPlace, '건물 이름이 안 나오면 가까운 역이나 동네로 넣어도 됩니다.'],
+  ['느릴 때', MSG.slow.replace(/.*<small>|<\/small>/g, ''), '그대로 두면 찾는 대로 결과가 나옵니다.'],
+  ['못 읽을 때', MSG.failed, '넣은 집과 직장은 그대로 남아 있습니다.'],
+  ['왕복 차 없음', MSG.noCar(d.cars.length), '기타 정보에서 “직장에서도 충전”을 켜고 다시 보세요.'],
+].map(([when, say, then]) => `<div><dt>${when}</dt><dd>“${say}”<small>${then}</small></dd></div>`).join('\n    ')
 export const shell = d => ({
+  fails: fails(d),
   tops: topLists(d),
   lanes: lanesHtml(longList(d), d), source: source(longList(d)),
   options: d.lists.map(l => `<option value="${l.slug}">${esc(l.text)}</option>`).join(''),
