@@ -4951,3 +4951,34 @@ gen-rank {
 .pane .fare4 :is(th,td) {
   border-bottom: 0;
 }
+
+/* 첫 화면: 두 칸만 넣으면 된다는 안내와 기타 정보의 "(선택)" */
+#n-f .only {
+  margin: 8px 0 0;
+  color: var(--dim);
+  font-size: 14px;
+  text-align: center;
+}
+
+#n-etc summary i {
+  font-style: normal;
+}
+
+@media (min-width:1201px) {
+  #n-f .more {
+    min-height: 0;
+  }
+
+  /* 오른쪽의 지난 결과와 같은 높이로 */
+  #n-etc summary {
+    padding: 8px 11px;
+  }
+
+  #n-f :is(#n-etc summary,#n-old) {
+    min-height: 156px;
+  }
+
+  #n-etc summary i {
+    font-size: 13px;
+  }
+}

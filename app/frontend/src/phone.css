@@ -1798,7 +1798,14 @@
   }
 
   #n-etc summary span:not(.shut) {
-    width: 2em;
+    width: auto;
+    text-align: center;
+  }
+
+  #intro #n-f #n-etc summary i {
+    display: block;
+    font-size: 12px;
+    white-space: nowrap;
   }
 
   /* 서랍이 열려 있어도 줄은 그대로 둔다. 어두운 막 뒤에 있어 눌리지 않는다 */
@@ -2357,5 +2364,18 @@
   #intro #n-f #n-work-list {
     left: auto;
     right: -1px;
+  }
+}
+
+/* 기타 정보 (선택): 좁은 단추에 세 줄 */
+@media (max-width:700px) {
+  #intro #n-f #n-etc summary {
+    font-size: 12px;
+    line-height: 1.15;
+  }
+
+  #n-f .only {
+    margin-top: 6px;
+    font-size: 13px;
   }
 }

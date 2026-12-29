@@ -12,11 +12,102 @@
 
 | 차례 | 담은 것<img width="616" height="1"> |
 |:--|:--|
+| [한눈에 보기](#한눈에-보기) | 실행, GenRank.com API와 링크, 차·분류·질문마다 있는 페이지, 휴대폰 화면, 오류 안내 |
 | [1. 왜 만들었나](#1-왜-만들었나) | 순위와 내 출근길의 차이, 찾은 사실 다섯 가지, 유사 서비스와의 차별점 |
 | [2. 앱 사용법](#2-앱-사용법) | 집과 직장만 넣기, 기타 정보, 저장 |
 | [3. 어떻게 판단하나](#3-어떻게-판단하나) | 집·직장 입력부터 결론까지, 갖고 싶은 차의 기회비용, 결과를 보고 이어서 할 일 |
 | [4. 데이터와 화면](#4-데이터와-화면) | API 연결 그림, GenRank.com API, 자동 갱신, 화면 구성, 검색용 주소, 오류 안내 |
 | [5. 앱 실행 방법](#5-앱-실행-방법) | 실행 방법, 구조, 자료 새로 받기와 배포, 기능별 코드 위치 |
+
+<br>
+
+## 한눈에 보기
+
+### 실행
+
+<ul>
+
+키 없이도 이번 주 순위와 차·분류·질문 페이지가 열립니다. Node 22 이상이 필요합니다.
+
+```bash
+git clone https://github.com/steve-yskim/genrank-2027.git
+cd genrank-2027/app/frontend
+npm install
+npm run dev      # http://localhost:5173
+npm test         # 계산과 오류 안내 검사
+```
+
+내 길을 계산하는 데 필요한 키와 자료를 새로 받는 명령(`python scripts/build_data.py`)은 [5.1 실행 방법](#51-실행-방법)에 있습니다.
+
+</ul>
+
+### GenRank.com API와 링크
+
+<ul>
+
+순위, 질문, AI 답은 모두 GenRank.com API v2의 응답으로 만듭니다. [scripts/build_data.py](scripts/build_data.py)가 매주 월요일에 받아 `cars.json`에 저장하고, 화면은 이 파일을 읽습니다.
+
+| 부르는 경로 | 화면에서 쓰는 곳 |
+|:--|:--|
+| `GET /api/v2/categories/{key}/rankings` | 달리는 전기차, 비용을 견줄 승용차·SUV, 지난주 순위, 측정 주 |
+| `GET /api/v2/categories/{key}/questions` | "어떤 AI 추천 순위로 볼까요"의 질문 6개 |
+| `GET /api/v2/questions/results` | 질문마다 어느 AI가 어떤 차를 추천했나 |
+| `GET /api/v2/questions/{slug}/results` | 질문별 순위, "겨울 거리를 알려 준 AI 답 0건" |
+
+화면의 순위와 차 이름을 누르면 GenRank.com의 그 페이지로 갑니다. 순위 옆에는 측정 주를 적었습니다.
+
+- 첫 화면의 "AI 1위" → <https://www.genrank.com/ko-kr/e/현대-캐스퍼-일렉트릭>
+- 결론 표의 "전기차" 순위 → <https://www.genrank.com/ko-kr/c/products-vehicles-ev>
+- 질문 "장거리 주행에 좋은 전기차는?" → <https://www.genrank.com/ko-kr/q/electric-cars-long-distance-driving-ko>
+
+</ul>
+
+### 차, 분류, 질문마다 있는 페이지
+
+<ul>
+
+차 24대, 분류 3개, 질문 6개에 저마다 페이지가 있습니다. 첫 화면까지 모두 34개이고, 제목, 설명, 공유 그림이 서로 다릅니다([제목 예시](#45-주소마다-다른-제목과-공유-그림)).
+
+- 차: <https://genrank-2027.vercel.app/car/casper-electric/>
+- 분류: <https://genrank-2027.vercel.app/c/ev/>
+- 질문: <https://genrank-2027.vercel.app/q/electric-cars-long-distance-driving-ko/>
+- 전체 목록: <https://genrank-2027.vercel.app/sitemap.xml>
+
+</ul>
+
+### 휴대폰 화면
+
+<ul>
+
+<img src="docs/phone-screens.png" width="720" alt="휴대폰 화면 여섯 장(390×844). 1 첫 화면: 집과 직장 칸, 초록 결과 보기 단추, 집과 직장만 넣으면 됩니다. 2 왕복가능 전기차: 차마다 어디서 멈추는지. 3 한 달 유지비. 4 결론: 캐스퍼 일렉트릭으로 바꾸는 것을 고려해 보세요, 총 예상비용 순위표. 5 찾는 곳이 없을 때와 6 연결이 끊겼을 때의 빨간 안내 글">
+
+**집과 직장, 두 칸이면 됩니다.** 예시 길이 채워져 있어 처음 열어도 "결과 보기" 한 번이면 답이 나오고, "기타 정보"는 넣지 않아도 계산합니다. 집을 보러 간 자리에서 한 손으로 쓰도록 맞췄습니다. 색은 고속도로 표지판에서 가져와 초록은 돌아오는 차와 권하는 답, 빨강은 멈춘 차와 오류에 씁니다. 그림의 5번과 6번은 없는 장소를 넣고 연결을 끊어 찍은 화면입니다.
+
+| 잰 것(크롬, 390×844) | 값 |
+|:--|:--|
+| 집·직장 칸 | 위에서 180~226px, 높이 46px, 글자 16px |
+| "결과 보기" | 위에서 234~282px, 높이 48px, 흰 글자에 초록 `#16803f`. 내리지 않고 바로 누름 |
+| 결과의 아래 단추 셋 | 792~836px, 높이 44px. 내려도 엄지 자리에 붙어 있음 |
+| 가장 작은 글자, 글자 대비 | 12px, 4.6:1 이상 |
+| 옆으로 넘침 | 폭 320, 342, 360, 375, 390, 412, 430px에서 모두 0px |
+
+규칙은 [phone.css](app/frontend/src/phone.css), 크기마다 잰 값은 [docs/phone.md](docs/phone.md), 중간 크기와 웹 화면은 [4.4](#44-화면-구성)에 있습니다.
+
+</ul>
+
+### 비었거나 느리거나 실패할 때
+
+<ul>
+
+| 상황 | 화면에 나오는 글 |
+|:--|:--|
+| 빈 결과 | "찾는 곳이 없습니다. 동네나 역 이름으로 넣어 보세요." |
+| 4초 넘게 걸림 | "4초가 넘었습니다. 연결이 느린 것 같아요." |
+| 연결이 끊김 | "인터넷 연결을 확인하고 결과 보기를 다시 눌러 주세요." |
+
+띄우는 코드는 [messages.js](app/frontend/src/messages.js), 일부러 일으켜 보는 검사는 [messages.test.js](app/frontend/test/messages.test.js), 나머지 상황은 [4.6](#46-결과가-비거나-늦거나-실패할-때)에 있습니다.
+
+</ul>
 
 <br>
 
@@ -55,7 +146,9 @@ AI 추천 상위 5대는 겨울철 주행거리가 15~21% 줄어듭니다. 1위 
 <tr><td width="900">
 <b>4. 차 바꾸는 것이 좋을지, 안 바꾸는 것이 좋을지 꼼꼼히 따져보고 결정하세요</b><br>
 출퇴근길 300여 건을 테스트해본 결과 중 절반 이상(177건)은 지금 차를 유지하는 것이 유리했습니다<br>
-비교한 차: GenRank.com AI 추천 <a href="https://www.genrank.com/ko-kr/c/products-vehicles-ev">전기차</a>, <a href="https://www.genrank.com/ko-kr/c/products-vehicles-cars">승용차</a>, <a href="https://www.genrank.com/ko-kr/c/products-vehicles-suvs">SUV</a><br>
+비교한 차(GenRank.com AI 추천):<br>전기차 <a href="https://www.genrank.com/ko-kr/c/products-vehicles-ev">https://www.genrank.com/ko-kr/c/products-vehicles-ev</a><br>
+승용차 <a href="https://www.genrank.com/ko-kr/c/products-vehicles-cars">https://www.genrank.com/ko-kr/c/products-vehicles-cars</a><br>
+SUV <a href="https://www.genrank.com/ko-kr/c/products-vehicles-suvs">https://www.genrank.com/ko-kr/c/products-vehicles-suvs</a><br>
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/fact4-dark.png"><img src="docs/fact4.png" width="787" alt="전국 출퇴근길 300여 건 테스트 결과. 바꾸는게 유리(전기차) 91건, 애매 38건, 내 차 유지(대중교통 포함) 177건"></picture>
 </td></tr>
 <tr><td width="900">
@@ -82,7 +175,11 @@ AI 추천 상위 5대는 겨울철 주행거리가 15~21% 줄어듭니다. 1위 
 
 <ul>
 
-전국의 출퇴근길 306곳(집은 동네, 직장은 시청·대학교 등)을 골라 넣어 보니 대중교통이나 기차가 나은 길 118곳, 전기차로 바꾸는 편이 나은 길 91곳, 타던 차를 그대로 타는 편이 나은 길 59곳, 어느 쪽이든 비슷한 길 38곳이었습니다(2026-12-27~28 계산, 내 차는 휘발유차 10km/L). 비교한 차는 GenRank.com AI 추천 [전기차](https://www.genrank.com/ko-kr/c/products-vehicles-ev), [승용차](https://www.genrank.com/ko-kr/c/products-vehicles-cars), [SUV](https://www.genrank.com/ko-kr/c/products-vehicles-suvs) 순위의 차입니다.
+전국의 출퇴근길 306곳(집은 동네, 직장은 시청·대학교 등)을 골라 넣어 보니 대중교통이나 기차가 나은 길 118곳, 전기차로 바꾸는 편이 나은 길 91곳, 타던 차를 그대로 타는 편이 나은 길 59곳, 어느 쪽이든 비슷한 길 38곳이었습니다(2026-12-27~28 계산, 내 차는 휘발유차 10km/L). 비교한 차는 GenRank.com AI 추천 순위의 차입니다.
+
+- 전기차: <https://www.genrank.com/ko-kr/c/products-vehicles-ev>
+- 승용차: <https://www.genrank.com/ko-kr/c/products-vehicles-cars>
+- SUV: <https://www.genrank.com/ko-kr/c/products-vehicles-suvs>
 
 첫 화면에서 "이렇게 써보세요"를 펴고 예시 아홉 개를 누르면 바로 볼 수 있습니다(2026-12-29 계산).
 
@@ -291,11 +388,11 @@ GenRank.com API v2 → scripts/build_data.py → cars.json → 화면의 순위�
 순위, 질문, AI 답은 코드에 적어 두지 않고 모두 API 응답에서 만듭니다. [scripts/build_data.py](scripts/build_data.py)가 [fetch_genrank.py](scripts/fetch_genrank.py)의 `get()`으로 받아 `app/frontend/src/data/cars.json`을 만들고, 첫 HTML(`src/render.js`의 `shell`)과 화면(`src/main.js`의 `import data`)이 이 파일을 읽습니다.
 
 <table>
-<tr><th align="left" width="275">부르는 경로</th><th align="left" width="215">화면에서 쓰는 곳<br>(<code>cars.json</code>의 값)</th><th align="left" width="95">누르면 가는<br>페이지</th><th align="left" width="230">링크 예시</th></tr>
-<tr><td><code>GET /api/v2/categories/{key}/rankings</code></td><td>집에서 직장까지 왕복시켜 어디서 멈추는지 볼 전기차(<code>cars</code>), 유지비와 결론에서 견줄 승용차·SUV(<code>fuel</code>), 지난주 순위, 측정 주(<code>week</code>)</td><td>차 <code>/e/</code><br>분류 <code>/c/</code></td><td><a href="https://www.genrank.com/ko-kr/e/현대-캐스퍼-일렉트릭">현대 캐스퍼 일렉트릭</a><br><a href="https://www.genrank.com/ko-kr/e/기아-ev3">기아 EV3</a><br><a href="https://www.genrank.com/ko-kr/c/products-vehicles-ev">전기차 순위</a><br><a href="https://www.genrank.com/ko-kr/c/products-vehicles-cars">승용차 순위</a><br><a href="https://www.genrank.com/ko-kr/c/products-vehicles-suvs">SUV 순위</a></td></tr>
-<tr><td><code>GET /api/v2/categories/{key}/questions</code></td><td>"어떤 AI 추천 순위로 볼까요"의 질문 6개(<code>questions</code>)</td><td>질문 <code>/q/</code></td><td><a href="https://www.genrank.com/ko-kr/q/electric-cars-long-distance-driving-ko">"장거리 주행에 좋은 전기차는?"</a><br><a href="https://www.genrank.com/ko-kr/q/electric-cars-offer-value-money-ko">"가성비 좋은 전기차는?"</a></td></tr>
-<tr><td><code>GET /api/v2/questions/results</code></td><td>질문마다 어느 AI가 어떤 차를 추천했나(<code>questions</code>)</td><td>질문 <code>/q/</code></td><td><a href="https://www.genrank.com/ko-kr/q/vehicles-ev-best-general">"요즘 살 만한 전기차 추천해 줘"</a></td></tr>
-<tr><td><code>GET /api/v2/questions/{slug}/results</code></td><td>최근 5주의 답으로 만든 이번 주와 지난주의 질문별 순위(<code>lists</code>), "겨울 거리를 알려 준 AI 답 0건"(<code>told</code>)</td><td>질문 <code>/q/</code></td><td><a href="https://www.genrank.com/ko-kr/q/vehicles-ev-best-general-4">"도심용 소형 전기차 추천해 줘"</a></td></tr>
+<tr><th align="left" width="275">부르는 경로</th><th align="left" width="190">화면에서 쓰는 곳<br>(<code>cars.json</code>의 값)</th><th align="left" width="75">누르면 가는<br>페이지</th><th align="left" width="315">링크 예시</th></tr>
+<tr><td><code>GET /api/v2/categories/{key}/rankings</code></td><td>집에서 직장까지 왕복시켜 어디서 멈추는지 볼 전기차(<code>cars</code>), 유지비와 결론에서 견줄 승용차·SUV(<code>fuel</code>), 지난주 순위, 측정 주(<code>week</code>)</td><td>차 <code>/e/</code><br>분류 <code>/c/</code></td><td>현대 캐스퍼 일렉트릭<br><a href="https://www.genrank.com/ko-kr/e/현대-캐스퍼-일렉트릭">https://www.genrank.com/ko-kr/e/<wbr>현대-<wbr>캐스퍼-<wbr>일렉트릭</a><br>기아 EV3<br><a href="https://www.genrank.com/ko-kr/e/기아-ev3">https://www.genrank.com/ko-kr/e/<wbr>기아-ev3</a><br>전기차 순위<br><a href="https://www.genrank.com/ko-kr/c/products-vehicles-ev">https://www.genrank.com/ko-kr/c/<wbr>products-<wbr>vehicles-ev</a><br>승용차 순위<br><a href="https://www.genrank.com/ko-kr/c/products-vehicles-cars">https://www.genrank.com/ko-kr/c/<wbr>products-<wbr>vehicles-<wbr>cars</a><br>SUV 순위<br><a href="https://www.genrank.com/ko-kr/c/products-vehicles-suvs">https://www.genrank.com/ko-kr/c/<wbr>products-<wbr>vehicles-<wbr>suvs</a></td></tr>
+<tr><td><code>GET /api/v2/categories/{key}/questions</code></td><td>"어떤 AI 추천 순위로 볼까요"의 질문 6개(<code>questions</code>)</td><td>질문 <code>/q/</code></td><td>"장거리 주행에 좋은 전기차는?"<br><a href="https://www.genrank.com/ko-kr/q/electric-cars-long-distance-driving-ko">https://www.genrank.com/ko-kr/q/<wbr>electric-<wbr>cars-<wbr>long-<wbr>distance-<wbr>driving-ko</a><br>"가성비 좋은 전기차는?"<br><a href="https://www.genrank.com/ko-kr/q/electric-cars-offer-value-money-ko">https://www.genrank.com/ko-kr/q/<wbr>electric-<wbr>cars-<wbr>offer-<wbr>value-<wbr>money-ko</a></td></tr>
+<tr><td><code>GET /api/v2/questions/results</code></td><td>질문마다 어느 AI가 어떤 차를 추천했나(<code>questions</code>)</td><td>질문 <code>/q/</code></td><td>"요즘 살 만한 전기차 추천해 줘"<br><a href="https://www.genrank.com/ko-kr/q/vehicles-ev-best-general">https://www.genrank.com/ko-kr/q/<wbr>vehicles-<wbr>ev-<wbr>best-<wbr>general</a></td></tr>
+<tr><td><code>GET /api/v2/questions/{slug}/results</code></td><td>최근 5주의 답으로 만든 이번 주와 지난주의 질문별 순위(<code>lists</code>), "겨울 거리를 알려 준 AI 답 0건"(<code>told</code>)</td><td>질문 <code>/q/</code></td><td>"도심용 소형 전기차 추천해 줘"<br><a href="https://www.genrank.com/ko-kr/q/vehicles-ev-best-general-4">https://www.genrank.com/ko-kr/q/<wbr>vehicles-<wbr>ev-<wbr>best-<wbr>general-4</a></td></tr>
 </table>
 
 <details>
@@ -432,11 +529,12 @@ GenRank.com 순위만으로는 내 길에서 어떤지 알 수 없어, 아래 AP
 | 위에서 | 보이는 것 | 글자와 색 |
 |:--|:--|:--|
 | 66~124px | 제목 "GenRank.com AI 추천 1위 그 차, 내 출근길에서도 1위일까?" | 25px, 굵기 800, 먹색 `#1a1f1c` |
-| 180~226px | "기타 정보" 단추, 집 칸, 직장 칸, 나란히 | 칸의 글자 16px, 굵기 600, 옅은 회색 테두리 |
+| 180~226px | "기타 정보 (선택)" 단추, 집 칸, 직장 칸, 나란히 | 칸의 글자 16px, 굵기 600, 옅은 회색 테두리 |
 | 234~282px | "결과 보기" | 17px, 굵기 700, 흰 글자에 초록 `#16803f`. 색을 채운 단추는 이것 하나 |
-| 306~543px | "지난번 내 답", "이번 주 값으로 다시 계산", "월요일 아침 알림 받기" | 결론 19px, 나머지 12~14px |
-| 554~602px | "이렇게 써보세요", 출근길 예시 9곳 | 16px, 접어 둠 |
-| 602px부터 | 찾은 사실 다섯 가지(누르면 펼침) | 16px, 어두운 바탕 `#1f2623`에 흰 글자 |
+| 288~308px | "집과 직장만 넣으면 됩니다" | 13px, 회색 |
+| 332~569px | "지난번 내 답", "이번 주 값으로 다시 계산", "월요일 아침 알림 받기" | 결론 19px, 나머지 12~14px |
+| 580~628px | "이렇게 써보세요", 출근길 예시 9곳 | 16px, 접어 둠 |
+| 628px부터 | 찾은 사실 다섯 가지(누르면 펼침) | 16px, 어두운 바탕 `#1f2623`에 흰 글자 |
 
 320×568부터 430×932까지 일곱 크기에서 옆으로 넘침은 0px이고, 어느 크기에서나 "결과 보기"까지 내리지 않고 보입니다. 맨 아래 단추 셋은 390×844에서 792~836px에 있습니다. 크롬에서 크기를 맞춰 잰 값이며, 기록은 [docs/phone.md](docs/phone.md)에 있습니다.
 
@@ -448,13 +546,13 @@ GenRank.com 순위만으로는 내 길에서 어떤지 알 수 없어, 아래 AP
 
 <ul>
 
-모두 34쪽이고, 값은 `cars.json`에서 만들어 순위나 인증 거리가 바뀌면 함께 바뀝니다. 배포된 HTML에서 옮겼습니다(2026-12-29).
+첫 화면, 차 24대, 분류 3개, 질문 6개로 모두 34개이고, 값은 `cars.json`에서 만들어 순위나 인증 거리가 바뀌면 함께 바뀝니다. 배포된 HTML에서 옮겼습니다(2026-12-29).
 
 | 주소 | `<title>` | `og:image` |
 |:--|:--|:--|
-| [/car/ev4/](https://genrank-2027.vercel.app/car/ev4/) | EV4 겨울 주행거리 291~440km, 출퇴근 왕복 되나 | [og/ev4.png](https://genrank-2027.vercel.app/og/ev4.png) |
-| [/c/ev/](https://genrank-2027.vercel.app/c/ev/) | AI 추천 전기차, 출퇴근 거리별 총 예상비용 | [og/c-ev.png](https://genrank-2027.vercel.app/og/c-ev.png) |
-| [/q/electric-cars-long-distance-driving-ko/](https://genrank-2027.vercel.app/q/electric-cars-long-distance-driving-ko/) | “장거리 주행에 좋은 전기차는?” AI 추천 차의 겨울 거리 | [og/electric-cars-long-distance-driving-ko.png](https://genrank-2027.vercel.app/og/electric-cars-long-distance-driving-ko.png) |
+| [https://genrank-2027.vercel.app/car/ev4/](https://genrank-2027.vercel.app/car/ev4/) | EV4 겨울 주행거리 291~440km, 출퇴근 왕복 되나 | [https://genrank-2027.vercel.app/og/<wbr>ev4.png](https://genrank-2027.vercel.app/og/ev4.png) |
+| [https://genrank-2027.vercel.app/c/ev/](https://genrank-2027.vercel.app/c/ev/) | AI 추천 전기차, 출퇴근 거리별 총 예상비용 | [https://genrank-2027.vercel.app/og/<wbr>c-<wbr>ev.png](https://genrank-2027.vercel.app/og/c-ev.png) |
+| [https://genrank-2027.vercel.app/q/<wbr>electric-<wbr>cars-<wbr>long-<wbr>distance-<wbr>driving-ko/](https://genrank-2027.vercel.app/q/electric-cars-long-distance-driving-ko/) | “장거리 주행에 좋은 전기차는?” AI 추천 차의 겨울 거리 | [https://genrank-2027.vercel.app/og/<wbr>electric-<wbr>cars-<wbr>long-<wbr>distance-<wbr>driving-<wbr>ko.png](https://genrank-2027.vercel.app/og/electric-cars-long-distance-driving-ko.png) |
 
 </ul>
 
@@ -570,7 +668,7 @@ Vercel에서 루트를 `app/frontend`로 두고 환경 변수 `KAKAO_REST_KEY`, 
 |:--|:--|
 | 데이터 옆의 GenRank.com 링크 | 첫 화면의 "AI 1위"와 왕복 목록은 차마다, 유지비와 결론 표는 순위마다, 질문은 질문마다 링크가 있습니다. [render.js](app/frontend/src/render.js)의 `ranked`, `link`, `lane`, `source`, [main.js](app/frontend/src/main.js)의 `rankUrl` |
 | 측정 주와 매주 자동 갱신 | 순위 옆에 "측정 주". [weekly.yml](.github/workflows/weekly.yml)이 월요일 06:17에 새 응답을 받아 검사하고 올립니다. 받은 응답은 `data/raw/`에 두고 다시 씁니다. [갱신 이력](#43-자동-갱신과-갱신-이력) |
-| 차, 분류, 질문마다 따로 열리는 주소 | 분류 3개 [/c/ev/](https://genrank-2027.vercel.app/c/ev/), [/c/cars/](https://genrank-2027.vercel.app/c/cars/), [/c/suvs/](https://genrank-2027.vercel.app/c/suvs/)(순위 옆에 왕복 거리별 총 예상비용), 차 25대 [/car/casper-electric/](https://genrank-2027.vercel.app/car/casper-electric/), 질문 6개 [/q/electric-cars-long-distance-driving-ko/](https://genrank-2027.vercel.app/q/electric-cars-long-distance-driving-ko/). 제목, 설명, 공유 그림이 저마다 다릅니다([예](#45-주소마다-다른-제목과-공유-그림)). [pages.mjs](app/frontend/pages.mjs)의 `page()`, [sitemap.xml](https://genrank-2027.vercel.app/sitemap.xml) |
+| 차, 분류, 질문마다 따로 열리는 주소 | 분류 3개 [https://genrank-2027.vercel.app/c/ev/](https://genrank-2027.vercel.app/c/ev/), [https://genrank-2027.vercel.app/c/<wbr>cars/](https://genrank-2027.vercel.app/c/cars/), [https://genrank-2027.vercel.app/c/<wbr>suvs/](https://genrank-2027.vercel.app/c/suvs/)(순위 옆에 왕복 거리별 총 예상비용), 차 24대 [https://genrank-2027.vercel.app/car/<wbr>casper-<wbr>electric/](https://genrank-2027.vercel.app/car/casper-electric/), 질문 6개 [https://genrank-2027.vercel.app/q/<wbr>electric-<wbr>cars-<wbr>long-<wbr>distance-<wbr>driving-ko/](https://genrank-2027.vercel.app/q/electric-cars-long-distance-driving-ko/). 제목, 설명, 공유 그림이 저마다 다릅니다([예](#45-주소마다-다른-제목과-공유-그림)). [pages.mjs](app/frontend/pages.mjs)의 `page()`, <https://genrank-2027.vercel.app/sitemap.xml> |
 | 빈 결과, 느림, 오류를 화면에서 알림 | **빈 결과:** "찾는 곳이 없습니다. 동네나 역 이름으로 넣어 보세요.", "10대 모두 충전 없이는 못 돌아옵니다"(대수는 길마다 다름). **느림:** "4초가 넘었습니다. 연결이 느린 것 같아요." **오류:** "길을 읽지 못했습니다. 출발을 다시 눌러 주세요." 글은 [messages.js](app/frontend/src/messages.js)의 `MSG`에 있고, 느림과 오류는 `tellSlow()`와 `call()`이 알립니다. [상황 열 가지와 화면 그림](#46-결과가-비거나-늦거나-실패할-때) |
 | 결과를 본 다음 할 일 | [결과를 본 다음](#33-결과를-본-다음)의 표 |
 | 함께 엮은 데이터 | 전기차 인증 주행거리, 표시연비, 열차 시간, 기름값, 길찾기, 대중교통, 최저 기온 |
