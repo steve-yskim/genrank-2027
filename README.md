@@ -16,7 +16,7 @@
 | [2. 앱 사용법](#2-앱-사용법) | 집과 직장만 넣기, 기타 정보, 저장 |
 | [3. 어떻게 판단하나](#3-어떻게-판단하나) | 집·직장 입력부터 결론까지, 갖고 싶은 차의 기회비용, 결과를 보고 이어서 할 일 |
 | [4. 데이터와 화면](#4-데이터와-화면) | API 연결 그림, GenRank.com API, 자동 갱신, 화면 구성, 검색용 주소, 오류 안내 |
-| [5. 앱 실행 방법](#5-앱-실행-방법) | 기능별 코드 위치, 구조, 실행, 배포 |
+| [5. 앱 실행 방법](#5-앱-실행-방법) | 실행 방법, 구조, 자료 새로 받기와 배포, 기능별 코드 위치 |
 
 <br>
 
@@ -39,28 +39,28 @@ AI 추천 순위는 모두에게 같습니다. 내 출퇴근길을 넣으면 답
 <table>
 <tr><td width="900">
 <b>1. AI 추천 1위도 내 출근길에는 안 맞을 수 있습니다</b><br>
-왕복 350km면 1위 캐스퍼 일렉트릭은 멈추고, 12위 아이오닉 6은 돌아옵니다<br>
+하루 왕복 350km면 AI 1위 캐스퍼 일렉트릭은 충전 없이 왕복이 어렵지만, 12위 아이오닉 6은 가능합니다<br>
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/fact1-dark.png"><img src="docs/fact1.png" width="787" alt="왕복 350km를 충전 없이 달리면 AI 1위 캐스퍼 일렉트릭은 돌아오는 길 143km에서 멈추고, 12위 아이오닉 6은 51km를 남기고 돌아옴"></picture>
 </td></tr>
 <tr><td width="900">
 <b>2. 유지비가 저렴하다고 항상 유리한 것은 아닙니다</b><br>
-하루 왕복 10km면 15년 총비용은 캐스퍼 일렉트릭 3,067만 원, 내 차 844만 원입니다<br>
+하루 왕복 10km면 월 유지비는 캐스퍼 일렉트릭이 더 저렴하지만, 구매비용 포함 총비용을 고려하면 내 차가 유리합니다(15년 기준 캐스퍼 일렉트릭 3,067만 원, 내 차 844만 원)<br>
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/fact2-dark.png"><img src="docs/fact2.png" width="787" alt="15년 총비용. 캐스퍼 일렉트릭 3,067만 원(유지비 월 2.1만 원, 신차비용·취득세 2,688만 원), 내 차 844만 원(유지비 월 4.7만 원)"></picture>
 </td></tr>
 <tr><td width="900">
 <b>3. 전기차 차종이 동일하더라도 계절에 따라 주행 가능 거리가 달라집니다</b><br>
-겨울에 15~21% 덜 갑니다. 이를 km로 알려 준 AI 답은 65건 중 0건입니다<br>
+AI 추천 상위 5대는 겨울철 주행거리가 15~21% 줄어듭니다. 1위 차를 추천한 AI 답 65건 중 겨울 거리를 km로 알려 준 답은 0건입니다<br>
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/fact3-dark.png"><img src="docs/fact3.png" width="787" alt="한 번 충전으로 가는 거리, 겨울과 여름. 캐스퍼 일렉트릭 255km와 320km, EV3 400km와 510km, 레이 EV 175km와 210km, 모델 Y 480km와 560km, 돌핀 280km와 355km"></picture>
 </td></tr>
 <tr><td width="900">
 <b>4. 차 바꾸는 것이 좋을지, 안 바꾸는 것이 좋을지 꼼꼼히 따져보고 결정하세요</b><br>
-출퇴근길 300여 건 중 절반 이상(177건)은 지금 차를 유지하는 것이 좋았습니다<br>
+출퇴근길 300여 건을 테스트해본 결과 중 절반 이상(177건)은 지금 차를 유지하는 것이 유리했습니다<br>
 비교한 차: GenRank.com AI 추천 <a href="https://www.genrank.com/ko-kr/c/products-vehicles-ev">전기차</a>, <a href="https://www.genrank.com/ko-kr/c/products-vehicles-cars">승용차</a>, <a href="https://www.genrank.com/ko-kr/c/products-vehicles-suvs">SUV</a><br>
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/fact4-dark.png"><img src="docs/fact4.png" width="787" alt="전국 출퇴근길 300여 건 테스트 결과. 바꾸는게 유리(전기차) 91건, 애매 38건, 내 차 유지(대중교통 포함) 177건"></picture>
 </td></tr>
 <tr><td width="900">
 <b>5. 저렴하다고 무조건 나에게 좋은 차는 아닐 수도 있습니다</b><br>
-모델 Y는 하루 23,900원 더 들고, 겨울에 198km 더 갑니다<br>
+서울-강원 왕복 시 캐스퍼 일렉트릭이 가성비일 수도 있습니다만, 하루 23,900원을 더 내고 고급형 모델 Y를 구매하는 가심비 선택도 가능합니다(중간 트림 기준, 주행거리도 겨울에 198km 유리합니다)<br>
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/fact5-dark.png"><img src="docs/fact5.png" width="787" alt="천호동과 홍천군청 왕복 177km에서 캐스퍼 일렉트릭보다 더 내는 돈과 겨울 거리. 모델 Y 하루 23,900원, 7.4년 4,045만 원, 443km. EV3 10,000원, 1,693만 원, 382km. 돌핀 2,000원, 338만 원, 282km. 캐스퍼 일렉트릭은 245km"></picture>
 </td></tr>
 </table>
@@ -117,17 +117,17 @@ AI 추천 순위는 모두에게 같습니다. 내 출퇴근길을 넣으면 답
 
 | 서비스 | 주요 기능<img width="70" height="1"> | AI 추천<br>활용 | 집·직장<br>경로<br>적용 | 겨울철<br>무충전<br>왕복 검증 | 대중<br>교통과<br>비교 | 차량 가격<br>포함<br>총비용 | 내 차 포함<br>종합 비교<br>(비용 순위) |
 |:--|:--|:-:|:-:|:-:|:-:|:-:|:-:|
-| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg"><img src="app/frontend/public/logo-name.svg" width="84" alt="차바꾸까"></picture> | 출퇴근 환경에 따른<br>차량 교체 판단 | **O**<br><picture><source media="(prefers-color-scheme: dark)" srcset="docs/genrank-dark.svg"><img src="docs/genrank.svg" width="72" alt="GenRank.com"></picture> | **O** | **O** | **O** | **O** | **O** |
-| [카카오맵](https://apps.apple.com/kr/app/id304608425) | 자동차·대중교통<br>길찾기 | X | O | X | △¹ | X | X |
-| [ABRP](https://abetterrouteplanner.com/home) | 전기차 충전<br>경로 계획 | X | O | △² | X | X | X |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg"><img src="app/frontend/public/logo-name.svg" width="84" alt="차바꾸까"></picture> | 출퇴근 환경에 따른<br>차량 교체 판단 | <img src="docs/o.svg" width="18" alt="O"><br><picture><source media="(prefers-color-scheme: dark)" srcset="docs/genrank-dark.svg"><img src="docs/genrank.svg" width="72" alt="GenRank.com"></picture> | <img src="docs/o.svg" width="18" alt="O"> | <img src="docs/o.svg" width="18" alt="O"> | <img src="docs/o.svg" width="18" alt="O"> | <img src="docs/o.svg" width="18" alt="O"> | <img src="docs/o.svg" width="18" alt="O"> |
+| [카카오맵](https://apps.apple.com/kr/app/id304608425) | 자동차·대중교통<br>길찾기 | X | <img src="docs/o.svg" width="13" alt="O"> | X | △¹ | X | X |
+| [ABRP](https://abetterrouteplanner.com/home) | 전기차 충전<br>경로 계획 | X | <img src="docs/o.svg" width="13" alt="O"> | △² | X | X | X |
 | [카길벗](https://cargilbeot.com/) | 전기차 겨울철<br>주행거리 및<br>월 납입금 계산 | X | X | △³ | X | △⁴ | X |
-| [전기차 유지비<br>이득일까](https://evcost.kr/) | 전기차 전환<br>비용 계산 | X | △⁵ | X | X | O | △⁷ |
-| [차봇 AI<br>카파인더](https://www.khan.co.kr/article/202612150934001) | 예산과 용도에 맞는<br>신차 추천 | O⁶ | X | X | X | △⁴ | X |
-| [다나와자동차](https://auto.danawa.com/news/5828631) | 신차 견적 및 일시불·<br>할부·렌트·리스 비교 | X | X | X | X | O | X |
+| [전기차 유지비<br>이득일까](https://evcost.kr/) | 전기차 전환<br>비용 계산 | X | △⁵ | X | X | <img src="docs/o.svg" width="13" alt="O"> | △⁷ |
+| [차봇 AI<br>카파인더](https://www.khan.co.kr/article/202612150934001) | 예산과 용도에 맞는<br>신차 추천 | <img src="docs/o.svg" width="13" alt="O">⁶ | X | X | X | △⁴ | X |
+| [다나와자동차](https://auto.danawa.com/news/5828631) | 신차 견적 및 일시불·<br>할부·렌트·리스 비교 | X | X | X | X | <img src="docs/o.svg" width="13" alt="O"> | X |
 
 **내 차 포함 종합 비교**는 AI 추천 차량, 내 차, 대중교통을 한 표에 놓고 총비용 순서로 순위를 매기는 기능입니다. 신차끼리만 견주면 "지금 차를 그대로 타는 편이 나은지"는 알 수 없습니다.
 
-※ O: 해당 기능 확인, △: 일부 기능 제공, X: 조사한 공개 자료에서 해당 기능을 확인하지 못함. X는 해당 서비스에 기능이 전혀 없다는 의미는 아닙니다. 2026년 12월 29일 기준 각 서비스의 공개 페이지와 소개 자료를 바탕으로 비교했습니다.
+※ <img src="docs/o.svg" width="11" alt="O">: 해당 기능 확인, △: 일부 기능 제공, X: 조사한 공개 자료에서 해당 기능을 확인하지 못함. X는 해당 서비스에 기능이 전혀 없다는 의미는 아닙니다. 2026년 12월 29일 기준 각 서비스의 공개 페이지와 소개 자료를 바탕으로 비교했습니다.
 
 <ul>
 <blockquote>
@@ -267,7 +267,7 @@ AI 추천 순위는 모두에게 같습니다. 내 출퇴근길을 넣으면 답
 | 아직 정하지 못함 | 첫 화면의 "월요일 아침 알림 받기"나 결과의 "내 길 저장·알림"으로 월요일 캘린더 알림을 넣음 | `src/alarm.js`, `main.js`의 `bell`, `#save` |
 | 며칠 뒤 다시 열었을 때 | 첫 화면의 "지난번 내 답"이 저장한 뒤 바뀐 추천 순위와 기름값을 보여 줌. 처음 온 사람은 지난주 순위로 계산한 예시 두 개를 봄 | `src/last.js` |
 
-**다시 열 이유:** 순위는 매주 바뀌고, 첫 화면에 이번 주에 바뀐 순위가 나옵니다. "내 길 저장·알림"을 누르면 다음에 열 때 바뀐 순위를 알려 주고, 월요일 아침 알림을 캘린더에 넣을 수 있습니다. "결과 저장"을 누른 결과는 최근 10개까지 그 브라우저에만 남습니다.
+**사용자가 다시 앱을 확인하는 시점:** 순위가 새로 나오는 매주 월요일입니다. 첫 화면에 이번 주에 바뀐 순위가 나옵니다. "내 길 저장·알림"을 누르면 다음에 열 때 바뀐 순위를 알려 주고, 월요일 아침 알림을 캘린더에 넣을 수 있습니다. "결과 저장"을 누른 결과는 최근 10개까지 그 브라우저에만 남습니다.
 
 </ul>
 
@@ -290,12 +290,13 @@ GenRank.com API v2 → scripts/build_data.py → cars.json → 화면의 순위�
 
 순위, 질문, AI 답은 코드에 적어 두지 않고 모두 API 응답에서 만듭니다. [scripts/build_data.py](scripts/build_data.py)가 [fetch_genrank.py](scripts/fetch_genrank.py)의 `get()`으로 받아 `app/frontend/src/data/cars.json`을 만들고, 첫 HTML(`src/render.js`의 `shell`)과 화면(`src/main.js`의 `import data`)이 이 파일을 읽습니다.
 
-| 부르는 경로 | 화면에서 쓰는 곳 (`cars.json`의 값) | 누르면 가는 GenRank.com 페이지 |
-|:--|:--|:--|
-| `GET /api/v2/categories/{key}/rankings` | 집에서 직장까지 왕복시켜 어디서 멈추는지 볼 전기차(`cars`), 유지비와 결론에서 견줄 승용차·SUV(`fuel`), 지난주 순위, 측정 주(`week`) | 차마다 [/e/현대-캐스퍼-일렉트릭](https://www.genrank.com/ko-kr/e/현대-캐스퍼-일렉트릭), 분류마다 [/c/products-vehicles-ev](https://www.genrank.com/ko-kr/c/products-vehicles-ev) |
-| `GET /api/v2/categories/{key}/questions` | "어떤 AI 추천 순위로 볼까요"의 질문 6개(`questions`) | 질문마다 [/q/electric-cars-long-distance-driving-ko](https://www.genrank.com/ko-kr/q/electric-cars-long-distance-driving-ko) |
-| `GET /api/v2/questions/results` | 질문마다 어느 AI가 어떤 차를 추천했나(`questions`) | 위와 같음 |
-| `GET /api/v2/questions/{slug}/results` | 최근 5주의 답으로 만든 이번 주와 지난주의 질문별 순위(`lists`), "겨울 거리를 알려 준 AI 답 0건"(`told`) | 위와 같음 |
+<table>
+<tr><th align="left" width="275">부르는 경로</th><th align="left" width="215">화면에서 쓰는 곳<br>(<code>cars.json</code>의 값)</th><th align="left" width="95">누르면 가는<br>페이지</th><th align="left" width="230">링크 예시</th></tr>
+<tr><td><code>GET /api/v2/categories/{key}/rankings</code></td><td>집에서 직장까지 왕복시켜 어디서 멈추는지 볼 전기차(<code>cars</code>), 유지비와 결론에서 견줄 승용차·SUV(<code>fuel</code>), 지난주 순위, 측정 주(<code>week</code>)</td><td>차 <code>/e/</code><br>분류 <code>/c/</code></td><td><a href="https://www.genrank.com/ko-kr/e/현대-캐스퍼-일렉트릭">현대 캐스퍼 일렉트릭</a><br><a href="https://www.genrank.com/ko-kr/e/기아-ev3">기아 EV3</a><br><a href="https://www.genrank.com/ko-kr/c/products-vehicles-ev">전기차 순위</a><br><a href="https://www.genrank.com/ko-kr/c/products-vehicles-cars">승용차 순위</a><br><a href="https://www.genrank.com/ko-kr/c/products-vehicles-suvs">SUV 순위</a></td></tr>
+<tr><td><code>GET /api/v2/categories/{key}/questions</code></td><td>"어떤 AI 추천 순위로 볼까요"의 질문 6개(<code>questions</code>)</td><td>질문 <code>/q/</code></td><td><a href="https://www.genrank.com/ko-kr/q/electric-cars-long-distance-driving-ko">"장거리 주행에 좋은 전기차는?"</a><br><a href="https://www.genrank.com/ko-kr/q/electric-cars-offer-value-money-ko">"가성비 좋은 전기차는?"</a></td></tr>
+<tr><td><code>GET /api/v2/questions/results</code></td><td>질문마다 어느 AI가 어떤 차를 추천했나(<code>questions</code>)</td><td>질문 <code>/q/</code></td><td><a href="https://www.genrank.com/ko-kr/q/vehicles-ev-best-general">"요즘 살 만한 전기차 추천해 줘"</a></td></tr>
+<tr><td><code>GET /api/v2/questions/{slug}/results</code></td><td>최근 5주의 답으로 만든 이번 주와 지난주의 질문별 순위(<code>lists</code>), "겨울 거리를 알려 준 AI 답 0건"(<code>told</code>)</td><td>질문 <code>/q/</code></td><td><a href="https://www.genrank.com/ko-kr/q/vehicles-ev-best-general-4">"도심용 소형 전기차 추천해 줘"</a></td></tr>
+</table>
 
 <details>
 <summary>API를 부르는 코드</summary>
@@ -309,7 +310,7 @@ req = urllib.request.Request(url, headers={"Authorization": "Bearer " + env("gen
 
 </details>
 
-키 받는 곳과 실행 명령은 [실행 방법](#53-실행-방법)에 있습니다.
+키 받는 곳과 실행 명령은 [실행 방법](#51-실행-방법)에 있습니다.
 
 </ul>
 
@@ -358,13 +359,13 @@ GenRank.com 순위만으로는 내 길에서 어떤지 알 수 없어, 아래 AP
 
 **갱신 이력** (한국 시각, 2026-12-29까지)
 
-| 날짜 | 갱신 내용<img width="498" height="1"> | 커밋 |
-|:--|:--|:--|
-| 12월 28일 08:48 | GenRank.com 추천 순위: **측정 주 12-20 → 12-27** (모델 Y 5→4위, 돌핀 4→5위)<br>휘발유 평균 가격(오피넷): 1,806.09원 → **1,805.87원** | [c99cd81](https://github.com/steve-yskim/genrank-2027/commit/c99cd81) |
-| [12월 28일 15:40](https://github.com/steve-yskim/genrank-2027/actions/runs/52240710487) | GenRank.com 추천 순위: 새로 받음(측정 주 12-27 그대로)<br>휘발유 평균 가격(오피넷): 1,805.73원 → **1,805.46원** | [c7d93f1](https://github.com/steve-yskim/genrank-2027/commit/c7d93f1) |
-| [12월 28일 22:17](https://github.com/steve-yskim/genrank-2027/actions/runs/52302289238) | GenRank.com 추천 순위: 새로 받음(측정 주 12-27 그대로)<br>휘발유 평균 가격(오피넷): 1,805.46원 → **1,805.22원** | [af7d6cd](https://github.com/steve-yskim/genrank-2027/commit/af7d6cd) |
+| 날짜 | 갱신 항목<img width="130" height="1"> | 갱신 내용<img width="336" height="1"> | 커밋 |
+|:--|:--|:--|:--|
+| 12월 28일 08:48 | GenRank.com 추천 순위 | **측정 주 12-20 → 12-27**<br>(모델 Y 5→4위, 돌핀 4→5위) | [c99cd81](https://github.com/steve-yskim/genrank-2027/commit/c99cd81) |
+| [12월 28일 15:40](https://github.com/steve-yskim/genrank-2027/actions/runs/52240710487) | 휘발유 평균 가격(오피넷) | 1,805.73원 → **1,805.46원** | [c7d93f1](https://github.com/steve-yskim/genrank-2027/commit/c7d93f1) |
+| [12월 28일 22:17](https://github.com/steve-yskim/genrank-2027/actions/runs/52302289238) | 휘발유 평균 가격(오피넷) | 1,805.46원 → **1,805.22원** | [af7d6cd](https://github.com/steve-yskim/genrank-2027/commit/af7d6cd) |
 
-08:48은 같은 스크립트를 직접 돌렸고, 뒤의 두 번은 깃허브에서 저절로 돌아 `github-actions[bot]`이 커밋했습니다. 예약이 정한 시각보다 늦게 돌 때가 있어 월요일에 세 번 예약하고, 아예 돌지 않을 때를 위한 타이머도 따로 두었습니다([설정](#54-자료-새로-받기와-배포)). 지금까지의 실행은 [깃허브 실행 기록](https://github.com/steve-yskim/genrank-2027/actions/workflows/weekly.yml)에서 볼 수 있습니다.
+08:48은 같은 스크립트를 직접 돌렸고, 뒤의 두 번은 깃허브에서 저절로 돌아 `github-actions[bot]`이 커밋했습니다. 예약이 정한 시각보다 늦게 돌 때가 있어 월요일에 세 번 예약하고, 아예 돌지 않을 때를 위한 타이머도 따로 두었습니다([설정](#53-자료-새로-받기와-배포)). 지금까지의 실행은 [깃허브 실행 기록](https://github.com/steve-yskim/genrank-2027/actions/workflows/weekly.yml)에서 볼 수 있습니다.
 
 </ul>
 
@@ -481,57 +482,7 @@ GenRank.com 순위만으로는 내 길에서 어떤지 알 수 없어, 아래 AP
 
 ## 5. 앱 실행 방법
 
-### 5.1 어디서 확인하나
-
-<ul>
-
-| 무엇 | 화면과 코드 |
-|:--|:--|
-| 데이터 옆의 GenRank.com 링크 | 첫 화면의 "AI 1위"와 왕복 목록은 차마다, 유지비와 결론 표는 순위마다, 질문은 질문마다 링크가 있습니다. [render.js](app/frontend/src/render.js)의 `ranked`, `link`, `lane`, `source`, [main.js](app/frontend/src/main.js)의 `rankUrl` |
-| 측정 주와 매주 자동 갱신 | 순위 옆에 "측정 주". [weekly.yml](.github/workflows/weekly.yml)이 월요일 06:17에 새 응답을 받아 검사하고 올립니다. 받은 응답은 `data/raw/`에 두고 다시 씁니다. [갱신 이력](#43-자동-갱신과-갱신-이력) |
-| 차, 분류, 질문마다 따로 열리는 주소 | 분류 3개 [/c/ev/](https://genrank-2027.vercel.app/c/ev/), [/c/cars/](https://genrank-2027.vercel.app/c/cars/), [/c/suvs/](https://genrank-2027.vercel.app/c/suvs/)(순위 옆에 왕복 거리별 총비용), 차 25대 [/car/casper-electric/](https://genrank-2027.vercel.app/car/casper-electric/), 질문 6개 [/q/electric-cars-long-distance-driving-ko/](https://genrank-2027.vercel.app/q/electric-cars-long-distance-driving-ko/). 제목, 설명, 공유 그림이 저마다 다릅니다([예](#45-주소마다-다른-제목과-공유-그림)). [pages.mjs](app/frontend/pages.mjs)의 `page()`, [sitemap.xml](https://genrank-2027.vercel.app/sitemap.xml) |
-| 빈 결과, 느림, 오류를 화면에서 알림 | **빈 결과:** "찾는 곳이 없습니다. 동네나 역 이름으로 넣어 보세요.", "10대 모두 충전 없이는 못 돌아옵니다"(대수는 길마다 다름). **느림:** "4초가 넘었습니다. 연결이 느린 것 같아요." **오류:** "길을 읽지 못했습니다. 출발을 다시 눌러 주세요." 글은 [messages.js](app/frontend/src/messages.js)의 `MSG`에 있고, 느림과 오류는 `tellSlow()`와 `call()`이 알립니다. [상황 열 가지와 화면 그림](#46-결과가-비거나-늦거나-실패할-때) |
-| 결과를 보고 이어서 할 일, 다시 열 이유 | [결과를 본 다음](#33-결과를-본-다음)의 표 |
-| 함께 엮은 데이터 | 전기차 인증 주행거리, 표시연비, 열차 시간, 기름값, 길찾기, 대중교통, 최저 기온 |
-
-<details>
-<summary>첫 HTML에 들어 있는 링크</summary>
-
-순위 옆 링크는 첫 HTML에 이렇게 들어 있습니다(주소의 한글을 풀고 title은 뺌).
-
-```html
-<a href="https://www.genrank.com/ko-kr/e/현대-캐스퍼-일렉트릭">AI 1위</a>
-<a href="https://www.genrank.com/ko-kr/e/현대-더-뉴-아이오닉6-롱레인지">질문 1·5·8위 등, GenRank</a>
-<a href="https://www.genrank.com/ko-kr/c/products-vehicles-ev">전기차</a>, 측정 주 2026-12-27
-```
-
-</details>
-
-</ul>
-
-### 5.2 구조
-
-<ul>
-
-화면이 부르는 앱 서버의 경로는 일곱 개이고 모두 `POST`입니다([app/frontend/api/](app/frontend/api/)): `/api/search` 장소, `/api/commute` 길, `/api/rush` 출퇴근 시간대, `/api/train` 열차, `/api/chargers` 충전소, `/api/regions` 지나는 지역, `/api/weather` 최저 기온. `GET /api/refresh`는 Vercel 타이머만 부르며, 월요일 아침 순위 갱신을 켭니다.
-
-- `app/frontend/src/logic.js` 멈추는 자리와 비용 계산. `app/frontend/test/`에서 계산과 오류 안내를 검사
-
-- `app/frontend/public/fonts` GenRank.com 이름에 쓰는 글꼴 Newsreader(SIL OFL 1.1, 열 글자만 담음)와 라이선스
-
-- `app/frontend/src/messages.js` 비거나, 늦거나, 실패했을 때의 글과 그 글을 띄우는 함수
-
-- `app/frontend/src/phone.css` 휴대폰 규칙, `app/frontend/src/style.css` 나머지 화면
-
-- `app/frontend/src/render.js` 첫 HTML에 넣는 글, `app/frontend/src/main.js` 화면 동작
-
-- `app/frontend/pages.mjs` 차마다(`/car/…/`), 분류마다(`/c/…/`), 질문마다(`/q/…/`) 페이지와 `sitemap.xml`을 만듭니다. `npm run dev`와 `npm run build` 앞에 저절로 돕니다
-
-- `app/frontend/api/` 키를 쓰는 서버 함수. 개발 서버가 같은 파일을 실행합니다
-
-</ul>
-
-### 5.3 실행 방법
+### 5.1 실행 방법
 
 <ul>
 
@@ -570,7 +521,29 @@ pip install pillow && python scripts/build_og.py   # 공유 그림
 
 </ul>
 
-### 5.4 자료 새로 받기와 배포
+### 5.2 구조
+
+<ul>
+
+화면이 부르는 앱 서버의 경로는 일곱 개이고 모두 `POST`입니다([app/frontend/api/](app/frontend/api/)): `/api/search` 장소, `/api/commute` 길, `/api/rush` 출퇴근 시간대, `/api/train` 열차, `/api/chargers` 충전소, `/api/regions` 지나는 지역, `/api/weather` 최저 기온. `GET /api/refresh`는 Vercel 타이머만 부르며, 월요일 아침 순위 갱신을 켭니다.
+
+- `app/frontend/src/logic.js` 멈추는 자리와 비용 계산. `app/frontend/test/`에서 계산과 오류 안내를 검사
+
+- `app/frontend/public/fonts` GenRank.com 이름에 쓰는 글꼴 Newsreader(SIL OFL 1.1, 열 글자만 담음)와 라이선스
+
+- `app/frontend/src/messages.js` 비거나, 늦거나, 실패했을 때의 글과 그 글을 띄우는 함수
+
+- `app/frontend/src/phone.css` 휴대폰 규칙, `app/frontend/src/style.css` 나머지 화면
+
+- `app/frontend/src/render.js` 첫 HTML에 넣는 글, `app/frontend/src/main.js` 화면 동작
+
+- `app/frontend/pages.mjs` 차마다(`/car/…/`), 분류마다(`/c/…/`), 질문마다(`/q/…/`) 페이지와 `sitemap.xml`을 만듭니다. `npm run dev`와 `npm run build` 앞에 저절로 돕니다
+
+- `app/frontend/api/` 키를 쓰는 서버 함수. 개발 서버가 같은 파일을 실행합니다
+
+</ul>
+
+### 5.3 자료 새로 받기와 배포
 
 <ul>
 
@@ -581,5 +554,33 @@ pip install pillow && python scripts/build_og.py   # 공유 그림
 Vercel에서 루트를 `app/frontend`로 두고 환경 변수 `KAKAO_REST_KEY`, `DATA_GO_KR_KEY`를 넣습니다. 주소를 따로 쓰면 `SITE_URL`에 적습니다. 검색용 주소와 공유 그림 주소에 쓰입니다.
 
 질문별 순위는 질문의 AI 답에 GenRank 방법론의 점수 식을 적용한 값입니다. 질문 6개를 더하면 종합 순위 앞 30개의 점수와 같은지 만들 때마다 확인합니다.
+
+</ul>
+
+### 5.4 기능별 코드 위치 참고
+
+<ul>
+
+| 무엇 | 화면과 코드 |
+|:--|:--|
+| 데이터 옆의 GenRank.com 링크 | 첫 화면의 "AI 1위"와 왕복 목록은 차마다, 유지비와 결론 표는 순위마다, 질문은 질문마다 링크가 있습니다. [render.js](app/frontend/src/render.js)의 `ranked`, `link`, `lane`, `source`, [main.js](app/frontend/src/main.js)의 `rankUrl` |
+| 측정 주와 매주 자동 갱신 | 순위 옆에 "측정 주". [weekly.yml](.github/workflows/weekly.yml)이 월요일 06:17에 새 응답을 받아 검사하고 올립니다. 받은 응답은 `data/raw/`에 두고 다시 씁니다. [갱신 이력](#43-자동-갱신과-갱신-이력) |
+| 차, 분류, 질문마다 따로 열리는 주소 | 분류 3개 [/c/ev/](https://genrank-2027.vercel.app/c/ev/), [/c/cars/](https://genrank-2027.vercel.app/c/cars/), [/c/suvs/](https://genrank-2027.vercel.app/c/suvs/)(순위 옆에 왕복 거리별 총비용), 차 25대 [/car/casper-electric/](https://genrank-2027.vercel.app/car/casper-electric/), 질문 6개 [/q/electric-cars-long-distance-driving-ko/](https://genrank-2027.vercel.app/q/electric-cars-long-distance-driving-ko/). 제목, 설명, 공유 그림이 저마다 다릅니다([예](#45-주소마다-다른-제목과-공유-그림)). [pages.mjs](app/frontend/pages.mjs)의 `page()`, [sitemap.xml](https://genrank-2027.vercel.app/sitemap.xml) |
+| 빈 결과, 느림, 오류를 화면에서 알림 | **빈 결과:** "찾는 곳이 없습니다. 동네나 역 이름으로 넣어 보세요.", "10대 모두 충전 없이는 못 돌아옵니다"(대수는 길마다 다름). **느림:** "4초가 넘었습니다. 연결이 느린 것 같아요." **오류:** "길을 읽지 못했습니다. 출발을 다시 눌러 주세요." 글은 [messages.js](app/frontend/src/messages.js)의 `MSG`에 있고, 느림과 오류는 `tellSlow()`와 `call()`이 알립니다. [상황 열 가지와 화면 그림](#46-결과가-비거나-늦거나-실패할-때) |
+| 결과를 본 다음 할 일 | [결과를 본 다음](#33-결과를-본-다음)의 표 |
+| 함께 엮은 데이터 | 전기차 인증 주행거리, 표시연비, 열차 시간, 기름값, 길찾기, 대중교통, 최저 기온 |
+
+<details>
+<summary>첫 HTML에 들어 있는 링크</summary>
+
+순위 옆 링크는 첫 HTML에 이렇게 들어 있습니다(주소의 한글을 풀고 title은 뺌).
+
+```html
+<a href="https://www.genrank.com/ko-kr/e/현대-캐스퍼-일렉트릭">AI 1위</a>
+<a href="https://www.genrank.com/ko-kr/e/현대-더-뉴-아이오닉6-롱레인지">질문 1·5·8위 등, GenRank</a>
+<a href="https://www.genrank.com/ko-kr/c/products-vehicles-ev">전기차</a>, 측정 주 2026-12-27
+```
+
+</details>
 
 </ul>
