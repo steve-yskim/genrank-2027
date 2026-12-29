@@ -27,3 +27,10 @@ export function since(p, d) {
   out.push(gas ? `기름값 <b>${Math.abs(gas)}원 ${gas > 0 ? '오름' : '내림'}</b>` : '기름값 그대로')
   return `그 뒤 ${out.join(', ')}`
 }
+export const dayOf = p => p.sample ? `예시, ${p.week} 순위` : new Date(p.at).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' })
+export const TWO = '<svg class="arrow2" viewBox="0 0 18 8" role="img" aria-label="왕복"><path d="M0 4 5.500 .5v2.700h7V.5L18 4l-5.500 3.500V4.800h-7v2.700z"/></svg>' // 출퇴근은 오가는 길이라 양쪽 화살표
+// 첫 화면의 "지난번 내 답" 칸. 첫 HTML에는 예시가 들어가고(vite.config.js), 저장한 것이 있으면 main.js가 그것으로 바꾼다
+export function lastHtml(p, d) {
+  const s = since(p, d)
+  return `<div><div><h2>지난번 내 답 <small>${p.sample ? '예시, 결과를 저장하면 이렇게 보입니다' : dayOf(p)}</small></h2><p><span>${esc(p.home.name)} ${TWO}${esc(p.work.name)}</span><b>${esc(p.head)}</b></p>${s ? `<p class="then">${s}</p>` : ''}</div><button type="button">${p.week === d.week ? '다시 보기' : '이번 주 값으로 다시 계산'}</button><p class="mon"><span>새 순위는 매주 월요일</span> <button type="button" id="bell">월요일 아침 알림 받기</button></p></div>`
+}

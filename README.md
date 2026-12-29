@@ -25,7 +25,7 @@ GenRank.com API v2 → scripts/build_data.py → cars.json → 화면의 순위�
 
 | 부르는 경로 | 화면에서 쓰는 곳 (`cars.json`의 값) | 누르면 가는 GenRank.com 페이지 |
 |---|---|---|
-| `GET /api/v2/categories/{key}/rankings` | 지도에서 달리는 전기차와 순위(`cars`), 유지비와 결론에서 견줄 승용차·SUV(`fuel`), 지난주 순위, 측정 주(`week`) | 차마다 [/e/현대-캐스퍼-일렉트릭](https://www.genrank.com/ko-kr/e/현대-캐스퍼-일렉트릭), 분류마다 [/c/products-vehicles-ev](https://www.genrank.com/ko-kr/c/products-vehicles-ev) |
+| `GET /api/v2/categories/{key}/rankings` | 집에서 직장까지 왕복시켜 어디서 멈추는지 볼 전기차(`cars`), 유지비와 결론에서 견줄 승용차·SUV(`fuel`), 지난주 순위, 측정 주(`week`) | 차마다 [/e/현대-캐스퍼-일렉트릭](https://www.genrank.com/ko-kr/e/현대-캐스퍼-일렉트릭), 분류마다 [/c/products-vehicles-ev](https://www.genrank.com/ko-kr/c/products-vehicles-ev) |
 | `GET /api/v2/categories/{key}/questions` | "어떤 AI 추천 순위로 볼까요"의 질문 6개(`questions`) | 질문마다 [/q/electric-cars-long-distance-driving-ko](https://www.genrank.com/ko-kr/q/electric-cars-long-distance-driving-ko) |
 | `GET /api/v2/questions/results` | 질문마다 어느 AI가 어떤 차를 추천했나(`questions`) | 위와 같음 |
 | `GET /api/v2/questions/{slug}/results` | 최근 5주의 답으로 만든 이번 주와 지난주의 질문별 순위(`lists`), "겨울 거리를 알려 준 AI 답 0건"(`told`) | 위와 같음 |
@@ -50,16 +50,14 @@ npm test
 
 키 받는 곳과 키 없이 실행하는 방법은 [실행 방법](#실행-방법)에 있습니다.
 
-화면이 부르는 앱 서버의 경로는 일곱 개이고 모두 `POST`입니다([app/frontend/api/](app/frontend/api/)): `/api/search` 장소, `/api/commute` 길, `/api/rush` 출퇴근 시간대, `/api/train` 열차, `/api/chargers` 충전소, `/api/regions` 지나는 지역, `/api/weather` 최저 기온. `GET /api/refresh`는 Vercel 타이머만 부르며, 월요일 아침 순위 갱신을 켭니다.
-
 ## 어디서 확인하나
 
 | 무엇 | 화면과 코드 |
 |---|---|
 | 데이터 옆의 GenRank.com 링크 | 첫 화면의 "AI 1위"와 왕복 목록은 차마다, 유지비와 결론 표는 순위마다, 질문은 질문마다 링크가 있습니다. [render.js](app/frontend/src/render.js)의 `ranked`, `link`, `lane`, `source`, [main.js](app/frontend/src/main.js)의 `rankUrl` |
-| 측정 주와 매주 자동 갱신 | 순위 옆에 "측정 주". [weekly.yml](.github/workflows/weekly.yml)이 월요일 06:17에 새 응답을 받아 검사하고 올립니다. 받은 응답은 `data/raw/`에 두고 다시 씁니다 |
-| 차, 분류, 질문마다 따로 열리는 주소 | 분류 3개 [/c/ev/](https://genrank-2027.vercel.app/c/ev/), [/c/cars/](https://genrank-2027.vercel.app/c/cars/), [/c/suvs/](https://genrank-2027.vercel.app/c/suvs/)(순위 옆에 왕복 거리별 총비용), 차 25대 [/car/casper-electric/](https://genrank-2027.vercel.app/car/casper-electric/), 질문 6개 [/q/electric-cars-long-distance-driving-ko/](https://genrank-2027.vercel.app/q/electric-cars-long-distance-driving-ko/). 제목, 설명, 공유 그림이 저마다 다릅니다. [pages.mjs](app/frontend/pages.mjs)의 `page()`, [sitemap.xml](https://genrank-2027.vercel.app/sitemap.xml) |
-| 느림, 끊김, 빈 결과 안내 | [messages.js](app/frontend/src/messages.js)의 `call()`, `tellSlow()`, `rest()`가 화면에 띄우고 [messages.test.js](app/frontend/test/messages.test.js)가 검사합니다. [글과 화면](#결과가-비거나-늦거나-실패할-때) |
+| 측정 주와 매주 자동 갱신 | 순위 옆에 "측정 주". [weekly.yml](.github/workflows/weekly.yml)이 월요일 06:17에 새 응답을 받아 검사하고 올립니다. 받은 응답은 `data/raw/`에 두고 다시 씁니다. [아래 기록](#자동-갱신이-남긴-기록) |
+| 차, 분류, 질문마다 따로 열리는 주소 | 분류 3개 [/c/ev/](https://genrank-2027.vercel.app/c/ev/), [/c/cars/](https://genrank-2027.vercel.app/c/cars/), [/c/suvs/](https://genrank-2027.vercel.app/c/suvs/)(순위 옆에 왕복 거리별 총비용), 차 25대 [/car/casper-electric/](https://genrank-2027.vercel.app/car/casper-electric/), 질문 6개 [/q/electric-cars-long-distance-driving-ko/](https://genrank-2027.vercel.app/q/electric-cars-long-distance-driving-ko/). 제목, 설명, 공유 그림이 저마다 다릅니다([아래 예](#주소마다-다른-제목과-공유-그림)). [pages.mjs](app/frontend/pages.mjs)의 `page()`, [sitemap.xml](https://genrank-2027.vercel.app/sitemap.xml) |
+| 빈 결과, 느림, 오류를 화면에서 알림 | **빈 결과:** "찾는 곳이 없습니다. 동네나 역 이름으로 넣어 보세요.", "10대 모두 충전 없이는 못 돌아옵니다"(대수는 길마다 다름). **느림:** "4초가 넘었습니다. 연결이 느린 것 같아요." **오류:** "길을 읽지 못했습니다. 출발을 다시 눌러 주세요." 글은 [messages.js](app/frontend/src/messages.js)의 `MSG`에 있고, 느림과 오류는 `tellSlow()`와 `call()`이 알립니다. [상황 열 가지와 화면 그림](#결과가-비거나-늦거나-실패할-때) |
 | 결과를 보고 이어서 할 일, 다시 열 이유 | [아래 표](#결과를-본-다음) |
 | 함께 엮은 데이터 | 전기차 인증 주행거리, 표시연비, 열차 시간, 기름값, 길찾기, 대중교통, 최저 기온 |
 
@@ -71,6 +69,26 @@ npm test
 <a href="https://www.genrank.com/ko-kr/c/products-vehicles-ev">전기차</a>, 측정 주 2026-12-27
 ```
 
+## 휴대폰 화면
+
+<img src="docs/phone.png" width="320" alt="휴대폰 첫 화면(390×844): 집·직장 칸, 결과 보기, 지난번 내 답 예시, 접어 둔 '이렇게 써보세요'">
+
+출퇴근길을 다루는 앱이라 고속도로 표지판에서 색을 가져왔습니다. 초록은 돌아오는 차와 권하는 답, 빨강은 멈춘 차에만 써서 글을 읽기 전에도 구분됩니다. 결과는 표보다 먼저, 차가 길을 달리다 멈추는 그림으로 답하고 세부 숫자는 누르면 펼칩니다. 폭 700px 이하에서는 한 줄로 세웁니다. 글꼴은 Pretendard, 입력 글자는 16px, 칸 높이는 44px입니다. 규칙은 [phone.css](app/frontend/src/phone.css) 한 파일에 있습니다.
+
+390×844의 첫 화면에서 위에서 아래로 이 순서입니다. 집을 보러 간 자리에서 한 손으로 넣도록, 답을 얻는 데 필요한 것부터 놓았습니다.
+
+| 위에서 | 보이는 것 | 글자와 색 |
+|---|---|---|
+| 69~128px | 제목 "GenRank.com AI 추천 1위 차량, 내 출근길에서도 1위일까?" | 25px, 굵기 800, 먹색 `#1a1f1c` |
+| 192~236px | 집 칸과 직장 칸, 나란히 | 16px, 굵기 600, 먹색 테두리 |
+| 247~297px | "결과 보기" | 19px, 굵기 700, 흰 글자에 초록 `#16803f`. 색을 채운 단추는 이것 하나 |
+| 328~483px | "지난번 내 답"과 "이번 주 값으로 다시 계산" | 14~16px, 바뀐 순위와 기름값만 굵게 |
+| 494~538px | "월요일 아침 알림 받기" | 14px, 밑줄 |
+| 559~607px | "이렇게 써보세요", 출근길 예시 9곳 | 17px, 접어 둠 |
+| 621px부터 | 찾은 사실 네 가지, 누르면 펼침 | 17px, 어두운 바탕 `#1f2623`에 흰 글자 |
+
+320×568부터 430×932까지 일곱 크기에서 옆으로 넘침은 0px이고, 어느 크기에서나 "결과 보기"까지 내리지 않고 보입니다. 결과 화면에서는 자주 쓰는 단추 셋이 엄지가 닿는 맨 아래에 붙습니다(390×844에서 792~836px). 크롬에서 크기를 맞춰 잰 값이며, 기록은 [docs/phone.md](docs/phone.md)에 있습니다.
+
 ## 결과를 본 다음
 
 차는 하루에 정하지 않습니다. 이사 갈 집을 보러 다니고, 가족과 의논하고, 그 사이 순위도 매주 바뀝니다. 그래서 결론 다음에 할 일을 같은 화면에서 이어서 합니다.
@@ -81,22 +99,27 @@ npm test
 | 대중교통이나 기차가 나음 | 시간을 눌러 요일별 예상 시간과 타는 구간을 봄 | `main.js`의 `#calc` |
 | 이사 갈 집이 여러 곳 | "결과 저장"으로 집마다 남기고 "지난 결과"에서 견줌 | `main.js`의 `#keep` |
 | 가족과 의논 | "그림 복사", "표 복사"로 결론을 메신저나 표 계산 프로그램에 붙여 넣음 | `src/copy.js` |
-| 아직 정하지 못함 | "내 길 저장·알림"이 월요일 캘린더 알림을 넣고, 다시 열면 저장한 뒤 바뀐 순위를 보여 줌 | `src/alarm.js`, `main.js`의 `#i-news` |
+| 아직 정하지 못함 | 첫 화면의 "월요일 아침 알림 받기"나 결과의 "내 길 저장·알림"으로 월요일 캘린더 알림을 넣음 | `src/alarm.js`, `main.js`의 `bell`, `#save` |
 | 며칠 뒤 다시 열었을 때 | 첫 화면의 "지난번 내 답"이 저장한 뒤 바뀐 추천 순위와 기름값을 보여 줌. 처음 온 사람은 지난주 순위로 계산한 예시 두 개를 봄 | `src/last.js` |
 
-## 휴대폰 화면
+### 주소마다 다른 제목과 공유 그림
 
-<img src="docs/phone.png" width="320" alt="휴대폰 첫 화면(390×844): 집·직장 칸, 결과 보기, 지난번 내 답 예시, 접어 둔 '이렇게 써보세요'">
+모두 34쪽이고, 값은 `cars.json`에서 만들어 순위나 인증 거리가 바뀌면 함께 바뀝니다. 배포된 HTML에서 옮겼습니다(2026-12-29).
 
-출퇴근길을 다루는 앱이라 고속도로 표지판에서 색을 가져왔습니다. 초록은 돌아오는 차와 권하는 답, 빨강은 멈춘 차에만 써서 글을 읽기 전에도 구분됩니다. 결과는 표보다 먼저, 차가 길을 달리다 멈추는 그림으로 답하고 세부 숫자는 누르면 펼칩니다. 폭 700px 이하에서는 한 줄로 세우고 집·직장 칸을 맨 위에 두어, 내리지 않아도 "결과 보기"가 보입니다. 자주 쓰는 단추 셋은 엄지가 닿는 맨 아래에 붙습니다. 글꼴은 Pretendard, 본문은 16px입니다. 규칙은 [phone.css](app/frontend/src/phone.css) 한 파일에 있습니다.
+| 주소 | `<title>` | `og:image` |
+|---|---|---|
+| [/car/ev4/](https://genrank-2027.vercel.app/car/ev4/) | EV4 겨울 주행거리 291~440km, 출퇴근 왕복 되나 | [og/ev4.png](https://genrank-2027.vercel.app/og/ev4.png) |
+| [/c/ev/](https://genrank-2027.vercel.app/c/ev/) | AI 추천 전기차, 출퇴근 거리별 총비용 | [og/c-ev.png](https://genrank-2027.vercel.app/og/c-ev.png) |
+| [/q/electric-cars-long-distance-driving-ko/](https://genrank-2027.vercel.app/q/electric-cars-long-distance-driving-ko/) | “장거리 주행에 좋은 전기차는?” AI 추천 차의 겨울 거리 | [og/electric-cars-long-distance-driving-ko.png](https://genrank-2027.vercel.app/og/electric-cars-long-distance-driving-ko.png) |
 
-| 화면 크기 | 옆으로 넘침 | 집·직장 칸 | "결과 보기" | 결과의 아래 단추 줄 |
-|---|---|---|---|---|
-| 320×568 | 0px | 205~249px | 260~310px | 516~560px |
-| 390×844 | 0px | 192~236px | 247~297px | 792~836px |
-| 430×932 | 0px | 192~236px | 247~297px | 880~924px |
+### 자동 갱신이 남긴 기록
 
-자리는 화면 맨 위에서 잰 값이고, 일곱 크기를 모두 잰 기록은 [docs/phone.md](docs/phone.md)에 있습니다.
+깃허브 예약이 실제로 돌아 `github-actions[bot]`이 올린 커밋입니다(한국 시각). 순위는 이미 새 측정 주(2026-12-27)여서 바뀐 값은 기름값뿐이었습니다. 정한 시각보다 늦게 돌 때가 있어 월요일에 세 번 예약해 둡니다.
+
+```
+12월 28일 15:40  c7d93f1  주간 순위 갱신  휘발유 1,805.73원 → 1,805.46원
+12월 28일 22:17  af7d6cd  주간 순위 갱신  휘발유 1,805.46원 → 1,805.22원
+```
 
 ## 찾은 사실
 
@@ -235,6 +258,8 @@ Vercel에서 루트를 `app/frontend`로 두고 환경 변수 `KAKAO_REST_KEY`, 
 전기차 주행거리 인증정보, 한국에너지공단 표시연비, TAGO 열차정보(공공데이터포털), 오피넷 평균 기름값, 카카오 장소 검색·길찾기(출퇴근 시간은 다가오는 월~금 8시·18시 출발 예상의 평균)·대중교통, Open-Meteo 최저 기온(CC BY 4.0). 카카오 결과는 저장하지 않습니다.
 
 ## 구조
+
+화면이 부르는 앱 서버의 경로는 일곱 개이고 모두 `POST`입니다([app/frontend/api/](app/frontend/api/)): `/api/search` 장소, `/api/commute` 길, `/api/rush` 출퇴근 시간대, `/api/train` 열차, `/api/chargers` 충전소, `/api/regions` 지나는 지역, `/api/weather` 최저 기온. `GET /api/refresh`는 Vercel 타이머만 부르며, 월요일 아침 순위 갱신을 켭니다.
 
 - `app/frontend/src/logic.js` 멈추는 자리와 비용 계산. `app/frontend/test/`에서 계산과 오류 안내를 검사
 - `app/frontend/public/fonts` GenRank.com 이름에 쓰는 글꼴 Newsreader(SIL OFL 1.1, 열 글자만 담음)와 라이선스

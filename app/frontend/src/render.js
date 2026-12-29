@@ -66,10 +66,10 @@ const five5 = v => Math.round(v / 5) * 5 // 막대 안의 거리는 5km 단위�
 // 1위 차를 추천한 AI 답 가운데 그 차의 겨울 거리를 km로 알려 준 답의 수. scripts/told.py가 매주 다시 센다
 const told = (d, c) => d.told?.key === c.key && d.told.pick >= 10 ? `<p class="say2 told">${ranked(c, `이 차를 추천한 AI 답 ${d.told.pick}건`)} 가운데 겨울에 몇 km 가는지 알려 준 답은 <em>${d.told.km}건</em>입니다.<small>GenRank.com 전기차 질문 ${d.questions.length}개, 측정 주 ${d.told.from}~${d.told.to.slice(5)}</small></p>` : ''
 const seasons = d => {
-  const five = d.cars.slice(0, 5), max = Math.max(...five.map(c => c.warm[1])), cut = c => Math.round((1 - c.cold[1] / c.warm[1]) * 100), top = five[0], cuts = five.map(cut), at = 300
-  return ['전기차 차종이 동일하더라도 계절에 따라 주행 가능 거리가 달라집니다', `겨울에 ${Math.min(...cuts)}~${Math.max(...cuts)}% 줄어듦`, `${top.warm[1] >= at && top.cold[1] < at ? `<p class="say2">왕복 ${at}km면 ${esc(top.name)}${topic(top.name)} 여름에 돌아와도 겨울에는 멈춥니다.</p>` : ''}${told(d, top)}<p class="cap">한 번 충전으로 가는 거리(<i class="k2"></i>겨울 -7도 <i class="k1"></i>여름 25도)</p>
+  const five = d.cars.slice(0, 5), max = Math.max(...five.map(c => c.warm[1])), cut = c => Math.round((1 - c.cold[1] / c.warm[1]) * 100), top = five[0], cuts = five.map(cut), at = 300, less = `겨울에 ${Math.min(...cuts)}~${Math.max(...cuts)}% 줄어듦`
+  return ['전기차 차종이 동일하더라도 계절에 따라 주행 가능 거리가 달라집니다', told(d, top) ? `1위 차를 추천한 AI 답 ${d.told.pick}건 중 겨울 거리를 알려 준 답 ${d.told.km}건` : less, `${top.warm[1] >= at && top.cold[1] < at ? `<p class="say2">왕복 ${at}km면 ${esc(top.name)}${topic(top.name)} 여름에 돌아와도 겨울에는 멈춥니다.</p>` : ''}${told(d, top)}<p class="cap">한 번 충전으로 가는 거리(<i class="k2"></i>겨울 -7도 <i class="k1"></i>여름 25도)</p>
     ${five.map(c => `<div class="cmp two"><b>${link(c)}<small>${ranked(c, `AI ${rankText(c, d.gaps)}`)}</small></b><div class="way2 far2"><i style="--at:${Math.round(c.warm[1] / max * 1000) / 10}%"><em>${five5(c.warm[1])}km</em></i><i style="--at:${Math.round(c.cold[1] / max * 1000) / 10}%"><em>${five5(c.cold[1])}km</em></i></div></div>`).join('')}
-    <p>AI 추천 상위 ${five.length}대의 인증 거리, 가장 멀리 가는 트림 기준, 5km 단위. <button type="button" id="cold-b" aria-haspopup="dialog">참고 순위 보기</button></p>`]
+    <p>AI 추천 상위 ${five.length}대의 인증 거리(${less}), 가장 멀리 가는 트림 기준, 5km 단위. <button type="button" id="cold-b" aria-haspopup="dialog">참고 순위 보기</button></p>`]
 }
 // 4. 싼 차를 권하지 않고, 더 내는 돈(기회비용)과 그 대가로 더 가는 겨울 거리를 나란히 보인다. 상위 다섯 대의 총비용을 종합 1위 차와 견줘 출근일로 나눈다. 결론 탭의 기본값과 같은 식이다
 // 길은 첫 화면 예시인 서울 강동구 천호동 ↔ 홍천군청, 거리와 통행료는 2026-12-27 길찾기 값

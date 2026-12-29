@@ -3,6 +3,7 @@ import { defineConfig, loadEnv } from 'vite'
 import { SITE } from './site.mjs'
 import { brand } from './src/brand.js'
 import { calendar } from './src/alarm.js'
+import { lastHtml, SAMPLES } from './src/last.js'
 import { esc, shell } from './src/render.js'
 
 // 개발할 때 api/ 함수를 그대로 실행한다. 배포한 곳에서는 같은 파일이 서버 함수로 돈다.
@@ -27,7 +28,7 @@ const api = () => ({
 const first = () => ({
   name: 'first-html',
   transformIndexHtml: html => {
-    const data = JSON.parse(readFileSync(new URL('./src/data/cars.json', import.meta.url), 'utf8')), parts = { ...shell(data), google: esc(calendar(SITE, data.built).google) }
+    const data = JSON.parse(readFileSync(new URL('./src/data/cars.json', import.meta.url), 'utf8')), parts = { ...shell(data), last: lastHtml(SAMPLES[0], data), google: esc(calendar(SITE, data.built).google) }
     return brand(html.replace(/<!--(\w+)-->/g, (m, k) => ({ ...parts, site: SITE })[k] ?? m))
   },
 })

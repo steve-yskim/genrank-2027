@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { SAMPLES, seen, since } from '../src/last.js'
+import { lastHtml, SAMPLES, seen, since } from '../src/last.js'
 const d = JSON.parse(readFileSync(new URL('../src/data/cars.json', import.meta.url), 'utf8')), car = d.cars[0], gas = Math.round(d.price.gas)
 const p = (s, week = '2000-01-02') => ({ week, seen: { ...seen(car, d), ...s } }), text = h => h.replace(/<[^>]+>/g, '')
 
@@ -22,4 +22,8 @@ test('저장소의 글을 그대로 화면에 넣지 않는다', () => { assert.
 test('처음 온 사람에게 보이는 두 개는 예시로 표시되고, 그 주 뒤로 바뀐 것을 말한다', () => {
   assert.equal(SAMPLES.length, 2)
   for (const s of SAMPLES) { assert.ok(s.sample && s.week < d.week && s.head); assert.match(text(since(s, d)), /그 뒤 .+, 기름값/) }
+})
+test('첫 화면 칸에는 결론, 바뀐 순위, 월요일 알림 단추가 함께 나온다', () => {
+  const h = lastHtml(SAMPLES[0], d)
+  assert.ok(h.includes(SAMPLES[0].head)); assert.match(h, /그 뒤 /); assert.match(h, /id="bell">월요일 아침 알림 받기/)
 })

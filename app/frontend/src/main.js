@@ -6,7 +6,7 @@ import { AGE, base, best, burden, buyTax, carTax, CLOSE, COLD, DAYS, decide, dri
 import { watchBrand } from './brand.js'
 import { copyImage, copyTable, table } from './copy.js'
 import { call, MSG, rest, status, tellSlow } from './messages.js' // 비거나, 늦거나, 실패했을 때의 글
-import { SAMPLES, seen, since } from './last.js' // 첫 화면의 지난번 내 답
+import { dayOf, lastHtml, SAMPLES, seen, TWO } from './last.js' // 첫 화면의 지난번 내 답
 import { esc, FAR, G, guestOf, lanesHtml, longList, moves, range, source } from './render.js'
 
 watchBrand(); document.fonts?.load('16px GenRankName', 'GenRank.com').catch(() => {}) // 복사하는 그림이 쓰기 전에 읽어 둔다
@@ -620,6 +620,8 @@ $('#save').onclick = () => {
   $('#mine-b').innerHTML = ok ? `<b>${esc(kept.home.name)} ↔ ${esc(kept.work.name)}</b><br>이 브라우저에만 있습니다. 다시 열면 길이 채워져 있고 바뀐 순위를 알려 줍니다.` : '길은 저장하지 못했지만 알림은 받을 수 있습니다.'
   $('#mine').showModal()
 }
+// 첫 화면에서는 길을 저장하지 않고 알림만 받을 수 있다
+const bell = () => { $('#mine-h').textContent = '새 순위 알림'; $('#mine-b').textContent = kept ? `저장한 길: ${kept.home.name} ↔ ${kept.work.name}` : '집과 직장을 넣지 않아도 알림을 받을 수 있습니다.'; $('#mine').showModal() }
 $('#forget').onclick = () => { try { localStorage.removeItem(KEEP) } catch { /* 저장된 것이 없음 */ } kept = null; saveText(); $('#mine').close() }
 if (kept?.home?.name && kept.work?.name) {
   $('#home').value = kept.home.name; $('#work').value = kept.work.name; $('#workCharge').checked = !!kept.workCharge
@@ -646,7 +648,6 @@ if (fresh && kept) past = [{ home: kept.home, work: kept.work, workCharge: kept.
 else if (fresh) past = [...SAMPLES] // 처음 온 사람은 저장하면 무엇이 보이는지 예시로 본다
 const keepPast = () => { try { localStorage.setItem(PAST, JSON.stringify(past)); return true } catch { return false } }
 // 결과 저장을 눌러야 첫 화면 목록에 남는다. 넣은 값과 결론이 모두 같으면 이미 저장된 것이다
-const TWO = '<svg class="arrow2" viewBox="0 0 18 8" role="img" aria-label="왕복"><path d="M0 4 5.500 .5v2.700h7V.5L18 4l-5.500 3.500V4.800h-7v2.700z"/></svg>' // 출퇴근은 오가는 길이라 양쪽 화살표
 const MAXPAST = 10
 const sameKeep = (a, b) => ['home', 'work'].every(k => a[k].name === b[k].name && a[k].sub === b[k].sub) && [...Object.keys(VALS), 'workCharge', 'ice', 'buy', 'season', 'ask', 'head'].every(k => a[k] === b[k]) && (a.week ?? b.week) === b.week
 const tell = (h, b) => { $('#msg-h').textContent = h; $('#msg-b').textContent = b; $('#msg').showModal() }
@@ -674,12 +675,11 @@ const bar = (on, save) => {
 const sideStart = () => { let v = null; try { v = localStorage.getItem(SIDE) } catch { /* 저장을 막은 브라우저 */ } bar(!!past.length && wide.matches && (v === null ? innerWidth >= 1720 : v === '1')) }
 const fold = () => { bar(false, true); $('#n-old').focus({ preventScroll: true }) }
 function intro() {
-  const day = p => p.sample ? `예시, ${p.week} 순위` : new Date(p.at).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' })
-  const p = (past[0]?.at || past[0]?.sample) && past[0].head ? past[0] : null, s = p && since(p, data)
+  const p = (past[0]?.at || past[0]?.sample) && past[0].head ? past[0] : null
   $('#last').hidden = !p
-  if (p) $('#last').innerHTML = `<div><div><h2>지난번 내 답 <small>${p.sample ? '예시, 결과를 저장하면 이렇게 보입니다' : day(p)}</small></h2><p><span>${esc(p.home.name)} ${TWO}${esc(p.work.name)}</span><b>${esc(p.head)}</b></p>${s ? `<p class="then">${s}</p>` : ''}</div><button type="button">${p.week === data.week ? '다시 보기' : '이번 주 값으로 다시 계산'}</button></div>`
+  if (p) $('#last').innerHTML = lastHtml(p, data)
   $('#n-old').hidden = !past.length; grip(); $('#past-n').textContent = past.length; if (!past.length) bar(false)
-  $('#i-list').innerHTML = past.map((p, i) => `<li><button type="button" data-i="${i}"><b>${esc(p.home.name)} ${TWO}${esc(p.work.name)}</b><span>${esc(p.head ?? '저장한 길')}</span><small>${p.at || p.sample ? `${day(p)}, 월 ${esc(p.days)}일 출근, ${p.buy === 'new' ? '차 없음' : `내 차 ${esc(p.now)}km/L`}${extras(p)}` : '불러오면 계산합니다'}</small></button><button type="button" class="del" data-x="${i}" aria-label="${esc(p.home.name)}에서 ${esc(p.work.name)} 결과 지우기" title="지우기">×</button></li>`).join('')
+  $('#i-list').innerHTML = past.map((p, i) => `<li><button type="button" data-i="${i}"><b>${esc(p.home.name)} ${TWO}${esc(p.work.name)}</b><span>${esc(p.head ?? '저장한 길')}</span><small>${p.at || p.sample ? `${dayOf(p)}, 월 ${esc(p.days)}일 출근, ${p.buy === 'new' ? '차 없음' : `내 차 ${esc(p.now)}km/L`}${extras(p)}` : '불러오면 계산합니다'}</small></button><button type="button" class="del" data-x="${i}" aria-label="${esc(p.home.name)}에서 ${esc(p.work.name)} 결과 지우기" title="지우기">×</button></li>`).join('')
 }
 const view = on => { document.body.classList.toggle('intro', on); scrollTo(0, 0) }
 // 결과 화면으로 넘어간다. 집이나 직장이 비었으면 칸을 비운 채 넘어가 무엇이 필요한지 알린다
@@ -746,7 +746,7 @@ $('#i-list').onclick = e => {
   if (b.dataset.x) { past.splice(+b.dataset.x, 1); keepPast(); intro(); return (document.querySelectorAll('#i-list .del')[Math.min(b.dataset.x, past.length - 1)] ?? $('#n-home')).focus({ preventScroll: true }) }
   want = past[b.dataset.i]; place.home = place.work = null; open(want)
 }
-$('#last').onclick = e => { if (e.target.closest('button')) { want = past[0]; place.home = place.work = null; open(want) } }
+$('#last').onclick = e => { if (e.target.closest('#bell')) return bell(); if (e.target.closest('button')) { want = past[0]; place.home = place.work = null; open(want) } }
 // 예시 결과: 결론이 대중교통, 전기차, 내 차로 갈리는 길. 정해 둔 답이 아니라 누를 때 새로 계산한다
 $('#ex').onclick = e => { const b = e.target.closest('button'); if (b) { want = place.home = place.work = null; open({ home: { name: b.dataset.home }, work: { name: b.dataset.work } }) } }
 $('#back').onclick = () => history.back()

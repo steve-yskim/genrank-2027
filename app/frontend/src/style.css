@@ -2632,6 +2632,31 @@ h1 .ln,
   font-weight: 600;
 }
 
+#last .mon {
+  display: flex;
+  flex: 1 0 100%;
+  align-items: center;
+  gap: 0 8px;
+  margin-bottom: -14px;
+  border-top: 1px solid var(--edge);
+  font-size: 14px;
+  color: var(--dim);
+}
+
+#last .mon span {
+  display: inline;
+}
+
+#last .mon button {
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* 길 그림: 집에서 직장을 거쳐 집까지 편 길. 차가 달리다 멈춘 자리에 선다 */
 .show {
   padding-block: 20px 18px;
