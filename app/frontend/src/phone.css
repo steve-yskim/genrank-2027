@@ -861,6 +861,11 @@
     line-height: 1.35;
   }
 
+  .road4 i {
+    font-size: 12px;
+    letter-spacing: -.04em;
+  }
+
   /* 좁은 화면에서는 왕복 거리를 뺀다 */
   #ex small i {
     display: none;
@@ -986,5 +991,70 @@
 @media (max-width:374px) {
   #intro h1 {
     font-size: 21px;
+  }
+}
+
+/* 찾은 사실의 그림: 좁은 화면에서는 안쪽 여백을 줄인다 */
+@media (max-width:700px) {
+  .pane {
+    margin-top: 10px;
+    padding: 8px;
+    border-radius: 14px;
+  }
+
+  .card5 {
+    padding: 10px 11px 12px;
+    border-radius: 11px;
+  }
+
+  .cap5 {
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .cap5 small {
+    display: block;
+    margin: 0;
+    font-size: 13px;
+  }
+
+  .show .pane :is(.given,button) {
+    font-size: 13px;
+  }
+
+  .pane.one .cap5 {
+    display: none;
+  }
+
+  .pane .road4 {
+    margin-left: 0;
+  }
+
+  .pane .fare4 {
+    font-size: 14px;
+  }
+
+  .pane .fare4 :is(th,td) {
+    padding-inline: 8px;
+  }
+}
+
+@media (max-width:360px) {
+  .pane .road4 i {
+    padding: 0 2px;
+  }
+
+  .pane .road4 b {
+    font-size: 13.5px;
+    white-space: nowrap;
+  }
+
+  .pane .fare4 {
+    font-size: 12.5px;
+    letter-spacing: -.03em;
+  }
+
+  .pane .fare4 :is(th,td) {
+    padding-inline: 5px;
   }
 }

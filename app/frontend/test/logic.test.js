@@ -160,9 +160,9 @@ test('같은 이름의 곳은 상대쪽에 가까운 도시로', () => {
   assert.equal(twins('셀트리온', co)[0], co[1]); assert.equal(twins('토스', [{ name: '토스뱅크', sub: '서울 강남구' }, { name: '토스', sub: '경기 이천시' }])[0].name, '토스뱅크')
   assert.deepEqual(twins('평양', [{ name: '평양고깃집', sub: '서울 종로구' }]).length, 1)
 })
-test('첫 화면의 생각해볼 것 네 가지', () => {
+test('첫 화면의 생각해볼 것 다섯 가지', () => {
   const d = JSON.parse(readFileSync(new URL('../src/data/cars.json', import.meta.url), 'utf8')), h = fact(d), t = near(d)
-  assert.ok(!/NaN|undefined|Infinity/.test(h)); assert.equal((h.match(/<details/g) ?? []).length, 4); assert.ok(!/ open>/.test(h))
+  assert.ok(!/NaN|undefined|Infinity/.test(h)); assert.equal((h.match(/<details/g) ?? []).length, 5); assert.ok(!/ open>/.test(h))
   // 유지비는 적고 총비용은 많을 때만 두 번째 사실을 보인다
   assert.equal(h.includes('유지비가 저렴하다고'), !!t && t.ev < t.mine && t.evAll > t.mineAll)
   assert.equal(near({ ...d, cars: d.cars.map(c => ({ ...c, lv: undefined })) }), null)
