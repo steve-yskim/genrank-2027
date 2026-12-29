@@ -415,7 +415,7 @@ GenRank.com 순위만으로는 내 길에서 어떤지 알 수 없어, 아래 AP
   .head .num b { font-size: 32px; }  /* 답에서 가장 큰 숫자 */
 }
 @media (max-width:700px) {
-  #n-f .place input { font-size: 16px; }  /* 아이폰에서 확대되지 않는 크기 */
+  #n-f .place textarea { font-size: 16px; }  /* 아이폰에서 확대되지 않는 크기 */
   .tabs { position: sticky; top: 0; }  /* 내려도 탭이 따라옴 */
   #after { position: fixed; inset: auto 0 0; }  /* 엄지가 닿는 아래 단추 줄 */
   .tabs #next { position: fixed; left: 16px; min-height: 44px; }

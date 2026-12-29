@@ -30,11 +30,17 @@ let route = null, train, rush, js = [], guest = null, // guest: 비교용 종합
 
 $('#w-go').onclick = () => $('#f').requestSubmit()
 
+// 집과 직장 칸의 높이를 글에 맞춘다. field-sizing을 아는 브라우저는 CSS가 한다
+const tall = () => { if (!CSS.supports('field-sizing', 'content')) for (const x of document.querySelectorAll('.place textarea')) { x.style.height = 'auto'; if (x.scrollHeight) x.style.height = x.scrollHeight + 'px' } }
+addEventListener('resize', tall); addEventListener('focusin', e => { if (e.target.matches('.place textarea')) tall() }); addEventListener('load', tall)
+
 // 장소 고르기
 for (const box of ['home', 'work', 'n-home', 'n-work']) {
   const id = box.replace('n-', ''), input = $('#' + box), list = $(`#${box}-list`); let t, seq = 0
   const hide = () => { list.hidden = true }
   input.oninput = () => {
+    if (/\n/.test(input.value)) input.value = input.value.replace(/\s*\n\s*/g, ' ').trim()
+    tall()
     place[id] = null; guess[id] = ''; clearTimeout(t); const n = ++seq, m = turn
     if (input.value.trim().length < 2) return hide()
     t = setTimeout(async () => {
@@ -42,12 +48,18 @@ for (const box of ['home', 'work', 'n-home', 'n-work']) {
         const { items } = await call('search', { q: input.value }); if (n !== seq || m !== turn) return // 그사이 출발을 눌렀으면 목록을 띄우지 않는다
         list.innerHTML = items.length ? items.map((p, i) => `<li><button type="button" data-i="${i}">${esc(p.name)}<small>${esc(p.sub)}</small></button></li>`).join('') : `<li><button type="button">${MSG.noPlace}</button></li>`
         list.hidden = false
-        list.onclick = e => { const b = e.target.closest('button'), p = b && items[b.dataset.i]; if (p) { place[id] = p; input.value = p.name } hide() }
+        list.onclick = e => { const b = e.target.closest('button'), p = b && items[b.dataset.i]; if (p) { place[id] = p; input.value = p.name; tall() } hide() }
       } catch { hide() }
     }, 300)
   }
   input.parentNode.addEventListener('focusout', e => { if (!input.parentNode.contains(e.relatedTarget)) hide() })
   input.parentNode.addEventListener('keydown', e => { if (e.key === 'Escape') hide() })
+  // 여러 줄 칸이지만 줄은 저절로만 바뀐다. 엔터는 계산하기이고, 자판의 “다음”(손으로 누르는 화면의 집 칸)은 직장 칸으로 간다
+  input.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || e.isComposing) return
+    e.preventDefault()
+    if (id === 'home' && matchMedia('(pointer: coarse)').matches) $('#' + box.replace('home', 'work')).focus(); else if (!input.form.querySelector('.big,#start').disabled) input.form.requestSubmit()
+  })
 }
 let want = null // 불러온 결과의 집과 직장. 이름이 같은 다른 곳으로 가지 않게 한다
 const guess = { home: '', work: '' }
@@ -745,7 +757,7 @@ $('#n-f').onsubmit = e => {
   open(r)
 }
 // 칸을 누르면 들어 있는 예시 값이 골라져 바로 고쳐 쓸 수 있다
-$('#n-f').addEventListener('focusin', e => { if (e.target.matches('input:not([type=checkbox])')) e.target.select() })
+$('#n-f').addEventListener('focusin', e => { if (e.target.matches('textarea,input:not([type=checkbox])')) e.target.select() })
 // 넓은 화면의 기타 정보는 왼쪽에 펴진다. 양옆을 다 펼 자리가 없으면 한쪽만 편다
 $('#n-etc').addEventListener('toggle', () => { if ($('#n-etc').open && wide.matches && !both.matches && document.body.classList.contains('side')) bar(false) })
 // 좁은 화면의 기타 정보는 지난 결과처럼 본문을 덮는 서랍이다. 왼쪽에서 나오고, 접기나 바깥이나 Esc로 닫는다

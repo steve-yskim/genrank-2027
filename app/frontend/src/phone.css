@@ -563,7 +563,7 @@
     font-size: 13px;
   }
 
-  #f .place input {
+  #f .place textarea {
     min-width: 0;
     min-height: 44px;
     font-size: 16px;
@@ -768,7 +768,7 @@
     padding: 0 10px;
   }
 
-  #n-f .place input {
+  #n-f .place textarea {
     font-size: 16px;
   }
 
@@ -1105,19 +1105,19 @@
     width: 22px;
   }
 
-  .screen .fold #f .place input {
+  .screen .fold #f .place textarea {
     min-height: 38px;
     font-size: 14px;
     letter-spacing: -.03em;
   }
 
   /* 16px보다 작은 칸을 누르면 아이폰이 화면을 키운다 */
-  .screen .fold #f .place input:focus {
+  .screen .fold #f .place textarea:focus {
     font-size: 16px;
   }
 
   /* 고치지 않을 때는 좁은 칸에 다 들어가는 짧은 동네 이름을 보인다 */
-  .screen .fold #f .place:not(:focus-within):has(.short:not(:empty)) input {
+  .screen .fold #f .place:not(:focus-within):has(.short:not(:empty)) textarea {
     color: transparent;
   }
 
@@ -1753,7 +1753,7 @@
     border-radius: 10px;
   }
 
-  #intro #n-f .place input {
+  #intro #n-f .place textarea {
     letter-spacing: -.04em;
   }
 
@@ -2002,13 +2002,13 @@
     padding: 0 12px;
   }
 
-  .screen .fold #f .place input,
+  .screen .fold #f .place textarea,
   .screen .fold > #cond {
     font-size: 16px;
   }
 
   /* 자리가 넉넉하니 친 주소를 그대로 보인다 */
-  .screen .fold #f .place:not(:focus-within):has(.short:not(:empty)) input {
+  .screen .fold #f .place:not(:focus-within):has(.short:not(:empty)) textarea {
     color: inherit;
   }
 
@@ -2230,7 +2230,7 @@
     padding: 0 12px;
   }
 
-  #intro #n-f .place input {
+  #intro #n-f .place textarea {
     letter-spacing: 0;
   }
 
@@ -2267,5 +2267,74 @@
   #ex button {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+/* 집과 직장 칸: 너비는 그대로 두고 긴 이름만큼 아래로 늘어난다. 옆 칸은 그대로 */
+@media (max-width:1200px) {
+  #intro #n-f .go3 {
+    align-items: start;
+  }
+}
+
+@media (max-width:1279px) {
+  /* 결과 화면의 윗줄은 넣는 동안에만 본문 위로 늘어나 화면이 밀리지 않는다 */
+  .screen .fold #f .place textarea {
+    min-height: 0;
+    padding-block: 7px;
+  }
+
+  .screen .fold #f .place:not(:focus-within) textarea {
+    height: 38px !important;
+    white-space: nowrap;
+  }
+
+  .screen .fold #f .place:focus-within {
+    z-index: 9;
+    align-self: start;
+    height: auto;
+    min-height: 100%;
+  }
+}
+
+@media (max-width:700px) {
+  /* 초록 테두리는 글자 칸이 아니라 이름표까지 든 상자에 두른다 */
+  .place textarea:focus-visible {
+    outline: 0;
+  }
+
+  .place:has(textarea:focus-visible) {
+    outline: 2px solid var(--home);
+    outline-offset: -1px;
+  }
+}
+
+/* 로고 옆 한 줄 소개와 "서울 마포구 망원동"만 한 이름은 한 줄에 들어가게 */
+@media (max-width:389px) {
+  #intro #n-f .place {
+    gap: 3px;
+    padding: 0 2px 0 7px;
+  }
+
+  #intro #n-f .place textarea {
+    letter-spacing: -.06em;
+  }
+
+  .brand span {
+    font-size: 12px;
+    letter-spacing: -.05em;
+    white-space: nowrap;
+  }
+}
+
+/* 중간 크기: 직장 후보 목록은 칸의 오른쪽 끝에 맞춘다 */
+@media (min-width:701px) and (max-width:1200px) {
+  #intro #n-f .big {
+    min-height: 50px;
+  }
+
+  #intro #n-f #n-work-list {
+    left: auto;
+    right: -1px;
   }
 }
