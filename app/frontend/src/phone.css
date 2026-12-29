@@ -836,8 +836,18 @@
     font-size: 17px;
   }
 
+  /* 출근길 예시: 묶음 제목 아래에 길 하나가 한 줄. 왼쪽은 길, 오른쪽은 결과 */
   #ex {
+    display: block;
+  }
+
+  #ex > div {
+    display: grid;
     gap: 6px;
+  }
+
+  #ex > div + div {
+    margin-top: 14px;
   }
 
   #ex b {
@@ -845,12 +855,14 @@
     line-height: 1.3;
   }
 
-  #ex :is(b,span) i {
-    display: block;
-  }
-
   #ex button {
-    padding: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px 6px;
+    min-height: 44px;
+    padding: 8px 10px;
   }
 
   #ex span {
@@ -858,7 +870,7 @@
   }
 
   #ex small {
-    font-size: 13px;
+    font-size: 12px;
     line-height: 1.35;
   }
 
@@ -939,14 +951,6 @@
   #know {
     margin-bottom: 12px;
     font-size: 22px;
-  }
-
-  #ex button {
-    padding-block: 12px;
-  }
-
-  #ex small {
-    margin-top: 5px;
   }
 
   #ex .arrow2 {
@@ -2165,5 +2169,13 @@
     top: 14px;
     right: max(20px,calc((100vw - 1040px)/2));
     font-size: 14px;
+  }
+}
+
+/* 아주 좁으면 길 아래에 결과를 둔다. 줄마다 모양이 같다 */
+@media (max-width:359px) {
+  #ex button {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }

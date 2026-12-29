@@ -2835,6 +2835,12 @@ h1 .ln,
   font-style: normal;
 }
 
+/* 줄이 넘치면 직장 앞에서만 바꾼다. 지명 중간은 끊지 않는다 */
+#ex span i {
+  display: inline-block;
+  white-space: nowrap;
+}
+
 #ex .ev {
   color: var(--home);
 }
