@@ -4952,12 +4952,15 @@ gen-rank {
   border-bottom: 0;
 }
 
-/* 첫 화면: 두 칸만 넣으면 된다는 안내와 기타 정보의 "(선택)" */
-#n-f .only {
-  margin: 8px 0 0;
-  color: var(--dim);
-  font-size: 14px;
-  text-align: center;
+/* 첫 화면: 두 칸만 넣으면 된다는 안내(설명 아래, 칸 바로 위)와 기타 정보의 "(선택)" */
+#intro .lead:has(+ .only) {
+  margin-bottom: 4px;
+}
+
+#intro .only {
+  margin: 0 0 14px;
+  font-size: 17px;
+  font-weight: 700;
 }
 
 #n-etc summary i {
@@ -4966,7 +4969,7 @@ gen-rank {
 
 @media (min-width:1201px) {
   #n-f .more {
-    min-height: 0;
+    min-height: 14px;
   }
 
   /* 오른쪽의 지난 결과와 같은 높이로 */

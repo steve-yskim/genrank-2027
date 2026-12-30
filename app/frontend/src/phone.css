@@ -2374,8 +2374,13 @@
     line-height: 1.15;
   }
 
-  #n-f .only {
-    margin-top: 6px;
-    font-size: 13px;
+  #intro .lead:has(+ .only) {
+    margin-bottom: 2px;
+  }
+
+  #intro .only {
+    margin-bottom: 8px;
+    font-size: 14px;
+    line-height: 20px;
   }
 }
