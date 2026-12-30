@@ -4985,3 +4985,15 @@ gen-rank {
     font-size: 13px;
   }
 }
+
+/* 찾은 사실 옆의 핵심 숫자: 두 줄이 되면 고르게 나누고, 제목 옆에 있을 때는 오른쪽에 맞춘다 */
+.show .fx summary small {
+  text-wrap: balance;
+  word-break: keep-all;
+}
+
+@media (min-width:701px) {
+  .show .fx summary small {
+    text-align: right;
+  }
+}

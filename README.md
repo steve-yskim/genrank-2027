@@ -139,7 +139,7 @@ AI 추천 순위는 모두에게 같습니다. 내 출퇴근길을 넣으면 답
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/fact2-dark.png"><img src="docs/fact2.png" width="787" alt="15년 총 예상비용. 캐스퍼 일렉트릭 3,067만 원(유지비 월 2.1만 원, 신차비용·취득세 2,688만 원), 내 차 844만 원(유지비 월 4.7만 원)"></picture>
 </td></tr>
 <tr><td width="900">
-<b>3. 전기차 차종이 동일하더라도 계절에 따라 주행 가능 거리가 달라집니다</b><br>
+<b>3. 전기차 차종이 동일하더라도 겨울에는 주행거리가 짧아집니다</b><br>
 AI 추천 상위 5대는 겨울철 주행거리가 15~21% 줄어듭니다. 1위 차를 추천한 AI 답 65건 중 겨울 거리를 km로 알려 준 답은 0건입니다<br>
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/fact3-dark.png"><img src="docs/fact3.png" width="787" alt="한 번 충전으로 가는 거리, 겨울과 여름. 캐스퍼 일렉트릭 255km와 320km, EV3 400km와 510km, 레이 EV 175km와 210km, 모델 Y 480km와 560km, 돌핀 280km와 355km"></picture>
 </td></tr>
