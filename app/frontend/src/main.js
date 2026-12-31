@@ -560,7 +560,7 @@ const INK = '#1a1f1c'
 function sheetEnd() {
   const { R } = board, { rows, ref, years, fresh } = R, sum = v => Math.round(v * years * 12 / 1e4), base = who3(ref)[0], term = `${year(years)} 총 예상비용`
   return {
-    head: [`총 예상비용 순위(수명 ${year(years)} 가정)`, '차', '구분', 'GenRank 순위', '예상 편도 시간(분)', `${term}(만 원)`, '보조금 빼고 취득세 더한 신차비용(만 원)', `${base} 대비 ${year(years)} 차액(만 원, 음수는 덜 듦)`, '한 달 차액(원)', '비고'],
+    head: [`총 예상비용 순위(수명 ${year(years)} 가정)`, '차', '구분', 'GenRank 순위', '예상 편도 시간(분)', `${term}(만 원)`, '보조금 빼고 취득세 더한 신차비용(만 원)', `${base} 대비 ${year(years)} 차액(만 원, 음수는 절약)`, '한 달 차액(원)', '비고'],
     rows: rows.map((r, i) => [i + 1, ...who3(r), r.t ? r.min : R.min, sum(r.cost), r.c ? Math.round(r.net / 1e4) : '', r === ref ? 0 : -sum(ref.cost - r.cost), r === ref ? 0 : Math.round(r.cost - ref.cost), [chosen(r, R) && '권함', r === R.top && '추천 차', r === ref && '비교 기준', r.late < 0 && `${year(years)} 뒤 배터리가 줄면 왕복 못 함`, r.t && small(r, R)].filter(Boolean).join(', ')]),
     pic: () => ({ ...heading('end-h'), cols: [{ h: `총 예상비용 순위 (수명 ${year(years)} 가정)`, w: 380 }, { h: 'GenRank 순위', w: 150 }, { h: '예상 편도 시간', w: 150 }, { h: term, w: 260 }, { h: `${base} 대비 ${year(years)} 차액 (예상)`, w: 270 }], foot: COSTFOOT(),
       rows: rows.map((r, i) => {

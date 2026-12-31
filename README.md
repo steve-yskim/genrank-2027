@@ -186,16 +186,16 @@ SUV <a href="https://www.genrank.com/ko-kr/c/products-vehicles-suvs">https://www
 첫 화면에서 "이렇게 써보세요"를 펴고 예시 아홉 개를 누르면 바로 볼 수 있습니다(2026-12-29 계산).
 
 <table>
-<tr><th align="left" width="90">묶음</th><th align="left" width="250">길</th><th align="left" width="290">결론</th><th align="left" width="215">내 차와 총 예상비용 차이</th></tr>
-<tr><td rowspan="3"><b>전기차가<br>유리</b></td><td>서울 강동구 천호동 → 홍천군청</td><td>캐스퍼 일렉트릭으로 바꾸는 것을 고려해 보세요</td><td>1,189만 원 덜 듦</td></tr>
-<tr><td>태백 철암동 → 강릉시청</td><td>캐스퍼 일렉트릭으로 바꾸는 것을 고려해 보세요</td><td>1,165만 원 덜 듦</td></tr>
-<tr><td>서산 동문동 → 대전시청</td><td>돌핀으로 바꾸는 것, 혹은 이사를 고려해 보세요</td><td>845만 원 덜 듦</td></tr>
-<tr><td rowspan="3"><b>대중교통이<br>유리</b></td><td>수원 영통동 → 서울시청</td><td>대중교통으로 다니는 편이 낫습니다</td><td>5,528만 원 덜 듦</td></tr>
-<tr><td>청주 오송읍 → 서울 중구청</td><td>기차로 다니는 편이 낫습니다</td><td>2,397만 원 덜 듦</td></tr>
-<tr><td>부산 초량동 → 대구 동구청</td><td>기차로 다니는 편이 낫습니다</td><td>2,269만 원 덜 듦</td></tr>
-<tr><td rowspan="3"><b>내 차가<br>유리</b></td><td>서울 아현동 → 국회의사당</td><td>내 차를 계속 타는 편이 낫습니다</td><td>바꾸면 1,270만 원 더 듦</td></tr>
-<tr><td>대구 범어동 → 경북대학교병원</td><td>내 차를 계속 타는 편이 낫습니다</td><td>바꾸면 1,356만 원 더 듦</td></tr>
-<tr><td>대전 둔산동 → 카이스트 본원</td><td>내 차를 계속 타는 편이 낫습니다</td><td>바꾸면 1,275만 원 더 듦</td></tr>
+<tr><th align="left" width="105">묶음</th><th align="left" width="260">길</th><th align="left" width="285">결론</th><th align="left" width="180">내 차와<br>총 예상비용 차이</th></tr>
+<tr><td rowspan="3"><b>전기차가<br>유리</b></td><td>서울 강동구 천호동 → 홍천군청</td><td>캐스퍼 일렉트릭으로 바꾸는 것을<br>고려해 보세요</td><td>1,189만 원 절약</td></tr>
+<tr><td>태백 철암동 → 강릉시청</td><td>캐스퍼 일렉트릭으로 바꾸는 것을<br>고려해 보세요</td><td>1,165만 원 절약</td></tr>
+<tr><td>서산 동문동 → 대전시청</td><td>돌핀으로 바꾸는 것, 혹은 이사를<br>고려해 보세요</td><td>845만 원 절약</td></tr>
+<tr><td rowspan="3"><b>대중교통이<br>유리</b></td><td>수원 영통동 → 서울시청</td><td>대중교통으로 다니는 편이 낫습니다</td><td>5,528만 원 절약</td></tr>
+<tr><td>청주 오송읍 → 서울 중구청</td><td>기차로 다니는 편이 낫습니다</td><td>2,397만 원 절약</td></tr>
+<tr><td>부산 초량동 → 대구 동구청</td><td>기차로 다니는 편이 낫습니다</td><td>2,269만 원 절약</td></tr>
+<tr><td rowspan="3"><b>내 차가<br>유리</b></td><td>서울 아현동 → 국회의사당</td><td>내 차를 계속 타는 편이 낫습니다</td><td>바꾸면 1,270만 원 추가</td></tr>
+<tr><td>대구 범어동 → 경북대학교병원</td><td>내 차를 계속 타는 편이 낫습니다</td><td>바꾸면 1,356만 원 추가</td></tr>
+<tr><td>대전 둔산동 → 카이스트 본원</td><td>내 차를 계속 타는 편이 낫습니다</td><td>바꾸면 1,275만 원 추가</td></tr>
 </table>
 
 </ul>
