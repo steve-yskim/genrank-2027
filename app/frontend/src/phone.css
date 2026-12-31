@@ -1676,6 +1676,12 @@
     margin-right: 8px;
   }
 
+  /* 대중교통은 항목 이름이 길어, 한 달과 한 해 값을 맨 아랫줄에 둔다 */
+  #calc .far li > span:last-child small {
+    grid-area: 3 / 1 / auto / -1;
+    margin-right: 0;
+  }
+
   #calc .sum3 {
     margin-top: 4px;
     padding: 5px 8px 0;

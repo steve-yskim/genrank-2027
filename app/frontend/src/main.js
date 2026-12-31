@@ -394,7 +394,7 @@ let shown = 0 // 총 예상비용 창에 보이는 줄
 function why(i, R) {
   const r = R.rows[i], { years, ref, fresh } = R, name = r.now ? '내 차' : r.t ? r.name : esc(r.c.name), b = bill(r, R), months = years * 12
   const man1 = v => `${v < 0 ? '-' : ''}${Math.round(Math.abs(v) / 1e4).toLocaleString()}만 원`, sum = l => l.reduce((a, x) => a + x.v, 0), gap = r.cost - ref.cost
-  const box = (h, l, each) => l.length ? `<h3>${h}<b>${man1(sum(l))}</b></h3><ul>${l.map(x => `<li><span>${x.name}<small>${x.how}</small></span><span>${man1(x.v)}${each ? `<small>한 달 ${x.v < 0 ? '-' : ''}${won(x.v / months)}</small>` : ''}</span></li>`).join('')}</ul>` : ''
+  const box = (h, l, each) => l.length ? `<h3>${h}<b>${man1(sum(l))}</b></h3><ul${r.t ? ' class="far"' : ''}>${l.map(x => `<li><span>${x.name}<small>${x.how}</small></span><span>${man1(x.v)}${each ? `<small>한 달 ${x.v < 0 ? '-' : ''}${won(x.v / months)}, 한 해 ${man1(x.v / years)}</small>` : ''}</span></li>`).join('')}</ul>` : ''
   const yr = total() * days() * 12, full = yr * LIFE.years >= LIFE.km
   $('#kinds3').hidden = false
   $('#calc-h').innerHTML = `<select id="calc-s" aria-label="총 예상비용을 볼 차">${R.rows.map((x, k) => `<option value="${k}">${x.now ? '내 차' : x.t ? x.name : esc(x.c.name)}</option>`).join('')}</select><span>${year(years)} 총 예상비용</span>`
