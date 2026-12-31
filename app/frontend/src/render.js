@@ -16,7 +16,7 @@ export const lane = (c, i, d, guest) => `<li class="lane${guest ? ' guest' : ''}
 export const guestOf = (d, all) => d.slug && !d.cars.some(c => c.key === all.cars[0].key) ? all.cars[0] : null
 export const lanesHtml = (d, all) => { const g = guestOf(d, all); return [...d.cars.map((c, i) => lane(c, i, d)), ...(g ? [lane(g, d.cars.length, d, true)] : [])].join('\n') }
 const none = (g, top) => g.filter(g => !g.same && g.rank <= top).map(g => `${g.rank}위 ${esc(g.full)}`).join(', ')
-export const source = l => l.slug ? `<a href="${G}q/${l.slug}">“${esc(l.text)}” 순위</a>${none(l.gaps, 10) ? `(${none(l.gaps, 10)}: 국내 인증 거리와 잇지 못해 뺌)` : ''}` : `<a href="${G}c/products-vehicles-ev">전기차 순위</a>`
+export const source = l => l.slug ? `<a href="${G}q/${l.slug}">“${esc(l.text)}” 순위</a>${none(l.gaps, 10) ? `(${none(l.gaps, 10)}: 국내 인증 거리와 잇지 못해 제외)` : ''}` : `<a href="${G}c/products-vehicles-ev">전기차 순위</a>`
 // 지난주와 순위가 달라진 차
 export const moves = cars => cars.filter(c => c.prev && c.prev !== c.rank).map(c => `${esc(c.name)} ${c.prev}→${c.rank}위`)
 // 첫 HTML에 넣는 장거리 질문의 차 목록. 편도 100km 이상일 때도 자동으로 이 목록을 쓴다
@@ -136,6 +136,6 @@ export const shell = d => ({
   options: d.lists.map(l => `<option value="${l.slug}">${esc(l.text)}</option>`).join(''),
   long: esc(d.lists.find(l => l.slug === LONG)?.text ?? ''), moves: moves(d.cars).slice(0, 6).join(', ') || '지난주와 같음',
   // 순위에서 번호가 비는 까닭
-  gaps: d.gaps.map(g => `${g.rank}위 ${esc(g.full)}: ${g.same ? `${g.same}위 ${esc(d.cars.find(c => c.rank === g.same).full)}의 트림이라 한 줄로 합침` : '국내 인증 거리 자료와 잇지 못해 뺌'}. `).join(''),
+  gaps: d.gaps.map(g => `${g.rank}위 ${esc(g.full)}: ${g.same ? `${g.same}위 ${esc(d.cars.find(c => c.rank === g.same).full)}의 트림이라 한 줄로 합침` : '국내 인증 거리 자료와 잇지 못해 제외'}. `).join(''),
   fact: fact(d), cold: coldRows(d.cars, d.gaps), week: esc(d.week), top: d.cars.slice(0, 3).map(c => ranked(c, `${c.rank}위 ${esc(c.name)}`)).join(', '), priced: esc(d.price.checked), n: d.cars.length,
 })

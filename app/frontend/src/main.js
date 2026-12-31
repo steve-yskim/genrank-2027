@@ -344,7 +344,7 @@ function ending(R) {
   const felt = !can.length ? `왕복 ${km}km를 충전 없이 돌아오는 전기차가 이 목록에 없습니다.${opt().workCharge ? '' : ' 직장에서 충전할 수 있으면 기타 정보의 “직장에서도 충전”을 켜 보세요.'}`
     : top?.late < 0 && cheap?.late >= 0 ? `추천 차 ${n(top)}${eun(top.c.name)} ${year(years)} 뒤 배터리가 줄면 왕복하지 못할 수 있어, 전기차 가운데 ${n(cheap)}${ro(cheap.c.name)} 비교했습니다.`
     : more > 0 ? `추천 차는 ${n(top)}, 전기차 가운데 총 예상비용이 가장 적은 차량은 ${n(cheap)}. ${all(more)} 차이입니다.`
-    : top ? `추천 차 ${n(top)}, 전기차 가운데 총 예상비용도 가장 적습니다.` : `추천 차 ${esc(pickd != null ? cars[pickd].name : can[0].c.name)}, 신차비용을 확인하지 못해 총 예상비용 순위에서 뺐습니다.`
+    : top ? `추천 차 ${n(top)}, 전기차 가운데 총 예상비용도 가장 적습니다.` : `추천 차 ${esc(pickd != null ? cars[pickd].name : can[0].c.name)}, 신차비용을 확인하지 못해 총 예상비용 순위에서 제외했습니다.`
   const felts = r => { if (r === ref) return '<span>기준</span>'; const g = gap(r); if (Math.abs(g) < 1000) return '<span>거의 같음</span>'; return `<span class="${g >= 0 ? 'less' : 'more'}">${sign(g)}${all(g)}<span class="per"> /${year(years)}</span></span><small>한 달 ${sign(g)}${won(g)}<span class="per yr">한 해 ${sign(g)}${Math.round(Math.abs(g) * 12 / 1e4).toLocaleString()}만 원</span></small>` }
   const time = rush?.go ? `차로 출근 ${mins(rush.go)}(8시 출발), 퇴근 ${mins(rush.back)}(18시 출발). 월~금 예상 평균입니다.` : `차로 출근 ${mins(route.go.min)}, 퇴근 ${mins(route.back.min)}. ${rush ? MSG.rush : '지금 교통 기준, 월~금 평균을 읽는 중입니다.'}`
   // 비교 기간이 어디서 나왔는지 첫 줄에 적는다
@@ -358,8 +358,8 @@ function ending(R) {
   // 순위 링크는 고른 차 종류의 GenRank 목록으로. 하이브리드는 순위가 가장 앞선 차가 있는 목록(같으면 총 예상비용이 적은 쪽), 전체는 전기차
   const lead = R.kind === 'hev' ? rows.filter(r => r.c && r.k === 'hev').sort((a, b) => a.c.rank - b.c.rank || a.cost - b.cost)[0]?.g ?? 'cars' : R.kind === 'all' ? 'ev' : R.kind
   $('#end-t').innerHTML = `<div class="scroll"><table><thead><tr><th>총 예상비용 순위<small> (수명 ${year(years)} 가정)</small></th><th><a href="${G}c/products-vehicles-${lead}" title="GenRank.com ${GROUP[lead]} 순위">GenRank</a> 순위</th><th>예상 편도 시간</th><th>${term}<small> (${full ? LIFE.km / 1e4 : Math.round(run * LIFE.years / 1e4)}만km, 누르면 계산)</small></th><th>${fresh ? n(ref) : '내 차'} 대비 ${year(years)} 차액 (예상)</th></tr></thead><tbody>${rows.map(row).join('')}</tbody></table></div>${endNote(train, route.go.km, R.slow && [nun(R.slow.name), R.slow.min])}`
-  $('#end-trim').textContent = lev() === 3 ? `중간 트림에 옵션값 ${num('opt', 0, 0, 9000).toLocaleString()}만 원을 더한 값` : `${LEVEL[lev()]} 출고가, 옵션 뺌`
-  $('#end-term').textContent = `총 예상비용은 차 한 대를 ${LIFE.km / 1e4}만km 또는 ${LIFE.years}년까지 탈 때의 신차비용, 취득세, 연료비, 통행료, 자동차세, 부대비용입니다. 이 길은 1년에 ${(Math.round(km * days() * 12 / 1000) / 10).toLocaleString()}만km라 ${year(years)}입니다. ${fresh ? '' : '내 차는 바꾸지 않고 끝까지 탄다고 보았고, 수리비는 뺐습니다. '}`
+  $('#end-trim').textContent = lev() === 3 ? `중간 트림에 옵션값 ${num('opt', 0, 0, 9000).toLocaleString()}만 원을 더한 값` : `${LEVEL[lev()]} 출고가, 옵션 제외`
+  $('#end-term').textContent = `총 예상비용은 차 한 대를 ${LIFE.km / 1e4}만km 또는 ${LIFE.years}년까지 탈 때의 신차비용, 취득세, 연료비, 통행료, 자동차세, 부대비용입니다. 이 길은 1년에 ${(Math.round(km * days() * 12 / 1000) / 10).toLocaleString()}만km라 ${year(years)}입니다. ${fresh ? '' : '내 차는 바꾸지 않고 끝까지 탄다고 보았고, 수리비는 제외했습니다. '}`
 }
 // 총 예상비용 하나를 항목으로 풀어 보인다. 값은 모두 ranking()과 같은 식이고, m은 한 달 값, w는 한 번 내는 값(원)이다
 function bill(r, { years, keep }) {
@@ -378,9 +378,9 @@ function bill(r, { years, keep }) {
   if (r.now) sale()
   else {
     const mini = c.key === 'ray-ev' || c.cc <= 1000, w = c.price * 1e4, cut = Math.max(ev ? evCut(Date.now()) : 0, mini ? 75e4 : 0)
-    add(buy, '차값', lev() === 3 ? '중간 트림에 옵션값을 더함' : `${esc(c.trim ?? '')} 출고가`, w)
+    add(buy, '신차 가격', lev() === 3 ? '중간 트림에 옵션값을 더함' : `${esc(c.trim ?? '')} 출고가`, w)
     if (ev && c.aid) { add(buy, '국비 보조금', '2026년 차종별 금액', -c.aid * 1e4); add(buy, '전환지원금', '타던 내연기관차를 처분할 때', !anew() && $('#ice').checked ? -c.swap * 1e4 : 0); add(buy, '지방 보조금', '직접 넣은 값', -num('aid', 0, 0, 2000) * 1e4) }
-    buy.push({ name: '취득세', how: `부가세 뺀 차값의 ${mini ? 4 : 7}%${cut ? `에서 최대 ${n(cut / 1e4)}만 원 감면` : ''}`, v: buyTax(w, { ev, mini, now: Date.now() }) })
+    buy.push({ name: '취득세', how: `부가세를 제외한 신차 가격의 ${mini ? 4 : 7}%${cut ? `에서 최대 ${n(cut / 1e4)}만 원 감면` : ''}`, v: buyTax(w, { ev, mini, now: Date.now() }) })
   }
   mon(ev ? '충전비' : '기름값', `왕복 ${n(km)}km × ${d}일 ÷ ${ev ? '전비' : '연비'} ${Math.round(eff * 10) / 10}km/${ev ? 'kWh' : 'L'} × ${n(unit)}원`, total() / eff * unit * d)
   mon('통행료', `왕복 ${n(toll)}원 × ${d}일`, toll * d)
@@ -450,10 +450,10 @@ function costs() {
   const R = ranking(), { rows, kind, pool, can, ev } = R, ok = !!R.ride
   ending(R)
   let note = ''
-  if (R.ride?.name === '대중교통') note = '요금은 카카오맵 기준이고 정기권과 K-패스 할인은 뺀 값입니다. '
+  if (R.ride?.name === '대중교통') note = '요금은 카카오맵 기준이고 정기권과 K-패스 할인은 제외한 값입니다. '
   else if (ok) {
     const { train: t } = train, add = [t.first && '역까지', t.last && '역에서 직장까지'].filter(Boolean).join(', ')
-    note = `기차는 ${add ? `${add} 버스·지하철 요금을 더하고 정기권 할인은` : '정기권 할인을'} 뺀 값입니다. ${!t.last && t.lastKm > 1.5 ? '역에서 직장까지 요금은 찾지 못해 제외했습니다. ' : ''}`
+    note = `기차는 ${add ? `${add} 버스·지하철 요금을 더하고 정기권 할인은` : '정기권 할인을'} 제외한 값입니다. ${!t.last && t.lastKm > 1.5 ? '역에서 직장까지 요금은 찾지 못해 제외했습니다. ' : ''}`
   } else note = R.slow ? `${nun(R.slow.name)} 편도 ${R.slow.min}분으로 차(${R.min}분)의 두 배가 넘어 제외했습니다. ` : transitNote(train)
   const run = r => r.run ?? r.cost, bars = [...rows].sort((a, b) => run(a) - run(b)), max = run(bars.at(-1)), one = kind === 'all' ? bars[0] : bars.find(r => inTab(r, kind)) // 내 차와 기차는 신차비용이 없어 cost가 곧 유지비
   $('#cost-h').innerHTML = one ? `${one.c ? `GenRank.com ${kind === 'all' ? '전체' : GROUP[kind]} 추천 중에` : '이 가운데'} 유지비가 가장 적은 ${one.t ? '교통수단은' : '차량은'} <em${one.t ? ' class="rail"' : ''}>${one.now ? '내 차' : one.t ? one.name : esc(one.c.name)}</em><span class="sep">, </span><span class="num"><b>${won(run(one))}</b></span><small>한 달 연료비, 통행료, 자동차세, 부대비용을 합한 예상치입니다. 결론에서는 이를 포함하여 신차비용, 수명 등을 고려합니다.</small>` : '한 달 유지비'
@@ -462,7 +462,7 @@ function costs() {
   if (one && R.pick !== 'wait' && !chosen(one, R)) $('#end-h').prepend('그러나, ')
   $('#bars').innerHTML = bars.map(r => { const [a, b] = label(r, R); return `<li class="${r.t ? 't' : r.now ? 'now' : r.k}${r === one ? ' best' : ''}"${r === R.ref ? ' data-ref' : ''}><div><b>${a}</b><small>${r.c ? b.replace(ranked(r).join(' '), t => `<a href="${rankUrl(r)}" title="GenRank.com ${ranked(r)[0]} 순위 보기">GenRank ${t}</a>`) : b}</small></div><div class="v"><i style="--w:${(run(r) / max).toFixed(3)}"></i><span>${won(run(r))}</span></div></li>` }).join('')
   const out = pool.length - can.length, blank = can.length - ev.length
-  $('#cost-note').textContent = `보험, 정비·수리비는 뺐습니다. ${bars.some(r => r.k === 'ev' && r.run < r.full) ? '전기차는 통행료 20% 할인(2027년 말까지)을 받은 값입니다. ' : ''}${one?.t ? '' : '초록은 유지비가 가장 적은 차량입니다. '}${ok ? `파랑은 ${R.ride.name}입니다. ` : ''}${kind === 'all' ? '승용차와 SUV는 휘발유와 하이브리드에서 총 예상비용이 가장 적은 차를 하나씩 놓았습니다. ' : ''}${kind === 'all' || kind === 'ev' ? `${out ? `왕복하지 못하는 전기차 ${out}대는 뺐습니다. ` : ''}${blank ? `신차비용을 확인하지 못한 전기차 ${blank}대도 뺐습니다. ` : ''}` : ''}${note}`.trim()
+  $('#cost-note').textContent = `보험, 정비·수리비는 제외했습니다. ${bars.some(r => r.k === 'ev' && r.run < r.full) ? '전기차는 통행료 20% 할인(2027년 말까지)을 받은 값입니다. ' : ''}${one?.t ? '' : '초록은 유지비가 가장 적은 차량입니다. '}${ok ? `파랑은 ${R.ride.name}입니다. ` : ''}${kind === 'all' ? '승용차와 SUV는 휘발유와 하이브리드에서 총 예상비용이 가장 적은 차를 하나씩 놓았습니다. ' : ''}${kind === 'all' || kind === 'ev' ? `${out ? `왕복하지 못하는 전기차 ${out}대는 제외했습니다. ` : ''}${blank ? `신차비용을 확인하지 못한 전기차 ${blank}대도 제외했습니다. ` : ''}` : ''}${note}`.trim()
 }
 // 차 종류 고르기는 두 탭이 함께 움직인다
 for (const x of document.querySelectorAll('[name=kind],[name=kind2],[name=kind3]')) x.onchange = () => {
