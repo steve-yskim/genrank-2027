@@ -1800,6 +1800,14 @@ body:not(.intro) #intro {
   color: var(--dim);
 }
 
+/* 대중교통 이름은 카카오맵 길찾기 링크다 */
+#end .rail td:first-child b a,
+#bars .t b a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
 /* 기차는 어디서나 파랑: 제목, 막대, 표 */
 .head em.rail,
 #end .rail td:first-child b,

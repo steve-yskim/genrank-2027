@@ -310,19 +310,21 @@ const wa = s => s + (eun(s) === '은' ? '과' : '와'), ga = s => s + (eun(s) ==
 const year = y => y < 1 ? `${Math.max(1, Math.round(y * 12))}개월` : `${Math.round(y * 10) / 10}년`
 // 시간을 누르면 어떻게 나온 값인지 보인다. 비용을 누를 때와 같은 창을 쓴다
 const mins = m => `<button type="button" class="why" data-time aria-haspopup="dialog" title="시간 계산 보기">${m}분</button>`
-const label = (r, R) => r.now ? ['내 차', `${num('now', 10, 3, 40)}km/L`, `지금 ${num('mile', 10)}만km, 앞으로 ${r.more}만km 더`] : r.t ? [r.name, `${esc(r.sub)}, 편도 ${mins(r.min)}${R.keep ? ', 내 차 유지' : ''}${r === R.ref ? ', 비교 기준' : ''}`] : [link(r.c.name, r.c.slug), `${fuelTag(r) && `${fuelTag(r)}, `}${ranked(r).join(' ')}${r === R.top ? ', 추천 차' : ''}${r === R.ref ? ', 비교 기준' : ''}`]
+// 대중교통 이름을 누르면 카카오맵의 대중교통 길찾기를 새 창으로 연다. 이름의 쉼표와 빗금은 주소의 칸을 나누는 글자라 뺀다
+const kakao = (a, b) => `https://map.kakao.com/link/by/traffic/${[a, b].map(p => `${encodeURIComponent(p.name.replace(/[,/]/g, ' '))},${p.y},${p.x}`).join('/')}`
+const label = (r, R) => r.now ? ['내 차', `${num('now', 10, 3, 40)}km/L`, `지금 ${num('mile', 10)}만km, 앞으로 ${r.more}만km 더`] : r.t ? [r.name === '대중교통' ? `<a href="${kakao(ran.home, ran.work)}" target="_blank" rel="noopener" title="카카오맵에서 대중교통 길찾기">${r.name}</a>` : r.name, `${esc(r.sub)}, 편도 ${mins(r.min)}${R.keep ? ', 내 차 유지' : ''}${r === R.ref ? ', 비교 기준' : ''}`] : [link(r.c.name, r.c.slug), `${fuelTag(r) && `${fuelTag(r)}, `}${ranked(r).join(' ')}${r === R.top ? ', 추천 차' : ''}${r === R.ref ? ', 비교 기준' : ''}`]
 // 대중교통 요금과 출퇴근 시간을 다 읽기 전(wait)에는 고른 것이 없다
 const chosen = (r, { pick, best }) => pick === 'wait' ? false : pick === 'both' ? r.t || r.c && r.c === best.c : pick === 'train' ? r.t : pick === 'car' ? r.c && r.c === best.c : r.now
 function ending(R) {
   const { pick, best, ref, fresh, low, ride, can, top, rows, min, years } = R, km = Math.round(total()), n = r => r.t ? r.name : esc(r.c.name), who = fresh ? `${n(ref)}보다` : '내 차보다'
   // 총 예상비용: 한 달 값에 그 기간의 달수를 곱한다
-  const all = v => `${Math.round(Math.abs(v) * years * 12 / 1e4).toLocaleString()}만 원`, gap = r => ref.cost - r.cost, less = r => `<span class="num">${who} <b>${all(gap(r))}</b> ${gap(r) >= 0 ? '덜' : '더'} 듭니다.</span>`
+  const all = v => `${Math.round(Math.abs(v) * years * 12 / 1e4).toLocaleString()}만 원`, gap = r => ref.cost - r.cost, less = r => `<span class="num">${who} <b>${all(gap(r))}</b> ${gap(r) >= 0 ? '적습니다' : '많습니다'}.</span>`
   const N = ride?.name, term = `${year(years)} 총 예상비용`, trip = ride && `편도는 ${N} ${mins(ride.min)}쯤${N === '기차' ? '(기다리는 시간 포함)' : ''}, 차 ${mins(min)}(${rush?.go ? '출퇴근 평균' : '지금 교통 기준'})입니다.${fresh ? '' : R.keep ? ' 내 차는 팔지 않고 두어 자동차세를 더했습니다.' : ' 내 차는 처분한다고 보았습니다.'}`
   const back = r => r.years > 0 && r.years <= years ? ` 신차비용은 ${span(r.years)}이면 아낀 유지비로 돌아옵니다.` : ''
   const but = ride && best && ride.cost < best.cost ? ` ${ga(N)} 더 싸지만 ${ride.count < 6 ? `하루 ${ride.count}번뿐입니다` : `편도 ${mins(ride.min)}으로 차(${mins(min)})보다 오래 걸립니다`}.` : '', far = min > FARMIN ? ` 다만 편도 ${min}분을 매일 운전해야 합니다.` : ''
   const em = t => `<em${t === N ? ' class="rail"' : ''}>${t}</em>` // 결론에서 권하는 것은 표와 같은 초록, 대중교통은 어디서나 파랑
   // 대중교통을 권할 때도, 차로 다닌다면 어느 차인지 함께 답한다
-  const byCar = !best ? '' : fresh ? ` 차를 산다면 ${n(best)}부터 보세요. ${year(years)}에 ${all(best.cost)}입니다.` : best.cost < ref.cost * (2 - CLOSE) ? ` 차로 다닌다면 ${n(best)}${ro(best.c.name)} 바꾸는 편이 덜 듭니다.` : ' 차로 다닌다면 내 차를 계속 타도 됩니다.'
+  const byCar = !best ? '' : fresh ? ` 차를 산다면 ${n(best)}부터 보세요. ${year(years)}에 ${all(best.cost)}입니다.` : best.cost < ref.cost * (2 - CLOSE) ? ` 차로 다닌다면 ${n(best)}${ro(best.c.name)} 바꾸는 편이 저렴합니다.` : ' 차로 다닌다면 내 차를 계속 타도 됩니다.'
   // 권하는 것으로 다녀도 하루 왕복 3시간이 넘으면 이사도 권한다. 둘 다 괜찮을 때는 빠른 쪽으로 본다
   const daily = 2 * (pick === 'train' ? ride.min : pick === 'both' ? Math.min(ride.min, min) : min), move = pick !== 'wait' && daily > MOVE, hours = `${Math.floor(daily / 60)}시간${daily % 60 ? ` ${daily % 60}분` : ''}`
   let h, p
@@ -333,7 +335,7 @@ function ending(R) {
     h = `새로 산다면 ${em(n(best))}부터 보세요`
     p = `${term}이 ${all(best.cost)}으로 순위가 높은 차 가운데 가장 적습니다.${best === ref ? '' : ` ${less(best)}`}${low !== best && low.cost < best.cost ? ` 순위가 낮은 차 중에는 ${n(low)}, ${all(low.cost)}으로 더 적습니다.` : ''}${far}${but}`
   } else if (pick === 'car') { h = `${em(n(best))}${ro(best.c.name)} 바꾸는 ${move ? '것, 혹은 이사를' : '것을'} 고려해 보세요`; p = `${term}이 ${all(best.cost)}으로 ${less(best)}${back(best)}${far}${but}` }
-  else { h = pick === 'near' ? '바꿀지 말지 경계입니다. 서두르지 않아도 됩니다' : `${em('내 차')}를 계속 타는 편이 낫습니다`; p = best ? `내 차의 ${term}은 ${all(ref.cost)}입니다. 순위가 높은 차 가운데 가장 싼 ${n(best)}${gap(best) > 0 ? `도 ${all(best.cost)}으로 ${all(gap(best))} 덜 드는 데 그칩니다` : `도 ${all(best.cost)}으로 ${all(gap(best))} 더 듭니다`}.${ride && ride.cost < ref.cost ? but : ''}` : '' }
+  else { h = pick === 'near' ? '바꿀지 말지 경계입니다. 서두르지 않아도 됩니다' : `${em('내 차')}를 계속 타는 편이 낫습니다`; p = best ? `내 차의 ${term}은 ${all(ref.cost)}입니다. 순위가 높은 차 가운데 가장 싼 ${n(best)}${gap(best) > 0 ? `도 ${all(best.cost)}으로 ${all(gap(best))} 적은 데 그칩니다` : `도 ${all(best.cost)}으로 ${all(gap(best))} 많습니다`}.${ride && ride.cost < ref.cost ? but : ''}` : '' }
   const never = min > 240 && !['wait', 'train', 'both'].includes(pick)
   if (never) h = '날마다 차로 다니기는 어려운 거리입니다'
   if (move) { if (never || pick !== 'car' || fresh) h += '. 혹은 이사를 고려해 보세요'; p += ` 하루 왕복에 ${hours}이 걸립니다.` }
