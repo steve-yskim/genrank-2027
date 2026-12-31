@@ -1945,10 +1945,6 @@ body:not(.intro) #intro {
 
 /* 낮은 화면에서 기타 정보를 펼쳐도 넘치지 않게 줄 사이를 좁힌다 */
 @media (min-width:1280px) and (max-height:860px) {
-  .screen .sign:has(#etc[open]) {
-    gap: 7px;
-    padding-block: 10px 6px;
-  }
 
   #etc[open] #mycar {
     gap: 3px 10px;
@@ -2141,7 +2137,7 @@ body:not(.intro) #intro {
   display: contents;
 }
 
-/* 왼쪽 칸 맨 아래 한 줄에 왼쪽은 순위 출처, 오른쪽은 로고. 아래 끝을 맞춘다. 높이가 모자란 화면에서 기타 정보를 펴면 로고가 작아진다 */
+/* 왼쪽 칸 맨 아래 한 줄에 왼쪽은 순위 출처, 오른쪽은 로고. 아래 끝을 맞춘다. */
 @media (min-width:1280px) {
   #mark {
     order: 4;
@@ -2172,22 +2168,6 @@ body:not(.intro) #intro {
   }
 }
 
-@media (min-width:1280px) and (max-height:1239px) {
-  .sign:has(#etc[open]) #mark {
-    gap: 6px;
-  }
-
-  .sign:has(#etc[open]) #logo {
-    width: 50px;
-    height: auto;
-  }
-
-  .sign:has(#etc[open]) #rank {
-    font-size: 12px;
-    line-height: 1.35;
-  }
-}
-
 /* 더 자세히까지 펴도 로고와 출처가 한 화면에 들어오게 칸의 높이를 줄인다 */
 @media (min-width:1280px) and (min-height:861px) and (max-height:1290px) {
   #etc[open] #mycar {
@@ -2205,28 +2185,6 @@ body:not(.intro) #intro {
 }
 
 @media (min-width:1280px) and (min-height:861px) and (max-height:1080px) {
-  .screen .sign:has(#etc[open]) #start {
-    height: 40px;
-    min-height: 0;
-  }
-
-  .screen .sign:has(#etc[open]) .place textarea {
-    min-height: 40px;
-    padding-block: 8px;
-  }
-
-  .screen .sign:has(#etc[open]) .place .short {
-    padding-block: 8px;
-  }
-
-  .sign:has(#etc[open]) .opts {
-    gap: 8px;
-    padding-top: 10px;
-  }
-
-  .sign:has(#etc[open]) .ask select {
-    min-height: 36px;
-  }
 
   #etc[open] #mycar {
     gap: 3px 10px;
@@ -2247,25 +2205,6 @@ body:not(.intro) #intro {
 
   #etc[open] #mycar span:not(.nm) {
     margin-top: 1px;
-  }
-}
-
-@media (min-width:1280px) and (min-height:861px) and (max-height:1120px) {
-  .screen .sign:has(#etc[open]) {
-    gap: 8px;
-    padding-block: 12px 10px;
-  }
-
-  .screen .sign:has(#etc[open]) .place {
-    height: 42px;
-    min-height: 0;
-  }
-}
-
-@media (min-width:1280px) and (max-height:860px) {
-  .screen .sign:has(#etc[open]) {
-    gap: 6px;
-    padding-block: 7px 4px;
   }
 }
 
@@ -4995,5 +4934,139 @@ gen-rank {
 @media (min-width:701px) {
   .show .fx summary small {
     text-align: right;
+  }
+}
+
+/* 기타 정보를 펴도 위의 칸들과 아래 로고는 제자리에 있다. 펼친 내용은 그 사이에 들어가고, 모자라면 그 안에서만 내려 본다 */
+@supports selector(::details-content) {
+  @media (min-width:1280px) {
+    #etc[open] {
+      flex: 1 1 0;
+      min-height: 200px;
+    }
+
+    #etc[open]::details-content {
+      box-sizing: border-box;
+      height: calc(100% - var(--sum));
+      margin-inline: -5px -12px;
+      padding: 0 12px 4px 5px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+  }
+
+  @media (min-width:1280px) and (min-height:861px) and (max-height:960px) {
+    #etc[open] {
+      margin-bottom: -12px;
+    }
+
+    #etc[open] #mycar:not(.all) {
+      row-gap: 2px;
+    }
+
+    #etc[open] #mycar:not(.all) :is(input:not([type=checkbox]),select) {
+      height: 29px;
+    }
+
+    #etc[open] #mycar:not(.all) .grp:not(:first-child) {
+      margin-top: 1px;
+      padding-top: 3px;
+    }
+  }
+}
+
+/* 결론 표의 칸 너비를 정해 둔다. 신차비용이나 차 종류를 바꿔 글 길이가 달라져도 칸이 움직이지 않는다. 나머지는 첫 칸이 쓴다 */
+@media (min-width:701px) {
+  #end-t table {
+    table-layout: fixed;
+    --rank: 104px;
+    --took: 89px;
+    --cost: 249px;
+    --gap: 192px;
+  }
+
+  #end-t td:first-child :is(small,small *) {
+    white-space: normal;
+  }
+
+  /* 대중교통 줄에는 “차보다 27분 빠름”이 붙는다 */
+  #end-t table:has(.rail) {
+    --took: 142px;
+  }
+
+  #end-t th:nth-child(2) {
+    width: var(--rank);
+  }
+
+  #end-t th:nth-child(3) {
+    width: var(--took);
+  }
+
+  #end-t th:nth-child(4) {
+    width: var(--cost);
+  }
+
+  #end-t th:nth-child(5) {
+    width: var(--gap);
+  }
+}
+
+@media (min-width:701px) and (max-width:900px) {
+  #end-t table {
+    --rank: 78px;
+    --cost: 162px;
+    --gap: 106px;
+  }
+
+  #end-t table:has(.rail) {
+    --took: 134px;
+  }
+}
+
+@media (min-width:1280px) and (max-width:1409px) {
+  #end-t table {
+    --rank: 86px;
+    --cost: 212px;
+    --gap: 176px;
+  }
+}
+
+@media (min-width:1600px) {
+  #end-t table,
+#end-t table:has(.rail) {
+    --rank: 10%;
+    --took: 12%;
+    --cost: 24.5%;
+    --gap: 19.5%;
+  }
+}
+
+/* 차액이 몇 년 치인지와 한 해 치는 휴대폰에서만 붙인다. 넓은 화면은 표 머리에 “5.5년 차액”이 있다 */
+#end td .per {
+  display: none;
+}
+
+@media (max-width:700px) {
+  #end td .per {
+    display: inline;
+    margin: 0;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--dim);
+  }
+
+  #end td .yr::before {
+    content: ", ";
+  }
+}
+
+/* 아주 좁은 휴대폰에서는 한 달 치와 한 해 치를 두 줄로 나눠 왼쪽 금액과 겹치지 않게 한다 */
+@media (max-width:359px) {
+  #end td .yr {
+    display: block;
+  }
+
+  #end td .yr::before {
+    content: none;
   }
 }

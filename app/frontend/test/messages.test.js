@@ -3,7 +3,7 @@
 import { test, beforeEach, afterEach, mock } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { MSG, WHY, call, needName, needPlace, oldWeek, rest, showChargers, showEmpty, showError, showFinding, tellSlow, transitNote, weatherText } from '../src/messages.js'
+import { MSG, WHY, call, endNote, needName, needPlace, oldWeek, rest, showChargers, showEmpty, showError, showFinding, tellSlow, transitNote, weatherText } from '../src/messages.js'
 import { fetchJson, route } from '../api/_lib.js'
 
 const real = globalThis.fetch
@@ -90,6 +90,11 @@ test('충전소 창은 목록, 0개, 실패를 모두 알린다', async () => {
 })
 test('한 가지만 못 읽으면 그 자리에만 알린다', () => {
   assert.deepEqual([undefined, 'error', { lost: 'KTX' }, {}].map(transitNote), [MSG.reading, MSG.transit, MSG.fare('KTX'), MSG.noTransit])
+  const under = (t, km = 121) => endNote(t, km).replace(/<[^>]+>/g, '')
+  assert.equal(under({ transit: null, train: null }), MSG.noRide + MSG.coach); assert.equal(under({ transit: null, train: null }, 12), MSG.noRide)
+  assert.equal(under('error'), MSG.skip); assert.equal(under({ lost: '기차', transit: {} }), MSG.skipFare('기차')); assert.match(under(undefined), /읽는 중입니다/)
+  assert.equal(under({ transit: {}, train: null }, 121, 0) + endNote({ transit: {} }, 40, ['대중교통은', 130]), `<p class="src">대중교통은 편도 130분으로 차의 두 배가 넘어 제외했습니다.</p>`)
+  assert.equal(endNote({ transit: { fare: 1500 }, train: null }, 121), '')
   assert.equal(weatherText(null), MSG.weather); assert.equal(weatherText({ day: '내일', temp: -3 }), '내일 예보 -3도')
   mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-31') })
   assert.equal(oldWeek('2026-12-27'), ''); assert.equal(oldWeek('2026-12-20'), MSG.old('2026-12-20'))

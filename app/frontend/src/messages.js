@@ -1,8 +1,8 @@
 // 결과가 비거나, 늦거나, 실패했을 때 화면에 뜨는 글과 그 글을 띄우는 함수를 한곳에 모았다.
-// 빈 결과: showEmpty(빈 칸), needPlace·noPlaceRow(없는 장소), showChargers(충전소 0개), transitNote(대중교통 0개), MSG.noCar(왕복하는 차 0대)
+// 빈 결과: showEmpty(빈 칸), needPlace·noPlaceRow(없는 장소), showChargers(충전소 0개), transitNote·endNote(대중교통 0개), MSG.noCar(왕복하는 차 0대)
 // 느린 응답: showFinding(찾는 중) → 4초 뒤 tellSlow
-// API 오류: call(오류를 글로 바꿈) → showError(화면에 띄움), rest(한도와 남은 시간), showChargers·transitNote·weatherText(한 가지만 실패)
-// main.js는 이 함수들을 부르고, 결과 문장 안에 들어가는 글(MSG.noCar, MSG.rush, MSG.skip, MSG.noSave)만 직접 넣는다. 글은 화면에 나오는 그대로이고, 언제 뜨는지는 줄 끝에 적었다.
+// API 오류: call(오류를 글로 바꿈) → showError(화면에 띄움), rest(한도와 남은 시간), showChargers·transitNote·endNote·weatherText(한 가지만 실패)
+// main.js는 이 함수들을 부르고, 결과 문장 안에 들어가는 글(MSG.noCar, MSG.rush, MSG.noSave)만 직접 넣는다. 글은 화면에 나오는 그대로이고, 언제 뜨는지는 줄 끝에 적었다.
 const $ = s => document.querySelector(s)
 // 사람이 친 글과 API가 준 글은 이것을 거쳐 화면에 넣는다
 export const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
@@ -27,8 +27,9 @@ export const MSG = {
   failed: '길을 읽지 못했습니다. 출발을 다시 눌러 주세요.', // WHY에 없는 API 오류
   transit: '대중교통 요금을 읽지 못했습니다. ', // 대중교통만 실패. 나머지 결과는 그대로 둔다
   fare: name => `${name} 요금을 읽지 못했습니다. `, // 시간은 읽었고 요금만 실패
-  skip: '대중교통 요금을 읽지 못해 뺐습니다.', // 위와 같은 때 결론 표 아래
-  skipFare: name => `${name} 요금은 읽지 못해 뺐습니다.`,
+  skip: '대중교통 요금을 읽지 못해 제외했습니다.', // 위와 같은 때 결론 표 아래
+  skipFare: name => `${name} 요금은 읽지 못해 제외했습니다.`,
+  tooSlow: (name, min) => `${name} 편도 ${min}분으로 차의 두 배가 넘어 제외했습니다.`, // 차보다 두 배 넘게, 30분 넘게 더 걸림. 결론 표 아래
   rush: '출퇴근 시간 예상을 읽지 못해 지금 교통 기준입니다.', // 8시·18시 예상만 실패
   charger: '충전소를 읽지 못했습니다. 닫고 다시 눌러 주세요.', // 충전소 창에서 실패
   weather: '기온 못 읽음', // 예보만 실패. 겨울과 상온으로는 볼 수 있다
@@ -39,6 +40,8 @@ export const MSG = {
   noCharger: '가까운 곳에서 누구나 쓸 만한 충전소를 찾지 못했습니다.', // 충전소가 0개
   noTransit: '이 길에서 요금을 알 수 있는 대중교통을 찾지 못했습니다. ', // 대중교통이 0개
   noCar: n => `${n}대 모두 충전 없이는 못 돌아옵니다`, // 왕복하는 차가 0대
+  noRide: '이 길에서 요금을 알 수 있는 기차나 버스를 찾지 못해 대중교통은 제외했습니다.', // 위와 같은 때 결론 표 아래
+  coach: ' 시외버스는 따로 확인해 주세요.', // 차로 25km가 넘는 길이면 위의 글에 붙인다. 시외버스 요금은 받지 않는다
   // 지난 자료
   old: week => ` 새 측정을 아직 받지 못해 ${week} 순위를 보여 줍니다.`, // GenRank.com 새 측정을 9일 넘게 받지 못함
   // 저장이 막힌 브라우저
@@ -98,6 +101,11 @@ export async function showChargers(car, x, y) {
 }
 // 대중교통이 결과에 없는 까닭: 읽는 중, 실패, 요금만 실패, 0개
 export const transitNote = train => train === undefined ? MSG.reading : train === 'error' ? MSG.transit : train.lost ? MSG.fare(train.lost) : MSG.noTransit
+// 같은 까닭을 결론 표 아래에 적는다. 대중교통이 표에 있으면 빈 글이다
+export const endNote = (train, km, slow) => {
+  const say = train === undefined ? '대중교통 요금을 읽는 중입니다. 읽으면 순위가 바뀔 수 있습니다.' : train === 'error' ? MSG.skip : slow ? MSG.tooSlow(...slow) : train.lost ? MSG.skipFare(train.lost) : train.transit || train.train ? '' : MSG.noRide + (km > 25 ? MSG.coach : '')
+  return say && `<p class="src">${say}</p>`
+}
 // 예보를 못 읽어도 나머지 계산은 그대로 한다
 export const weatherText = t => t ? `${t.day} 예보 ${t.temp}도` : MSG.weather
 // GenRank.com 새 측정이 9일 넘게 오지 않으면 어느 주의 순위인지 알린다
