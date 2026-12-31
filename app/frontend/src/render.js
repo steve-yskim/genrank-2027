@@ -1,6 +1,6 @@
 import { AGE, burden, buyTax, carTax, DAYS, driveCost, judge, legText, life, ro, tollCut } from './logic.js'
-import { MSG } from './messages.js'
-export const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
+import { esc, MSG } from './messages.js'
+export { esc }
 export const G = 'https://www.genrank.com/ko-kr/'
 // 질문을 고르지 않으면 편도 100km부터 장거리 질문의 순위를 쓴다
 export const FAR = 100, LONG = 'electric-cars-long-distance-driving-ko'

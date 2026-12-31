@@ -1,6 +1,11 @@
 // 결과가 비거나, 늦거나, 실패했을 때 화면에 뜨는 글과 그 글을 띄우는 함수를 한곳에 모았다.
-// 글은 화면에 나오는 그대로다. 언제 뜨는지는 줄 끝에 적었다.
+// 빈 결과: showEmpty(빈 칸), needPlace·noPlaceRow(없는 장소), showChargers(충전소 0개), transitNote(대중교통 0개), MSG.noCar(왕복하는 차 0대)
+// 느린 응답: showFinding(찾는 중) → 4초 뒤 tellSlow
+// API 오류: call(오류를 글로 바꿈) → showError(화면에 띄움), rest(한도와 남은 시간), showChargers·transitNote·weatherText(한 가지만 실패)
+// main.js는 이 함수들을 부르고, 결과 문장 안에 들어가는 글(MSG.noCar, MSG.rush, MSG.skip, MSG.noSave)만 직접 넣는다. 글은 화면에 나오는 그대로이고, 언제 뜨는지는 줄 끝에 적었다.
 const $ = s => document.querySelector(s)
+// 사람이 친 글과 API가 준 글은 이것을 거쳐 화면에 넣는다
+export const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
 
 // 서버 함수(app/frontend/api)가 돌려주는 error 값마다 다른 글을 띄운다
 export const WHY = {
@@ -68,3 +73,32 @@ export function rest(sec) {
   }
   say('1분 뒤에 다시 시도해주세요.'); $('#status').className = 'head'; clock = setInterval(tick, 250); tick()
 }
+
+// 출발을 누르면 세 탭에 찾는 중이라고 알리고, 4초가 지나면 느리다고 바꾼다. 답이 오면 돌려준 값으로 clearTimeout을 부른다
+export function showFinding(still) {
+  $('#cost-h').innerHTML = $('#end-h').innerHTML = MSG.finding; status(MSG.finding)
+  return tellSlow(still)
+}
+// 길을 찾지 못했다. API 한도면 남은 시간과 “다시 시도” 단추를, 아니면 까닭을 빨간 글씨로 띄운다
+export const showError = x => x.wait ? rest(x.wait) : status(esc(x.message), true)
+// 집이나 직장 칸이 비어 있다
+export const showEmpty = names => status(MSG.empty(names.join('과 ')), true)
+// 장소 이름이 너무 짧거나, 찾은 곳이 0개다. showError가 화면에 띄운다
+export function needName(q, name) { if (q.length < 2) throw new Error(MSG.short(name)) }
+export function needPlace(items, q) { if (!items.length) throw new Error(`“${q}” ${MSG.noPlace}`) }
+// 칸에 쓰는 동안 뜨는 장소 목록이 0개일 때 목록 자리에 넣는다
+export const noPlaceRow = `<li><button type="button">${MSG.noPlace}</button></li>`
+// 멈춘 곳에서 가까운 충전소 창: 찾는 중, 목록, 0개, 실패를 모두 이 창에 띄운다
+export async function showChargers(car, x, y) {
+  $('#dlg-h').textContent = `${car}, 멈춘 곳에서 가까운 충전소`; $('#dlg-b').textContent = '찾고 있습니다.'; $('#dlg').showModal()
+  try {
+    const { items } = await call('chargers', { x, y })
+    $('#dlg-b').innerHTML = items.length ? `<ul>${items.map(c => `<li><a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name)}</a> ${(c.m / 1000).toFixed(1)}km</li>`).join('')}</ul>` : MSG.noCharger
+  } catch { $('#dlg-b').textContent = MSG.charger }
+}
+// 대중교통이 결과에 없는 까닭: 읽는 중, 실패, 요금만 실패, 0개
+export const transitNote = train => train === undefined ? MSG.reading : train === 'error' ? MSG.transit : train.lost ? MSG.fare(train.lost) : MSG.noTransit
+// 예보를 못 읽어도 나머지 계산은 그대로 한다
+export const weatherText = t => t ? `${t.day} 예보 ${t.temp}도` : MSG.weather
+// GenRank.com 새 측정이 9일 넘게 오지 않으면 어느 주의 순위인지 알린다
+export const oldWeek = week => (Date.now() - Date.parse(week)) / 864e5 > 9 ? MSG.old(week) : ''

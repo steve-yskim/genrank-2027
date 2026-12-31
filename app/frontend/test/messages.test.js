@@ -3,12 +3,12 @@
 import { test, beforeEach, afterEach, mock } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { MSG, WHY, call, rest, tellSlow } from '../src/messages.js'
+import { MSG, WHY, call, needName, needPlace, oldWeek, rest, showChargers, showEmpty, showError, showFinding, tellSlow, transitNote, weatherText } from '../src/messages.js'
 import { fetchJson, route } from '../api/_lib.js'
 
 const real = globalThis.fetch
 let page
-beforeEach(() => { page = {}; globalThis.document = { querySelector: q => page[q] ??= { innerHTML: '', textContent: '', className: '', style: {} } } })
+beforeEach(() => { page = {}; globalThis.document = { querySelector: q => page[q] ??= { innerHTML: '', textContent: '', className: '', style: {}, showModal() { this.open = true } } } })
 afterEach(() => { globalThis.fetch = real; delete globalThis.document; mock.timers.reset() })
 const json = (status, body) => ({ ok: status < 400, status, json: async () => body })
 // 브라우저의 call()이 실제 서버 함수를 지나 바깥 API에 닿게 잇는다. outside는 바깥 API의 답이다
@@ -61,4 +61,36 @@ test('4초가 넘으면 느리다고 알리고, 그 전에 끝나면 띄우지 �
 test('적어 둔 안내는 모두 화면 코드에서 쓴다', () => {
   const code = ['main.js', 'messages.js'].map(f => readFileSync(new URL('../src/' + f, import.meta.url), 'utf8')).join('\n')
   for (const k of Object.keys(MSG)) assert.ok(code.includes('MSG.' + k), `쓰이지 않는 안내: ${k}`)
+})
+test('오류는 까닭을 빨간 글씨로, 한도는 남은 시간으로 화면에 띄운다', async () => {
+  globalThis.fetch = async () => { throw new TypeError('Failed to fetch') }
+  await call('commute', {}).catch(showError)
+  assert.equal(page['#status'].innerHTML, MSG.offline); assert.equal(page['#status'].className, 'head err'); assert.equal(page['#wait'], undefined)
+  mock.timers.enable({ apis: ['setInterval', 'Date'] })
+  showError({ message: WHY.too_many, wait: 20 }); assert.equal(page['#wait'].hidden, false); assert.equal(page['#w-sec'].textContent, '0:20')
+  rest(0); assert.equal(page['#wait'].hidden, true)
+})
+test('찾는 동안 세 탭에 알리고, 4초가 넘으면 느리다고 바꾼다', () => {
+  mock.timers.enable({ apis: ['setTimeout'] })
+  showFinding(() => true)
+  for (const q of ['#status', '#cost-h', '#end-h']) assert.equal(page[q].innerHTML, MSG.finding)
+  mock.timers.tick(4000); assert.equal(page['#status'].innerHTML, MSG.slow)
+})
+test('빈 칸, 짧은 이름, 없는 장소를 저마다 알린다', () => {
+  showEmpty(['집', '직장']); assert.match(page['#status'].innerHTML, /집과 직장이 비어 있어 계산할 수 없습니다/)
+  assert.throws(() => needName('강', '집'), { message: MSG.short('집') }); needName('강남', '집')
+  try { needPlace([], 'A&B') } catch (x) { showError(x) }
+  assert.equal(page['#status'].innerHTML, `“A&#38;B” ${MSG.noPlace}`); needPlace([{}], '강남')
+})
+test('충전소 창은 목록, 0개, 실패를 모두 알린다', async () => {
+  const open = async outside => { page = {}; wire(outside); await showChargers('EV3', 127, 37); assert.equal(page['#dlg'].open, true); return page['#dlg-b'] }
+  assert.match((await open(() => json(200, { items: [{ name: '시청 충전소', url: 'https://place.example/1', m: 1240 }] }))).innerHTML, /시청 충전소<\/a> 1\.2km/)
+  assert.equal((await open(() => json(200, { items: [] }))).innerHTML, MSG.noCharger)
+  assert.equal((await open(() => json(500, {}))).textContent, MSG.charger)
+})
+test('한 가지만 못 읽으면 그 자리에만 알린다', () => {
+  assert.deepEqual([undefined, 'error', { lost: 'KTX' }, {}].map(transitNote), [MSG.reading, MSG.transit, MSG.fare('KTX'), MSG.noTransit])
+  assert.equal(weatherText(null), MSG.weather); assert.equal(weatherText({ day: '내일', temp: -3 }), '내일 예보 -3도')
+  mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-31') })
+  assert.equal(oldWeek('2026-12-27'), ''); assert.equal(oldWeek('2026-12-20'), MSG.old('2026-12-20'))
 })
