@@ -73,6 +73,8 @@ npm test         # 계산과 오류 안내 검사
 - 질문: <https://genrank-2027.vercel.app/q/electric-cars-long-distance-driving-ko/>
 - 전체 목록: <https://genrank-2027.vercel.app/sitemap.xml>
 
+만들어진 페이지는 저장소의 [car](app/frontend/car), [c](app/frontend/c), [q](app/frontend/q) 폴더에도 있고, 만드는 코드는 [pages.mjs](app/frontend/pages.mjs)입니다.
+
 </ul>
 
 ### 휴대폰 화면
@@ -449,7 +451,7 @@ GenRank.com 순위만으로는 내 길에서 어떤지 알 수 없어, 아래 AP
 월요일에 받은 값은 다음 순서로 화면까지 갑니다. 검사나 빌드가 하나라도 실패하면 올리지 않으므로, 잘못된 값 대신 지난주 화면이 남습니다.
 
 ```
-새로 받기 → cars.json과 공유 그림 다시 만들기 → 계산·오류 안내 검사 → 빌드 → 바뀐 값만 커밋 → 자동 배포
+새로 받기 → cars.json과 공유 그림 다시 만들기 → 계산·오류 안내 검사 → 차·분류·질문 페이지 만들기와 빌드 → 바뀐 값만 커밋 → 자동 배포
 ```
 
 순위가 바뀌면 추천 차, 찾은 사실의 숫자, 차·분류·질문 페이지의 제목까지 함께 바뀝니다. 신차비용과 300여 건 테스트는 직접 조사하고 센 값이라 저절로 바뀌지 않습니다.
@@ -638,7 +640,7 @@ pip install pillow && python scripts/build_og.py   # 공유 그림
 
 - `app/frontend/src/phone.css` 휴대폰과 중간 크기 규칙, `app/frontend/src/style.css` 나머지 화면
 
-- `app/frontend/src/render.js` 첫 HTML에 넣는 글, `app/frontend/src/main.js` 화면 동작
+- `app/frontend/src/render.js` 첫 HTML에 넣는 글(`index.html`의 이름 붙은 자리에 빌드할 때 들어감), `app/frontend/src/main.js` 화면 동작
 
 - `app/frontend/pages.mjs` 차마다(`/car/…/`), 분류마다(`/c/…/`), 질문마다(`/q/…/`) 페이지와 `sitemap.xml`을 만듭니다. `npm run dev`와 `npm run build` 앞에 저절로 돕니다
 

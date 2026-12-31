@@ -10,6 +10,7 @@ const src = `<p class="src">추천과 순위 출처: <a href="https://www.genran
 const page = ({ path, og, title, desc, h1, body }) => {
   mkdirSync(at(path), { recursive: true })
   writeFileSync(at(path + 'index.html'), `<!doctype html>
+<!-- pages.mjs가 cars.json(GenRank.com API 응답과 공공데이터)으로 만든 페이지. 매주 월요일에 다시 만든다 -->
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${SITE}/${path}">
 <meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${SITE}/${path}"><meta property="og:image" content="${SITE}/og/${og}.png"><meta name="twitter:card" content="summary_large_image">

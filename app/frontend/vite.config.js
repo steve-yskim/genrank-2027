@@ -25,11 +25,12 @@ const api = () => ({
   },
 })
 // 첫 HTML에 추천 차와 겨울 거리를 글자로 넣는다 (검색 노출)
+// index.html의 <!--이름--> 자리를 render.js의 shell()이 만든 글로 바꾼다. “이름: 설명”의 설명은 읽는 사람을 위한 것이고 배포본에는 남지 않는다
 const first = () => ({
   name: 'first-html',
   transformIndexHtml: html => {
-    const data = JSON.parse(readFileSync(new URL('./src/data/cars.json', import.meta.url), 'utf8')), parts = { ...shell(data), last: lastHtml(SAMPLES[0], data), google: esc(calendar(SITE, data.built).google) }
-    return brand(html.replace(/<!--(\w+)-->/g, (m, k) => ({ ...parts, site: SITE })[k] ?? m))
+    const data = JSON.parse(readFileSync(new URL('./src/data/cars.json', import.meta.url), 'utf8')), parts = { ...shell(data), last: lastHtml(SAMPLES[0], data), google: esc(calendar(SITE, data.built).google), note: '' }
+    return brand(html.replace(/<!--(\w+)(?::[^>]*)?-->/g, (m, k) => ({ ...parts, site: SITE })[k] ?? m))
   },
 })
 export default defineConfig(({ mode }) => {

@@ -36,5 +36,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app/frontend/src/data data/specs.json app/frontend/public/og
+          git add app/frontend/src/data data/specs.json app/frontend/public/og app/frontend/car app/frontend/c app/frontend/q
           git diff --cached --quiet || { git commit -m "주간 순위 갱신" && git push; }
