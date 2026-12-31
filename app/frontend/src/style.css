@@ -1803,7 +1803,7 @@ body:not(.intro) #intro {
 /* 대중교통 이름은 카카오맵 길찾기 링크다 */
 #end .rail td:first-child b a,
 #bars .t b a {
-  text-decoration: underline;
+  text-decoration: underline dotted;
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
 }
