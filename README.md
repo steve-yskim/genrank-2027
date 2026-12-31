@@ -576,6 +576,7 @@ GenRank.com 순위만으로는 내 길에서 어떤지 알 수 없어, 아래 AP
 | 4초가 넘게 걸림 | "4초가 넘었습니다. 연결이 느린 것 같아요." | `showFinding()` → `tellSlow()` |
 | 연결이 끊김 | "인터넷 연결을 확인하고 출발을 다시 눌러 주세요."(폭 1279px 이하에서는 단추 이름을 따라 "결과 보기를 다시 눌러 주세요") | `call()` → `showError()` |
 | 길찾기 API가 9초 안에 답하지 않음 | "길찾기가 9초 안에 답하지 않았습니다. 출발을 다시 눌러 주세요." | `call()` → `showError()` |
+| 길찾기 API가 그 밖의 오류를 돌려줌 | "길을 읽지 못했습니다. 출발을 다시 눌러 주세요." | `call()` → `showError()` |
 | API 한도에 닿음 | "API 한도에 도달했습니다"와 남은 시간. 다 지나면 "다시 시도" 단추가 켜짐 | `rest()` |
 | 대중교통 요금만 읽지 못함 | "대중교통 요금을 읽지 못해 제외했습니다." 나머지 결과는 그대로 둠 | `transitNote()`, `endNote()` |
 | 요금을 알 수 있는 기차나 버스가 없음 | 결론 표 아래에 "이 길에서 요금을 알 수 있는 기차나 버스를 찾지 못해 대중교통은 제외했습니다. 시외버스는 따로 확인해 주세요."(차로 25km 이하인 길에서는 앞 문장만) | `transitNote()`, `endNote()` |
@@ -673,7 +674,7 @@ Vercel에서 루트를 `app/frontend`로 두고 환경 변수 `KAKAO_REST_KEY`, 
 | 데이터 옆의 GenRank.com 링크 | 첫 화면의 "AI 1위"와 왕복 목록은 차마다, 유지비와 결론 표는 순위마다, 질문은 질문마다 링크가 있습니다. [render.js](app/frontend/src/render.js)의 `ranked`, `link`, `lane`, `source`, [main.js](app/frontend/src/main.js)의 `rankUrl` |
 | 측정 주와 매주 자동 갱신 | 순위 옆에 "측정 주". [weekly.yml](.github/workflows/weekly.yml)이 월요일 06:17에 새 응답을 받아 검사하고 올립니다. 받은 응답은 `data/raw/`에 두고 다시 씁니다. [갱신 이력](#43-자동-갱신과-갱신-이력) |
 | 차, 분류, 질문마다 따로 열리는 주소 | 분류 3개 [https://genrank-2027.vercel.app/c/ev/](https://genrank-2027.vercel.app/c/ev/), [https://genrank-2027.vercel.app/c/<wbr>cars/](https://genrank-2027.vercel.app/c/cars/), [https://genrank-2027.vercel.app/c/<wbr>suvs/](https://genrank-2027.vercel.app/c/suvs/)(순위 옆에 왕복 거리별 총 예상비용), 차 24대 [https://genrank-2027.vercel.app/car/<wbr>casper-<wbr>electric/](https://genrank-2027.vercel.app/car/casper-electric/), 질문 6개 [https://genrank-2027.vercel.app/q/<wbr>electric-<wbr>cars-<wbr>long-<wbr>distance-<wbr>driving-ko/](https://genrank-2027.vercel.app/q/electric-cars-long-distance-driving-ko/). 제목, 설명, 공유 그림이 저마다 다릅니다([예](#45-주소마다-다른-제목과-공유-그림)). [pages.mjs](app/frontend/pages.mjs)의 `page()`, <https://genrank-2027.vercel.app/sitemap.xml> |
-| 빈 결과, 느림, 오류를 화면에서 알림 | **빈 결과:** "찾는 곳이 없습니다. 동네나 역 이름으로 넣어 보세요.", "10대 모두 충전 없이는 못 돌아옵니다"(대수는 길마다 다름). **느림:** "4초가 넘었습니다. 연결이 느린 것 같아요." **오류:** "길을 읽지 못했습니다. 출발을 다시 눌러 주세요." 글은 [messages.js](app/frontend/src/messages.js)의 `MSG`에 있고, 느림과 오류는 `tellSlow()`와 `call()`이 알립니다. [상황 열두 가지와 화면 그림](#46-결과가-비거나-늦거나-실패할-때) |
+| 빈 결과, 느림, 오류를 화면에서 알림 | **빈 결과:** "찾는 곳이 없습니다. 동네나 역 이름으로 넣어 보세요.", "10대 모두 충전 없이는 못 돌아옵니다"(대수는 길마다 다름). **느림:** "4초가 넘었습니다. 연결이 느린 것 같아요." **오류:** "길을 읽지 못했습니다. 출발을 다시 눌러 주세요." 글은 [messages.js](app/frontend/src/messages.js)의 `MSG`에 있고, 느림과 오류는 `tellSlow()`와 `call()`이 알립니다. [상황 열세 가지와 화면 그림](#46-결과가-비거나-늦거나-실패할-때) |
 | 결과를 본 다음 할 일 | [결과를 본 다음](#33-결과를-본-다음)의 표 |
 | 함께 엮은 데이터 | 전기차 인증 주행거리, 표시연비, 열차 시간, 기름값, 길찾기, 대중교통, 최저 기온 |
 
