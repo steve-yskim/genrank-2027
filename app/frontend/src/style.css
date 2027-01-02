@@ -2345,7 +2345,8 @@ h1 .ln,
   text-wrap: balance;
 }
 
-.tops-b {
+.tops-b,
+.to-rank {
   min-height: 0;
   line-height: inherit;
   padding: 0;
@@ -2364,7 +2365,7 @@ h1 .ln,
   cursor: pointer;
 }
 
-.tops-b:hover {
+:is(.tops-b,.to-rank):hover {
   color: var(--home);
 }
 
