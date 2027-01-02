@@ -60,6 +60,13 @@ npm test         # 계산과 오류 안내 검사
 - 결론 표의 "전기차" 순위 → <https://www.genrank.com/ko-kr/c/products-vehicles-ev>
 - 질문 "장거리 주행에 좋은 전기차는?" → <https://www.genrank.com/ko-kr/q/electric-cars-long-distance-driving-ko>
 
+공개 화면의 첫 HTML에는 이렇게 들어 있습니다(주소의 한글을 풀고 title은 제외).
+
+```html
+<a href="https://www.genrank.com/ko-kr/e/현대-캐스퍼-일렉트릭">AI 1위</a>
+<a href="https://www.genrank.com/ko-kr/c/products-vehicles-ev">전기차</a>, 측정 주 2026-12-27
+```
+
 </ul>
 
 ### 차, 분류, 질문마다 있는 페이지
@@ -101,13 +108,14 @@ npm test         # 계산과 오류 안내 검사
 
 <ul>
 
-| 상황 | 화면에 나오는 글 |
-|:--|:--|
-| 빈 결과 | "찾는 곳이 없습니다. 동네나 역 이름으로 넣어 보세요." |
-| 4초 넘게 걸림 | "4초가 넘었습니다. 연결이 느린 것 같아요." |
-| 연결이 끊김 | "인터넷 연결을 확인하고 결과 보기를 다시 눌러 주세요." |
+| 상황 | 화면에 나오는 글 | 띄우는 코드 |
+|:--|:--|:--|
+| 빈 결과 | "찾는 곳이 없습니다. 동네나 역 이름으로 넣어 보세요." | `needPlace()` → `showError()` |
+| 4초 넘게 걸림 | "4초가 넘었습니다. 연결이 느린 것 같아요." | `showFinding()` → `tellSlow()` |
+| 연결이 끊김 | "인터넷 연결을 확인하고 결과 보기를 다시 눌러 주세요." | `call()` → `showError()` |
+| API 오류 | "길을 읽지 못했습니다. 결과 보기를 다시 눌러 주세요." | `call()` → `showError()` |
 
-띄우는 코드는 [messages.js](app/frontend/src/messages.js), 일부러 일으켜 보는 검사는 [messages.test.js](app/frontend/test/messages.test.js), 나머지 상황은 [4.6](#46-결과가-비거나-늦거나-실패할-때)에 있습니다.
+함수는 모두 [messages.js](app/frontend/src/messages.js)에 있고, 결과 제목 자리에 글을 띄웁니다. 일부러 일으켜 보는 검사는 [messages.test.js](app/frontend/test/messages.test.js), 나머지 상황은 [4.6](#46-결과가-비거나-늦거나-실패할-때)에 있습니다.
 
 </ul>
 
@@ -679,18 +687,5 @@ Vercel에서 루트를 `app/frontend`로 두고 환경 변수 `KAKAO_REST_KEY`, 
 | 빈 결과, 느림, 오류를 화면에서 알림 | **빈 결과:** "찾는 곳이 없습니다. 동네나 역 이름으로 넣어 보세요.", "10대 모두 충전 없이는 못 돌아옵니다"(대수는 길마다 다름). **느림:** "4초가 넘었습니다. 연결이 느린 것 같아요." **오류:** "길을 읽지 못했습니다. 출발을 다시 눌러 주세요." 글은 [messages.js](app/frontend/src/messages.js)의 `MSG`에 있고, 느림과 오류는 `tellSlow()`와 `call()`이 알립니다. [상황 열세 가지와 화면 그림](#46-결과가-비거나-늦거나-실패할-때) |
 | 결과를 본 다음 할 일 | [결과를 본 다음](#33-결과를-본-다음)의 표 |
 | 함께 엮은 데이터 | 전기차 인증 주행거리, 표시연비, 열차 시간, 기름값, 길찾기, 대중교통, 최저 기온 |
-
-<details>
-<summary>첫 HTML에 들어 있는 링크</summary>
-
-순위 옆 링크는 첫 HTML에 이렇게 들어 있습니다(주소의 한글을 풀고 title은 제외).
-
-```html
-<a href="https://www.genrank.com/ko-kr/e/현대-캐스퍼-일렉트릭">AI 1위</a>
-<a href="https://www.genrank.com/ko-kr/e/현대-더-뉴-아이오닉6-롱레인지">질문 1·5·8위 등, GenRank</a>
-<a href="https://www.genrank.com/ko-kr/c/products-vehicles-ev">전기차</a>, 측정 주 2026-12-27
-```
-
-</details>
 
 </ul>
