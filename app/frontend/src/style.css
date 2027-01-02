@@ -2232,6 +2232,23 @@ body:not(.intro) #intro {
   text-decoration-color: currentColor;
 }
 
+/* 자료 옆의 순위 링크: 설명 글의 회색보다 진하게 쓰고, 다른 사이트로 나간다는 화살표를 붙인다 */
+:is(.who small,#bars small,#end .rank,.cmp small) a {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: currentColor;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+  padding-right: 1em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='%2316803f' stroke-width='1.700'%3E%3Cpath d='M1.500 8.500 8.300 1.700M3 1.500h5.500V7'/%3E%3C/svg%3E") right 50% / .72em no-repeat;
+}
+
+.src a[href*="genrank.com"] {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+
 #cold {
   width: min(520px,calc(100vw - 24px));
 }
@@ -4987,7 +5004,7 @@ gen-rank {
 @media (min-width:701px) {
   #end-t table {
     table-layout: fixed;
-    --rank: 104px;
+    --rank: 122px;
     --took: 89px;
     --cost: 249px;
     --gap: 192px;
@@ -5021,7 +5038,7 @@ gen-rank {
 
 @media (min-width:701px) and (max-width:900px) {
   #end-t table {
-    --rank: 78px;
+    --rank: 94px;
     --cost: 162px;
     --gap: 106px;
   }
@@ -5033,7 +5050,7 @@ gen-rank {
 
 @media (min-width:1280px) and (max-width:1409px) {
   #end-t table {
-    --rank: 86px;
+    --rank: 102px;
     --cost: 212px;
     --gap: 176px;
   }
