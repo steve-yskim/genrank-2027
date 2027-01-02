@@ -218,7 +218,7 @@ function verdict() {
   const same1 = t && data.cars[0].key === cars[0].key
   const tail = t && !same1 ? ` 종합 1위 ${esc(data.cars[0].name)}${t.at == null ? '도 돌아옵니다' : `${eun(data.cars[0].name)} ${end(t)}`}.` : ''
   const why = pickd == null ? `가장 멀리 가는 ${esc(cars[far].name)}도 ${legText(js[far].at, route.go.km)}에서 ${js[far].state === 'stop' ? '멈춥니다' : '멈출 수 있습니다'}.` : `${head}. ${esc(cars[pickd].name)}${eun(cars[pickd].name)} ${list.slug ? '이 질문' : '종합'} 순위 ${cars[pickd].rank}위${pickd ? `이고, ${cars[0].rank}위 ${esc(cars[0].name)}${eun(cars[0].name)} ${end(js[0])}` : '입니다'}.`
-  return `${pickd != null ? `GenRank.com 전기차 추천 중에 왕복되고 순위가 가장 높은 차량은 <em>${esc(cars[pickd].name)}</em><span class="sep">, </span><span class="num"><b>${left(pickd)}km</b> 넘게 남음</span>` : stop === n ? MSG.noCar(n) : '확실히 돌아오는 차가 없습니다'}<small>${$('#workCharge').checked ? '집과 직장에서 충전하면' : '집에서만 충전하면'} ${why}${opt().season === 'temp' && temp.temp < COLD ? ' 영하 7도 아래라 실제로는 더 짧을 수 있습니다.' : ''}${pickd != null && later(cars[pickd]) < need() ? ` 지금은 돌아오지만 ${year(life(total() * days() * 12))} 뒤 배터리가 줄면 겨울에는 어렵습니다.` : ''}${stale()}${tail}${guess.home}${guess.work}</small>`
+  return `${pickd != null ? `${topsB('GenRank.com 전기차 추천')} 중에 왕복되고 순위가 가장 높은 차량은 <em>${esc(cars[pickd].name)}</em><span class="sep">, </span><span class="num"><b>${left(pickd)}km</b> 넘게 남음</span>` : stop === n ? MSG.noCar(n) : '확실히 돌아오는 차가 없습니다'}<small>${$('#workCharge').checked ? '집과 직장에서 충전하면' : '집에서만 충전하면'} ${why}${opt().season === 'temp' && temp.temp < COLD ? ' 영하 7도 아래라 실제로는 더 짧을 수 있습니다.' : ''}${pickd != null && later(cars[pickd]) < need() ? ` 지금은 돌아오지만 ${year(life(total() * days() * 12))} 뒤 배터리가 줄면 겨울에는 어렵습니다.` : ''}${stale()}${tail}${guess.home}${guess.work}</small>`
 }
 function finish() {
   running = false
@@ -247,6 +247,8 @@ const num = (id, d, lo = 0, hi = Infinity) => { const v = $('#' + id).value; ret
 // 한계를 넘는 값은 칸에도 고쳐 적는다
 for (const x of document.querySelectorAll('#mycar input[type=number],#n-etc input[type=number]')) x.addEventListener('change', () => { if (x.value === '') return; const v = Math.min(x.max === '' ? Infinity : +x.max, Math.max(+x.min, +x.value)); if (v !== +x.value) { x.value = v; if (route && !x.id.startsWith('n-')) costs() } })
 const days = () => num('days', DAYS, 1, 31)
+// 결과 제목의 GenRank.com: 첫 화면 제목처럼 점선이고, 누르면 이번 주 순위 창을 연다
+const topsB = t => `<button type="button" class="tops-b" aria-haspopup="dialog" title="이번 주 순위 보기">${t}</button>`
 const link = (n, slug) => `<a href="${G}e/${encodeURIComponent(slug)}">${esc(n)}</a>`
 // 내 차에서 이 차로 바꾸면
 // 신차비용에서 빼는 보조금: 전기차는 차종별 국비와 전환지원금, 직접 넣은 지방 보조금까지. 국비가 없는 차는 지방 보조금도 없다
@@ -456,7 +458,7 @@ function costs() {
     note = `기차는 ${add ? `${add} 버스·지하철 요금을 더하고 정기권 할인은` : '정기권 할인을'} 제외한 값입니다. ${!t.last && t.lastKm > 1.5 ? '역에서 직장까지 요금은 찾지 못해 제외했습니다. ' : ''}`
   } else note = R.slow ? `${nun(R.slow.name)} 편도 ${R.slow.min}분으로 차(${R.min}분)의 두 배가 넘어 제외했습니다. ` : transitNote(train)
   const run = r => r.run ?? r.cost, bars = [...rows].sort((a, b) => run(a) - run(b)), max = run(bars.at(-1)), one = kind === 'all' ? bars[0] : bars.find(r => inTab(r, kind)) // 내 차와 기차는 신차비용이 없어 cost가 곧 유지비
-  $('#cost-h').innerHTML = one ? `${one.c ? `GenRank.com ${kind === 'all' ? '전체' : GROUP[kind]} 추천 중에` : '이 가운데'} 유지비가 가장 적은 ${one.t ? '교통수단은' : '차량은'} <em${one.t ? ' class="rail"' : ''}>${one.now ? '내 차' : one.t ? one.name : esc(one.c.name)}</em><span class="sep">, </span><span class="num"><b>${won(run(one))}</b></span><small>한 달 연료비, 통행료, 자동차세, 부대비용을 합한 예상치입니다. 결론에서는 이를 포함하여 신차비용, 수명 등을 고려합니다.</small>` : '한 달 유지비'
+  $('#cost-h').innerHTML = one ? `${one.c ? `${topsB(`GenRank.com ${kind === 'all' ? '전체' : GROUP[kind]} 추천`)} 중에` : '이 가운데'} 유지비가 가장 적은 ${one.t ? '교통수단은' : '차량은'} <em${one.t ? ' class="rail"' : ''}>${one.now ? '내 차' : one.t ? one.name : esc(one.c.name)}</em><span class="sep">, </span><span class="num"><b>${won(run(one))}</b></span><small>한 달 연료비, 통행료, 자동차세, 부대비용을 합한 예상치입니다. 결론에서는 이를 포함하여 신차비용, 수명 등을 고려합니다.</small>` : '한 달 유지비'
   board = { R, bars, one, max, run }
   // 유지비 탭의 답과 결론이 다르면 이어 읽히게 잇는다. 저장한 목록과 복사한 그림에는 넣지 않는다
   if (one && R.pick !== 'wait' && !chosen(one, R)) $('#end-h').prepend('그러나, ')
@@ -583,7 +585,7 @@ const copying = (id, f) => {
 copying('#c-img', s => copyImage(s.pic())); copying('#c-tab', s => copyTable(table(s.head, s.rows)))
 $('#cost-how').textContent = `휘발유 1L ${P.gas.toLocaleString()}원(오피넷 전국 평균, ${P.gasDate.replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3')}), 전기 완속 ${P.slow}원, 초급속 ${Math.round(P.fast)}원(공공 충전요금)`
 // 계산 방법은 팝업으로 연다. 바깥을 누르면 닫힌다
-for (const b of document.querySelectorAll('.tops-b')) b.onclick = () => { $('#tops').showModal(); $('#tops').scrollTop = 0 }
+addEventListener('click', e => { if (e.target.closest?.('.tops-b')) { $('#tops').showModal(); $('#tops').scrollTop = 0 } }) // 결과 제목의 단추는 계산할 때마다 새로 그려진다
 $('#tops').onclick = e => { if (e.target === e.currentTarget) e.currentTarget.close() }
 $('#how-b').onclick = () => { $('#how').showModal() }
 // 좁은 화면은 탭 셋이 줄을 꽉 채우고, 계산 방법은 요약 아래 복사 단추 줄의 왼쪽에 온다
