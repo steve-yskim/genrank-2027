@@ -2478,6 +2478,21 @@ h1 .ln,
   margin: 14px 0 0;
 }
 
+/* 순위 창의 분류와 차 이름도 GenRank.com으로 가는 링크라 점선으로 보인다 */
+.tops :is(h3 a,li span) {
+  text-decoration: underline dotted #9aa39e;
+  text-underline-offset: .22em;
+  text-decoration-skip-ink: none;
+}
+
+.tops h3 a {
+  text-decoration-thickness: 2px;
+}
+
+.tops li span {
+  text-decoration-thickness: 1px;
+}
+
 #intro .lead {
   margin: 10px 0 18px;
   font-size: 18px;
