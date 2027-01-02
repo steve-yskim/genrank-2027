@@ -2365,6 +2365,11 @@ h1 .ln,
   cursor: pointer;
 }
 
+/* 결과 제목의 링크는 줄 사이에서 나뉘지 않는다 */
+.to-rank {
+  white-space: nowrap;
+}
+
 :is(.tops-b,.to-rank):hover {
   color: var(--home);
 }
