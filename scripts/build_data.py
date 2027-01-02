@@ -15,9 +15,10 @@ EV = [("캐스퍼 일렉트릭", r"캐스퍼|casper", r"캐스퍼|casper"), ("EV
       ("EX30", r"ex\s?30", r"ex\s?30"), ("EV6", r"ev6", r"\bev6|ev6\b"), ("EV5", r"ev5", r"\bev5|ev5\b"), ("EV9", r"ev9", r"\bev9|ev9\b"), ("EV4", r"\bev4", r"\bev4\b|\bev4\("),
       ("iX3", r"ix3", r"ix3"), ("코나 일렉트릭", r"코나|kona", r"코나|kona"), ("니로 EV", r"니로|niro", r"니로|niro"), ("토레스 EVX", r"토레스|torres", r"토레스|torres"), ("씨라이언 7", r"(sealion|씨라이언)\s*7", r"sealion\s*7"), ("아토 3", r"(atto|아토)\s*3", r"atto\s*3"),
       ("폴스타 4", r"(polestar|폴스타)\s*4", r"polestar\s*4"), ("폴스타 2", r"(polestar|폴스타)\s*2", r"polestar\s*2"), ("모델 X", r"model\s*x|모델\s*x", r"model\s*x"), ("i5", r"\bi5\b", r"\bi5\b"), ("i4", r"\bi4\b", r"\bi4\b"), ("iX", r"\bix\b", r"\bix\b"), ("ID.4", r"\bid\.?\s*4", r"\bid\.?\s*4"), ("ID.5", r"\bid\.?\s*5", r"\bid\.?\s*5"), ("Q4 e-트론", r"\bq4\b", r"\bq4\b"), ("GV60", r"gv60", r"gv60"), ("EQB", r"eqb", r"eqb"),
+      ("iX1", r"\bix1\b", r"\bix1\b"), ("EQA", r"eqa", r"eqa"), ("EQE", r"\beqe\b(?!.*suv)", r"\beqe 350 ?\+ *$"), ("EQS", r"\beqs\b(?!.*suv)", r"\beqs 400"), ("씰", r"\bseal\b|씰", r"\bseal\b"), ("일렉트리파이드 G80", r"electrified\s*g80|일렉트리파이드\s*g80", r"^G80 Electrified"),
       ("무쏘 EV", r"(무쏘|musso)\s*ev", r"musso\s*ev"), ("미니 쿠퍼 SE", r"(mini|미니)\s*(cooper|쿠퍼)\s*se", r"mini\s*cooper\s*se")]
 KEY = {'캐스퍼 일렉트릭': 'casper-electric', 'EV3': 'ev3', '레이 EV': 'ray-ev', '돌핀': 'dolphin', '모델 Y': 'model-y', '모델 3': 'model-3', '아이오닉 5': 'ioniq-5', '아이오닉 6': 'ioniq-6', '아이오닉 9': 'ioniq-9', 'EX30': 'ex30', 'EV6': 'ev6', 'EV5': 'ev5', 'EV9': 'ev9', 'EV4': 'ev4', 'iX3': 'ix3', '코나 일렉트릭': 'kona-electric', '니로 EV': 'niro-ev', '토레스 EVX': 'torres-evx', '씨라이언 7': 'sealion-7', '아토 3': 'atto-3',
-       '폴스타 4': 'polestar-4', '폴스타 2': 'polestar-2', '모델 X': 'model-x', 'i5': 'bmw-i5', 'i4': 'bmw-i4', 'iX': 'bmw-ix', 'ID.4': 'id-4', 'ID.5': 'id-5', 'Q4 e-트론': 'q4-e-tron', 'GV60': 'gv60', 'EQB': 'eqb', '무쏘 EV': 'musso-ev', '미니 쿠퍼 SE': 'mini-cooper-se'}
+       '폴스타 4': 'polestar-4', '폴스타 2': 'polestar-2', '모델 X': 'model-x', 'i5': 'bmw-i5', 'i4': 'bmw-i4', 'iX': 'bmw-ix', 'ID.4': 'id-4', 'ID.5': 'id-5', 'Q4 e-트론': 'q4-e-tron', 'GV60': 'gv60', 'EQB': 'eqb', 'iX1': 'bmw-ix1', 'EQA': 'eqa', 'EQE': 'eqe', 'EQS': 'eqs', '씰': 'byd-seal', '일렉트리파이드 G80': 'g80-electrified', '무쏘 EV': 'musso-ev', '미니 쿠퍼 SE': 'mini-cooper-se'}
 num = lambda v: float(v) if re.fullmatch(r"\d+(\.\d+)?", v or "") else None
 OUT = ROOT / "app/frontend/src/data/cars.json"
 SPEC = ROOT / "data/specs.json"
@@ -140,6 +141,7 @@ for cat, label, base, kind in FUELS:
 for m in PRICES["more"]:
     cat = "products-vehicles-" + m["cat"]
     e = next((e for e in get(f"rank_{cat}", f"categories/{cat}/rankings", limit=100)["rankings"] if re.search(m["find"], e["name"], re.I)), None)
+    if m.get("wait") and (not e or e["rank"] > 10): continue  # 예비 차: 가격만 적어 두고, 순위가 10위 안에 들면 비교한다
     v = spec["fuel"].get(m["name"])
     if e and v: fuel.append({"name": m["name"], "full": e["name"], "slug": e["slug"], "cat": cat, "kind": m["kind"], "rank": e["rank"], "eff": v["value"], "cc": v["cc"], "lv": m["lv"]})
     else: print("비용 비교에서 빠짐:", m["name"], "순위" if not e else "연비")
